@@ -2392,7 +2392,7 @@ void display_atmosphere(planet* the_planet)
   }
   else
   {
-    cout << "\t# Celestia's settings for " << air.based_on << (air.has_opaque_haze ? ", with deeper blue haze on top" : "") << endl;
+    cout << "\t# Like the atmosphere of " << air.based_on << endl;
   }
   cout << "\tAtmosphere {" << endl;
   cout << "\t\tHeight " << atmosphere_number(air.height) << endl;
@@ -2425,9 +2425,10 @@ void display_clouds(planet* the_planet, const celestia_atmosphere& air)
   cout << "# Cloud cover percentage: " << (the_planet->getCloudCover() * 100.0) << "%" << endl;
   if (air.has_opaque_haze)
   {
-    // Celestia's own haze for Titan, which hides any clouds below it
+    // Celestia's cloud map for Titan's haze, which hides any clouds below it. The speed is that of
+    // Titan's fastest winds, 120 m/s (Bird et al. 2005, Nature 438, 800).
     cout << "\t\tCloudHeight " << atmosphere_number(air.cloud_height) << endl;
-    cout << "\t\tCloudSpeed 180" << endl;
+    cout << "\t\tCloudSpeed 200" << endl;
     cout << "\t\tCloudMap \"titan-clouds.*\"" << endl;
     return;
   }
