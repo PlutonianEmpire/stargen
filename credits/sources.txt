@@ -354,6 +354,11 @@ Holler, B. J. et al. (2021). "The Eris/Dysnomia system I: The orbit of
 Mathematics
 -----------
 
+Forsythe, G. E. (1957). "Generation and Use of Orthogonal Polynomials
+  for Data-Fitting with a Digital Computer". Journal of the Society for
+  Industrial and Applied Mathematics 5, 74-88. doi:10.1137/0105007
+  Used for: fitting a curve to the densities of gas dwarfs.
+
 Park, S. K. and Miller, K. W. (1988). "Random number generators: good
   ones are hard to find". Communications of the ACM 31, 1192-1201.
   doi:10.1145/63039.63042
