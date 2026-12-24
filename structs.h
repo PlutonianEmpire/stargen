@@ -170,6 +170,9 @@ private:
   long double knownRadius;
   long double knownMoonA;	/* real semi-major axis of a predefined moon (in AU), 0 if unknown */
   long double knownMoonE;	/* real eccentricity of a predefined moon */
+  long double knownImf;		/* real ice mass fraction, varied by assign_composition() */
+  long double knownRmf;		/* real rock mass fraction, 0 if the real composition is unknown */
+  long double radiusScale;	/* real radius / radius from the solid tables, 1 if unknown */
   void estimateMass();
   //vector<planet *> temp_moon;
 public:
@@ -304,6 +307,10 @@ public:
   void setKnownMoonOrbit(long double, long double);
   long double getKnownMoonA();
   long double getKnownMoonE();
+  void setKnownComposition(long double, long double, long double);
+  long double getKnownImf();
+  long double getKnownRmf();
+  long double getRadiusScale();
   void sortMoons();
   bool operator<(planet &);
   bool operator==(planet &);
