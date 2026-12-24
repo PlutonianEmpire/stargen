@@ -24,6 +24,7 @@ void html_thumbnail_totals(fstream&);
 void html_decribe_planet(planet *, int, int, bool, string, fstream&);
 void html_describe_system(planet *, bool, bool, string, fstream&);
 void celestia_describe_system(planet *, string, string, long, long double, long double, bool);
+void display_emissivity(planet *, sun&);
 void celestia_describe_world(planet *, string, string, long, long double, long double, int, sun&, bool, int);
 void moongen_describe_system(planet *, string, string, long);
 void lprint(fstream&, bool&, string);

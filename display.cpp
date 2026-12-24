@@ -1645,6 +1645,33 @@ void celestia_describe_system(planet* innermost_planet, string designation, stri
   }
 }
 
+/*------------------------------------------------------------------------*/
+/* Celestia works out a world's temperature from its star's light, its    */
+/* albedo and its emissivity: T^4 = Teq^4 / Emissivity. An emissivity     */
+/* below 1 therefore stands for greenhouse warming. (Before May 2025 the  */
+/* warming was added on instead, as TempDiscrepancy, which Celestia no    */
+/* longer reads.)                                                         */
+/*                                                                        */
+/* getGreenhsRise() can't be used here. It is measured from est_temp(),   */
+/* which already has Earth's own greenhouse warming in it.                */
+/*------------------------------------------------------------------------*/
+void display_emissivity(planet* the_planet, sun& the_sun)
+{
+  // Gas planets have no surface temperature
+  if (is_gas_planet(the_planet) || the_planet->getSurfTemp() <= 0.0 || the_planet->getAlbedo() >= 1.0)
+  {
+    return;
+  }
+  
+  long double luminosity = the_sun.getIsCircumbinary() ? the_sun.getCombinedLuminosity() : the_sun.getLuminosity();
+  long double equilibrium_temp = SUN_EQUILIBRIUM_TEMP_AT_1_AU * pow1_4(luminosity * (1.0 - the_planet->getAlbedo())) / sqrt(the_planet->getA());
+  
+  if (the_planet->getSurfTemp() - equilibrium_temp > CELESTIA_MIN_WARMING)
+  {
+    cout << "\tEmissivity        " << toString(pow(equilibrium_temp / the_planet->getSurfTemp(), 4.0)) << " # Mean surface temperature: " << toString(the_planet->getSurfTemp()) << " K" << endl;
+  }
+}
+
 void celestia_describe_world(planet *the_planet, string designation, string system_name, long int seed, long double inc, long double an, int counter, sun& the_sun, bool is_moon, int planet_num)
 {
   long double tmp, local_inc, mean_long;
@@ -1949,10 +1976,6 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
   switch (the_planet->getType())
   {
     case t1Face:
-      if (the_planet->getGreenhsRise() > 0.1)
-      {
-	cout << "\tTempDiscrepancy " << toString(the_planet->getGreenhsRise()) << endl;
-      }
       cout << "\tHazeColor [ 1 1 1 ]" << endl;
       cout << "\tHazeDensity 0.3" << endl;
       cout << endl;
@@ -1972,10 +1995,6 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << endl;
       break;
     case tIce:
-      if (the_planet->getGreenhsRise() > 0.1)
-      {
-	cout << "\tTempDiscrepancy " << toString(the_planet->getGreenhsRise()) << endl;
-      }
       cout << "\tHazeColor [ 0.2 0.5 1 ]" << endl;
       cout << "\tHazeDensity 1" << endl;
       cout << endl;
@@ -1995,10 +2014,6 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << endl;
       break;
     case tMartian:
-      if (the_planet->getGreenhsRise() > 0.1)
-      {
-	cout << "\tTempDiscrepancy " << toString(the_planet->getGreenhsRise()) << endl;
-      }
       cout << "\tHazeColor [ 1 1 1 ]" << endl;
       cout << "\tHazeDensity 0.45" << endl;
       cout << endl;
@@ -2018,10 +2033,6 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << endl;
       break;
     case tTerrestrial:
-      if (the_planet->getGreenhsRise() > 0.1)
-      {
-	cout << "\tTempDiscrepancy " << toString(the_planet->getGreenhsRise()) << endl;
-      }
       cout << "\tHazeColor [ 1 1 1 ]" << endl;
       cout << "\tHazeDensity 0.3" << endl;
       cout << endl;
@@ -2041,10 +2052,6 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << endl;
       break;
     case tWater:
-      if (the_planet->getGreenhsRise() > 0.1)
-      {
-	cout << "\tTempDiscrepancy " << toString(the_planet->getGreenhsRise()) << endl;
-      }
       cout << "\tHazeColor [ 1 1 1 ]" << endl;
       cout << "\tHazeDensity 0.3" << endl;
       cout << endl;
@@ -2065,10 +2072,6 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       break;
     case tOil:
     case tVenusian:
-      if (the_planet->getGreenhsRise() > 0.1)
-      {
-	cout << "\tTempDiscrepancy " << toString(the_planet->getGreenhsRise()) << endl;
-      }
       cout << "\tHazeColor [ 0.5 0.35 0.2 ]" << endl;
       cout << "\tHazeDensity 0.35" << endl;
       cout << endl;
@@ -2189,6 +2192,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
   cout << "\t}" << endl;
   cout << endl;
   cout << "\tAlbedo            " << toString(the_planet->getAlbedo()) << endl;
+  display_emissivity(the_planet, the_sun);
   cout << "}" << endl;
   cout << endl;
 }
