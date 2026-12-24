@@ -3,8 +3,8 @@
 #include <boost/lexical_cast.hpp>
 #include <cmath>
 #include <cstdlib>
-#include <gsl/gsl_multifit.h>
 #include <string>
+#include <vector>
 #include "const.h"
 #include "enviro.h"
 
@@ -39,46 +39,6 @@ bool compare_string_char(string& a_string, int place, const char *a_character, i
   
   return str; // return our new string.
 }*/
-
-/**
- * C++ version 0.4 char* style "itoa":
- * Written by Lukás Chmela
- * Released under GPLv3.
- */
-char* my_itoa(int value, char* result, int base)
-{
-  // check that the base if valid
-  if (base < 2 || base > 36)
-  {
-    *result = '\0';
-    return result;
-  }
-  
-  char* ptr = result, *ptr1 = result, tmp_char;
-  int tmp_value;
-  
-  do
-  {
-    tmp_value = value;
-    value /= base;
-    *ptr++ = "zyxwvutsrqponmlkjihgfedcba9876543210123456789abcdefghijklmnopqrstuvwxyz" [35 + (tmp_value - value * base)];
-  }
-  while ( value );
-  
-  // Apply negative sign
-  if (tmp_value < 0)
-  {
-    *ptr++ = '-';
-  }
-  *ptr-- = '\0';
-  while(ptr1 < ptr)
-  {
-    tmp_char = *ptr;
-    *ptr--= *ptr1;
-    *ptr1++ = tmp_char;
-  }
-  return result;
-}
 
 string float_to_string(long double number)
 {
@@ -183,47 +143,83 @@ long double logistal_trend(long double a, long double b, long double c, long dou
   return c / (1 + (a * exp(-1.0 * b * x)));
 }
 
-// code from http://rosettacode.org/wiki/Polynomial_regression#C
-bool polynomialfit(int obs, int degree, double *dx, double *dy, double *store) /* n, p */
+/*--------------------------------------------------------------------------*/
+/* Finds the polynomial that best fits a set of points (least squares).     */
+/* 'terms' is the number of coefficients, so 3 gives a quadratic. They go   */
+/* in 'coeff' with the constant first. Returns false, and leaves 'coeff'    */
+/* alone, if there are too few different x values for that many terms.      */
+/*                                                                          */
+/* The fit is built from polynomials that are orthogonal over the points,   */
+/* each made from the two before it, so no matrix has to be solved. See     */
+/* G. E. Forsythe (1957), "Generation and Use of Orthogonal Polynomials for */
+/* Data-Fitting with a Digital Computer", J. SIAM 5(2), 74-88.              */
+/*--------------------------------------------------------------------------*/
+bool polynomialfit(int points, int terms, const double *x, const double *y, double *coeff)
 {
-  gsl_multifit_linear_workspace *ws;
-  gsl_matrix *cov, *X;
-  gsl_vector *y, *c;
-  double chisq;
-  
-  int i, j;
-  
-  X = gsl_matrix_alloc(obs, degree);
-  y = gsl_vector_alloc(obs);
-  c = gsl_vector_alloc(degree);
-  cov = gsl_matrix_alloc(degree, degree);
-  
-  for(i=0; i < obs; i++)
+  if (terms < 1 || points < terms)
   {
-    gsl_matrix_set(X, i, 0, 1.0);
-    for(j=0; j < degree; j++)
+    return false;
+  }
+  
+  // the current and previous orthogonal polynomials, by their values at the points and by their coefficients
+  vector<long double> value(points, 1.0), last_value(points, 0.0);
+  vector<long double> poly(terms, 0.0), last_poly(terms, 0.0);
+  vector<long double> residual(y, y + points);
+  vector<long double> fit(terms, 0.0);
+  long double last_size = 0.0;
+  poly[0] = 1.0;
+  
+  for (int term = 0; term < terms; term++)
+  {
+    long double size = 0.0;
+    long double x_size = 0.0;
+    long double overlap = 0.0;
+    for (int i = 0; i < points; i++)
     {
-      gsl_matrix_set(X, i, j, pow(dx[i], j));
+      size += value[i] * value[i];
+      x_size += x[i] * value[i] * value[i];
+      overlap += residual[i] * value[i];
     }
-    gsl_vector_set(y, i, dy[i]);
+    // with only 'term' different x values, this polynomial is zero (give or take rounding) at all of them
+    if (size == 0.0 || (term > 0 && size <= last_size * 1.0E-30))
+    {
+      return false;
+    }
+    
+    // take out of the data the part that this polynomial explains
+    long double amount = overlap / size;
+    for (int i = 0; i < points; i++)
+    {
+      residual[i] -= amount * value[i];
+    }
+    for (int j = 0; j <= term; j++)
+    {
+      fit[j] += amount * poly[j];
+    }
+    
+    // next = (x - shift) * current - scale * previous
+    long double shift = x_size / size;
+    long double scale = term > 0 ? size / last_size : 0.0;
+    for (int i = 0; i < points; i++)
+    {
+      long double next = ((x[i] - shift) * value[i]) - (scale * last_value[i]);
+      last_value[i] = value[i];
+      value[i] = next;
+    }
+    for (int j = terms - 1; j >= 0; j--)
+    {
+      long double next = (j > 0 ? poly[j - 1] : 0.0) - (shift * poly[j]) - (scale * last_poly[j]);
+      last_poly[j] = poly[j];
+      poly[j] = next;
+    }
+    last_size = size;
   }
   
-  ws = gsl_multifit_linear_alloc(obs, degree);
-  gsl_multifit_linear(X, y, c, cov, &chisq, ws);
-  
-  /* store result ... */
-  for(i=0; i < degree; i++)
+  for (int j = 0; j < terms; j++)
   {
-    store[i] = gsl_vector_get(c, i);
+    coeff[j] = fit[j];
   }
-  
-  gsl_multifit_linear_free(ws);
-  gsl_matrix_free(X);
-  gsl_matrix_free(cov);
-  gsl_vector_free(y);
-  gsl_vector_free(c);
-  return true; /* we do not "analyse" the result (cov matrix mainly)
-  to know if the fit is "good" */
+  return true;
 }
 
 long double soft(long double v, long double max, long double min)
