@@ -53,6 +53,8 @@ Output formats: (only one is generated)
     -t   Text to stdout
     -P   Moon creation script to stdout
 Other:
+    -cores  Use as many processor cores as suit your computer, for many systems at once
+    -cores# Use # processor cores [default: 1]. The systems are the same for any number
     -M   Generate moons (highly experimental and incomplete)
 
         Web systems (-W) taken from

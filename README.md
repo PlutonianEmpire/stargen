@@ -131,6 +131,8 @@ Output formats: (only one is generated) default HTML to file
     -t   Text to stdout
     -sn# Number of decimal places for numbers
 Other:
+    -cores  Use as many processor cores as suit your computer, for many systems at once
+    -cores# Use # processor cores [default: 1]. The systems are the same for any number
     -M   Generate moons (highly experimental and incomplete)
     -r   Allow planet migration after forming. (highly experimental)
     -ak  Acknowledgement

@@ -13,6 +13,7 @@
 #include "enviro.h"
 #include "planets.h"
 #include "utils.h"
+#include "workers.h"
 
 using namespace std;
 
@@ -102,6 +103,35 @@ long system_seed = 0;
 
 string stargen_revision = "$Revision: 2.0 $";
 
+static void complete_star(sun &);
+
+// Why the systems can't be shared between cores, or empty if they can. A system
+// must not depend on the ones before it.
+static string one_core_reason(int system_count, int seed_increment, bool reuse_solar_system, bool no_generate)
+{
+  if (reuse_solar_system)
+  {
+    return "-a changes the Solar System a little at a time";
+  }
+  if (no_generate)
+  {
+    return "-K uses the same known planets again";
+  }
+  if (flag_verbose & 0x0002)
+  {
+    return "-v2 lists each new minimum and maximum in turn";
+  }
+  if (seed_increment == 0)
+  {
+    return "every system has the same seed and may use the same file";
+  }
+  if (flag_seed != 0 && -flag_seed % seed_increment == 0 && -flag_seed / seed_increment > 0 && -flag_seed / seed_increment < system_count)
+  {
+    return "one of the seeds is 0, which means a random seed";
+  }
+  return "";
+}
+
 int stargen(actions action, string flag_char, string path, string url_path_arg, string filename_arg, string sys_name_arg, string prognam, long double mass_arg, long double luminosity_arg, long seed_arg, int count_arg, int incr_arg, catalog &cat_arg, int sys_no_arg, long double ratio_arg, long double ecc_coef_arg, long double inner_planet_factor_arg, int flags_arg, int out_format, int graphic_format)
 {
   sun the_sun;
@@ -123,6 +153,8 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
   fstream thumbnails; 
   fstream csv_file;
   int index = 0;
+  bool workers_made_systems = false;
+  long double min_age_arg = min_age;
   bool do_catalog = cat_arg.count() > 0 && sys_no_arg == 0;
   int catalog_count = 0;
   bool do_gases = (flags_arg & fDoGases) != 0;
@@ -358,7 +390,14 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     use_solar_system = true;
   }
   
-  if (system_count > 1 && out_format != ffCSVdl)
+  if (is_worker())
+  {
+    // The main process has these files open, and puts what the workers send in them
+    flag_seed = worker_seed();
+    redirect_worker_output(thumbnails, csv_file);
+  }
+  
+  if (!is_worker() && system_count > 1 && out_format != ffCSVdl)
   {
     if (filename_arg.size() > 0)
     {
@@ -368,7 +407,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     open_html_file("Thumbnails", flag_seed, path, url_path, thumbnail_file, ".html", prognam, thumbnails);
   }
   
-  if (out_format == ffCSV || out_format == ffCSVdl)
+  if (!is_worker() && (out_format == ffCSV || out_format == ffCSVdl))
   {
     string csv_url;
     string cleaned_arg = "StarGen";
@@ -386,8 +425,59 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     open_csv_file(path, csv_file_name, csv_file);
   }
   
-  for (index = 0; index < system_count; index++)
+  if (!is_worker() && cores_arg != 1 && system_count > 1)
   {
+    string reason = one_core_reason(system_count, seed_increment, reuse_solar_system, no_generate);
+    int count = 1;
+    
+    if (reason.empty())
+    {
+      count = choose_worker_count(system_count);
+    }
+    else
+    {
+      cerr << "Using one core, because " << reason << "." << endl;
+    }
+    if (count > 1)
+    {
+      if (!flag_seed)
+      {
+	init();		// picks the seed that all the workers start from
+      }
+      if (start_workers(count, flag_seed))
+      {
+	cerr << "Using " << count << " cores." << endl;
+	int result = collect_systems(system_count, use_solar_system, thumbnails, csv_file);
+	if (result != EXIT_SUCCESS)
+	{
+	  return result;
+	}
+	workers_made_systems = true;
+      }
+      else
+      {
+	cerr << "Could not start more copies of StarGen, so using one core." << endl;
+      }
+    }
+  }
+  
+  for (index = 0; index < system_count && !workers_made_systems; index++)
+  {
+    if (!is_my_system(index, use_solar_system))
+    {
+      // Another worker makes this one
+      if (!(use_solar_system && index == 0))
+      {
+	flag_seed += seed_increment;
+      }
+      continue;
+    }
+    if (is_worker() && index > 0 && !do_catalog && !sys_no_arg)
+    {
+      // For a custom star, making the first system fills these in for the rest
+      complete_star(the_sun);
+    }
+    
     //cout << "test " << index << endl;
     cout << "";
     string system_name;
@@ -403,6 +493,9 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     bool in_celestia;
     
     init();
+    
+    // a short-lived star lowers this, which must not affect the stars after it
+    min_age = min_age_arg;
     
     outer_limit = 0;
     
@@ -787,6 +880,16 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
 	}
       }
     }
+    
+    if (is_worker())
+    {
+      send_system();
+    }
+  }
+  
+  if (is_worker())
+  {
+    return EXIT_SUCCESS;
   }
   
   if (flag_verbose & 0x0001 || flag_verbose & 0x0002)
@@ -832,6 +935,24 @@ void init()
 
 int system_counter = 0;
 
+// Works out what is still unknown about the star from what is known
+static void complete_star(sun &the_sun)
+{
+  if (the_sun.getLuminosity() == 0)
+  {
+    the_sun.setLuminosity(mass_to_luminosity(the_sun.getMass(), the_sun.getSpecType()));
+  }
+  if (the_sun.getMass() == 0)
+  {
+    the_sun.setMass(luminosity_to_mass(the_sun.getLuminosity(), the_sun.getSpecType()));
+  }
+  
+  if (the_sun.getEffTemp() == 0)
+  {
+    the_sun.setEffTemp(spec_type_to_eff_temp(the_sun.getSpecType()));
+  }
+}
+
 void generate_stellar_system(sun &the_sun, bool use_seed_system, planet *seed_system, string star_arg, string system_name, long double inner_dust_limit, long double outer_planet_limit, long double ecc_coef, long double inner_planet_factor, bool do_gases, bool do_moons)
 {
   do_gases = (flags_arg_clone & fDoGases) != 0;
@@ -848,24 +969,7 @@ void generate_stellar_system(sun &the_sun, bool use_seed_system, planet *seed_sy
     outer_dust_limit = stellar_dust_limit(the_sun.getCombinedMass());
   }
   
-  if (the_sun.getLuminosity() == 0)
-  {
-    the_sun.setLuminosity(mass_to_luminosity(the_sun.getMass(), the_sun.getSpecType()));
-  }
-  if (the_sun.getMass() == 0)
-  {
-    the_sun.setMass(luminosity_to_mass(the_sun.getLuminosity(), the_sun.getSpecType()));
-  }
-  
-  if (the_sun.getMass() == 0)
-  {
-    //cout << system_name << " " << sys_no << endl;
-  }
-  
-  if (the_sun.getEffTemp() == 0)
-  {
-    the_sun.setEffTemp(spec_type_to_eff_temp(the_sun.getSpecType()));
-  }
+  complete_star(the_sun);
   max_age = max_age_backup;
   if (use_seed_system)
   {
