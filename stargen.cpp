@@ -1212,7 +1212,9 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
 	
 	roche_limit = 2.44 * the_planet->getRadius() * pow(the_planet->getDensity() / ptr->getDensity(), 1.0 / 3.0);
 	
-	if ((roche_limit * 1.5) < max_distance && max_distance > (the_planet->getRadius() * 2.5))
+	bool known_orbit = ptr->getKnownMoonA() > 0;
+	
+	if (known_orbit || ((roche_limit * 1.5) < max_distance && max_distance > (the_planet->getRadius() * 2.5)))
 	{
 	  bool done = false;
 	  bool bad_place;
@@ -1220,6 +1222,12 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
 	  planet *the_moon = NULL;
 	  long double hill_sphere2 = 0;
 	  int tries = 0;
+	  if (known_orbit)
+	  {
+	    distance = ptr->getKnownMoonA() * KM_PER_AU;
+	    eccentricity = ptr->getKnownMoonE();
+	    done = true;
+	  }
 	  while (!done)
 	  {
 	    tries++;

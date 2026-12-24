@@ -1368,6 +1368,8 @@ planet::planet()
   cmf = 0;
   moonA = 0;
   moonE = 0;
+  knownMoonA = 0;
+  knownMoonE = 0;
   coreRadius = 0;
   radius = 0;
   orbitZone = 0;
@@ -1423,6 +1425,8 @@ planet::planet(int n, long double a2, long double e2, long double t, bool gg, lo
   cmf = 0;
   moonA = 0;
   moonE = 0;
+  knownMoonA = 0;
+  knownMoonE = 0;
   coreRadius = 0;
   radius = 0;
   orbitZone = 0;
@@ -1762,6 +1766,16 @@ long double planet::getInclination()
 long double planet::getKnownRadius()
 {
   return knownRadius;
+}
+
+long double planet::getKnownMoonA()
+{
+  return knownMoonA;
+}
+
+long double planet::getKnownMoonE()
+{
+  return knownMoonE;
 }
 
 long double planet::getLongitudeOfPericenter()
@@ -2181,6 +2195,13 @@ void planet::setMoonE(long double m)
   moonE = m;
 }
 
+// for moons whose real orbit is known: a2 is in AU
+void planet::setKnownMoonOrbit(long double a2, long double e2)
+{
+  knownMoonA = a2;
+  knownMoonE = e2;
+}
+
 int planet::getNumGases()
 {
   return atmosphere.size();
@@ -2290,16 +2311,17 @@ void planet::sortMoons()
   {
     // we shouldn't have to do this here but some moons that shouldn't 
     // be possible somehow slip throw the cracks...
+    bool known_orbit = temp_vector[i]->getKnownMoonA() > 0; // real moons always stay
     roche_limit = 2.44 * radius * pow(density / temp_vector[i]->getDensity(), 1.0 / 3.0);
-    if ((roche_limit * 1.5) >= max_distance)
+    if (!known_orbit && (roche_limit * 1.5) >= max_distance)
     {
       delete temp_vector[i];
     }
-    else if ((temp_vector[i]->getMoonA() * KM_PER_AU) < (roche_limit * 1.5))
+    else if (!known_orbit && (temp_vector[i]->getMoonA() * KM_PER_AU) < (roche_limit * 1.5))
     {
       delete temp_vector[i];
     }
-    else if ((temp_vector[i]->getMoonA() * KM_PER_AU) > max_distance)
+    else if (!known_orbit && (temp_vector[i]->getMoonA() * KM_PER_AU) > max_distance)
     {
       delete temp_vector[i];
     }

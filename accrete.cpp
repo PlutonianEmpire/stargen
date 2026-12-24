@@ -689,8 +689,7 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
 	  {
 	    temp_moons = new planet;
 	  }
-	  //temp_moons->setMoonA(moon->getMoonA());
-	  //temp_moons->setMoonE(moon->getMoonE());
+	  temp_moons->setKnownMoonOrbit(moon->getKnownMoonA(), moon->getKnownMoonE());
 	  if (flag_verbose &0x0100)
 	  {
 	    cerr << "Injecting Moon... " << toString(a) << " AU (" << toString(total_mass * SUN_MASS_IN_EARTH_MASSES) << " EM) <- " << toString(temp_moons->getMass() * SUN_MASS_IN_EARTH_MASSES) << " EM" << endl;
