@@ -580,7 +580,6 @@ string eff_temp_to_spec_type(long double eff_temp, long double luminosity)
   int at;
   long double csiz, cdel, cfrac, dt;
   string aclass, ac, clum;
-  char temp[33];
   long double xmag;
   string output;
   
@@ -594,8 +593,7 @@ string eff_temp_to_spec_type(long double eff_temp, long double luminosity)
   if (eff_temp > 0 && eff_temp <= 52000 && luminosity < 10.0 * interpolate_main_sequence(msTemp, eff_temp, msLuminosity))
   {
     at = floor(interpolate_main_sequence(msTemp, eff_temp, msType) + 0.5);
-    my_itoa(at % 10, temp, 10);
-    return classes[(at / 10) + 1].append(temp).append("V");
+    return classes[(at / 10) + 1].append(to_string(at % 10)).append("V");
   }
   
   // determine spectral clas
@@ -615,8 +613,7 @@ string eff_temp_to_spec_type(long double eff_temp, long double luminosity)
       	dt = 0.0;
       }
       at = floor(dt);
-      my_itoa(at, temp, 10);
-      aclass = ac.append(temp);
+      aclass = ac.append(to_string(at));
       break;
     }
   }
@@ -633,8 +630,7 @@ string eff_temp_to_spec_type(long double eff_temp, long double luminosity)
       	dt = 0.0;
       }
       at = floor(dt);
-      my_itoa(at, temp, 10);
-      aclass = ac.append(temp);
+      aclass = ac.append(to_string(at));
   }
   else
   {
