@@ -285,7 +285,7 @@ string getStarType(string spec_type)
 					else
 					{
 					  strPtr = strstr(spec_type.c_str(), "I");
-					  if (strPtr != NULL)
+					  if (strPtr == spec_type.c_str()) // only as the first letter, so the luminosity class in types like C0III is not mistaken for it
 					  {
 					    return "I";
 					  }
