@@ -1406,6 +1406,9 @@ planet::planet()
   moonE = 0;
   knownMoonA = 0;
   knownMoonE = 0;
+  knownImf = 0;
+  knownRmf = 0;
+  radiusScale = 1;
   coreRadius = 0;
   radius = 0;
   orbitZone = 0;
@@ -1465,6 +1468,9 @@ planet::planet(int n, long double a2, long double e2, long double t, bool gg, lo
   moonE = 0;
   knownMoonA = 0;
   knownMoonE = 0;
+  knownImf = 0;
+  knownRmf = 0;
+  radiusScale = 1;
   coreRadius = 0;
   radius = 0;
   orbitZone = 0;
@@ -1806,6 +1812,21 @@ long double planet::getInclination()
 long double planet::getKnownRadius()
 {
   return knownRadius;
+}
+
+long double planet::getKnownImf()
+{
+  return knownImf;
+}
+
+long double planet::getKnownRmf()
+{
+  return knownRmf;
+}
+
+long double planet::getRadiusScale()
+{
+  return radiusScale;
 }
 
 bool planet::getOnlyKnownMoons()
@@ -2243,6 +2264,17 @@ void planet::setMoonE(long double m)
 void planet::setOnlyKnownMoons(bool k)
 {
   onlyKnownMoons = k;
+}
+
+// for solid worlds whose real make-up is known: ice and iron are fractions of the mass, and
+// real_radius is in km. The mass has to be set first. The solid tables use the dense minerals
+// found deep inside big planets, so they make small worlds too small; the scale corrects that.
+void planet::setKnownComposition(long double ice, long double iron, long double real_radius)
+{
+  knownImf = ice;
+  knownRmf = 1.0 - ice - iron;
+  radiusScale = 1;
+  radiusScale = real_radius / radius_improved(getMass(), knownImf, knownRmf, 0, false, orbitZone, this);
 }
 
 // for moons whose real orbit is known: a2 is in AU

@@ -204,13 +204,29 @@ void initPlanets()
 {
   // moons in our solar system
   // orbits are from https://ssd.jpl.nasa.gov/sats/elem/
-  // masses are from https://ssd.jpl.nasa.gov/sats/phys_par/
+  // masses and radii are from https://ssd.jpl.nasa.gov/sats/phys_par/
+  //
+  // Real compositions, as ice and iron fractions of the mass (the rest is rock), checked 2026-12-24:
+  // Mercury: core radius and density in Hauck et al. 2013
+  // Venus: 22 to 38% iron core (arXiv:2112.03225)
+  // Earth: about 32% iron core (same)
+  // Mars: core radius and density in Khan et al. 2023 (doi:10.1038/s41586-023-06586-4)
+  // Luna: core radius in Viswanathan et al. 2019, density assumed
+  // Io: Anderson et al. 2001; Callisto and Ganymede's ice: Kuskov & Kronrod 2005
+  // Europa, Titan and Ganymede's core: Soderlund et al. 2020
+  // Rhea, Titania, Ariel and Triton: Kimura 2025 (arXiv:2511.18776)
+  // Pluto and Charon: McKinnon et al. 2017; Ceres: Castillo-Rogez et al. 2020
+  // Eris: from the shell thickness and core density in Nimmo & Brown 2023
+  // Tethys, Dione, Iapetus, Miranda, Umbriel and Oberon: worked out from their density,
+  // with ice at 0.95 g/cc and rock at 3.5 g/cc
+  // Hyperion: assumed to match Iapetus, because it is too porous to tell from its density
   luna = new planet();
   luna->setPlanetNo(1);
   luna->setKnownMoonOrbit(384400.0 / KM_PER_AU, 0.0554);
   luna->setAxialTilt(1.53);
   luna->setGasGiant(false);
   luna->setDustMass(GM_TO_SM(4902.800));
+  luna->setKnownComposition(0, 0.02, 1737.4);
   luna->setDeletable(false);
   luna->reconnect_to = NULL;
   
@@ -219,6 +235,7 @@ void initPlanets()
   callisto->setKnownMoonOrbit(1882700.0 / KM_PER_AU, 0.007);
   callisto->setGasGiant(false);
   callisto->setDustMass(GM_TO_SM(7179.28340));
+  callisto->setKnownComposition(0.52, 0, 2410.3);
   callisto->setDeletable(false);
   callisto->reconnect_to = NULL;
   
@@ -227,6 +244,7 @@ void initPlanets()
   ganymede->setKnownMoonOrbit(1070400.0 / KM_PER_AU, 0.001);
   ganymede->setGasGiant(false);
   ganymede->setDustMass(GM_TO_SM(9887.83275));
+  ganymede->setKnownComposition(0.48, 0.07, 2631.2);
   ganymede->next_planet = callisto;
   ganymede->setDeletable(false);
   ganymede->reconnect_to = callisto;
@@ -236,6 +254,7 @@ void initPlanets()
   europa->setKnownMoonOrbit(671100.0 / KM_PER_AU, 0.009);
   europa->setGasGiant(false);
   europa->setDustMass(GM_TO_SM(3202.71210));
+  europa->setKnownComposition(0.075, 0.05, 1560.8);
   europa->next_planet = ganymede;
   europa->setDeletable(false);
   europa->reconnect_to = ganymede;
@@ -245,6 +264,7 @@ void initPlanets()
   io->setKnownMoonOrbit(421800.0 / KM_PER_AU, 0.004);
   io->setGasGiant(false);
   io->setDustMass(GM_TO_SM(5959.91547));
+  io->setKnownComposition(0, 0.2, 1821.49);
   io->next_planet = europa;
   io->setDeletable(false);
   io->reconnect_to = europa;
@@ -254,6 +274,7 @@ void initPlanets()
   iapetus->setKnownMoonOrbit(3561700.0 / KM_PER_AU, 0.028);
   iapetus->setGasGiant(false);
   iapetus->setDustMass(GM_TO_SM(120.51511));
+  iapetus->setKnownComposition(0.82, 0, 734.3);
   iapetus->setDeletable(false);
   iapetus->reconnect_to = NULL;
   
@@ -262,6 +283,7 @@ void initPlanets()
   hyperion->setKnownMoonOrbit(1481500.0 / KM_PER_AU, 0.105);
   hyperion->setGasGiant(false);
   hyperion->setDustMass(GM_TO_SM(0.37049));
+  hyperion->setKnownComposition(0.82, 0, 135.0);
   hyperion->next_planet = iapetus;
   hyperion->setDeletable(false);
   hyperion->reconnect_to = iapetus;
@@ -271,6 +293,7 @@ void initPlanets()
   titan->setKnownMoonOrbit(1221900.0 / KM_PER_AU, 0.029);
   titan->setGasGiant(false);
   titan->setDustMass(GM_TO_SM(8978.13710));
+  titan->setKnownComposition(0.5, 0, 2574.76);
   titan->next_planet = hyperion;
   titan->setDeletable(false);
   titan->reconnect_to = hyperion;
@@ -280,6 +303,7 @@ void initPlanets()
   rhea->setKnownMoonOrbit(527200.0 / KM_PER_AU, 0.001);
   rhea->setGasGiant(false);
   rhea->setDustMass(GM_TO_SM(153.94175));
+  rhea->setKnownComposition(0.75, 0, 763.5);
   rhea->next_planet = titan;
   rhea->setDeletable(false);
   rhea->reconnect_to = titan;
@@ -289,6 +313,7 @@ void initPlanets()
   dione->setKnownMoonOrbit(377700.0 / KM_PER_AU, 0.002);
   dione->setGasGiant(false);
   dione->setDustMass(GM_TO_SM(73.11607));
+  dione->setKnownComposition(0.51, 0, 561.4);
   dione->next_planet = rhea;
   dione->setDeletable(false);
   dione->reconnect_to = rhea;
@@ -298,6 +323,7 @@ void initPlanets()
   tethys->setKnownMoonOrbit(295000.0 / KM_PER_AU, 0.001);
   tethys->setGasGiant(false);
   tethys->setDustMass(GM_TO_SM(41.21353));
+  tethys->setKnownComposition(0.96, 0, 531.1);
   tethys->next_planet = dione;
   tethys->setDeletable(false);
   tethys->reconnect_to = dione;
@@ -307,6 +333,7 @@ void initPlanets()
   oberon->setKnownMoonOrbit(583511.0 / KM_PER_AU, 0.002);
   oberon->setGasGiant(false);
   oberon->setDustMass(GM_TO_SM(205.3));
+  oberon->setKnownComposition(0.41, 0, 761.4);
   oberon->setDeletable(false);
   oberon->reconnect_to = NULL;
   
@@ -315,6 +342,7 @@ void initPlanets()
   titania->setKnownMoonOrbit(436298.0 / KM_PER_AU, 0.002);
   titania->setGasGiant(false);
   titania->setDustMass(GM_TO_SM(226.9));
+  titania->setKnownComposition(0.4, 0, 788.9);
   titania->next_planet = oberon;
   titania->setDeletable(false);
   titania->reconnect_to = oberon;
@@ -324,6 +352,7 @@ void initPlanets()
   umbriel->setKnownMoonOrbit(265986.0 / KM_PER_AU, 0.004);
   umbriel->setGasGiant(false);
   umbriel->setDustMass(GM_TO_SM(85.1));
+  umbriel->setKnownComposition(0.48, 0, 584.7);
   umbriel->next_planet = titania;
   umbriel->setDeletable(false);
   umbriel->reconnect_to = titania;
@@ -333,6 +362,7 @@ void initPlanets()
   ariel->setKnownMoonOrbit(190929.0 / KM_PER_AU, 0.001);
   ariel->setGasGiant(false);
   ariel->setDustMass(GM_TO_SM(83.5));
+  ariel->setKnownComposition(0.5, 0, 578.9);
   ariel->next_planet = umbriel;
   ariel->setDeletable(false);
   ariel->reconnect_to = umbriel;
@@ -342,6 +372,7 @@ void initPlanets()
   miranda->setKnownMoonOrbit(129846.0 / KM_PER_AU, 0.001);
   miranda->setGasGiant(false);
   miranda->setDustMass(GM_TO_SM(4.3));
+  miranda->setKnownComposition(0.74, 0, 235.8);
   miranda->next_planet = ariel;
   miranda->setDeletable(false);
   miranda->reconnect_to = ariel;
@@ -351,6 +382,7 @@ void initPlanets()
   triton->setKnownMoonOrbit(354800.0 / KM_PER_AU, 0);
   triton->setGasGiant(false);
   triton->setDustMass(GM_TO_SM(1428.49546));
+  triton->setKnownComposition(0.375, 0, 1352.6);
   triton->setDeletable(false);
   triton->reconnect_to = NULL;
   
@@ -359,6 +391,7 @@ void initPlanets()
   charon->setKnownMoonOrbit(19600.0 / KM_PER_AU, 0);
   charon->setGasGiant(false);
   charon->setDustMass(GM_TO_SM(106.1));
+  charon->setKnownComposition(0.4, 0, 606.0);
   charon->setDeletable(false);
   charon->reconnect_to = NULL;
   
@@ -383,6 +416,7 @@ void initPlanets()
   eris->setAxialTilt(78.3);
   eris->setGasGiant(false);
   eris->setDustMass(KG24_TO_SM(0.01638));
+  eris->setKnownComposition(0.1, 0, 1163.0);
   
   pluto = new planet();
   pluto->setPlanetNo(10);
@@ -391,6 +425,7 @@ void initPlanets()
   pluto->setAxialTilt(119.5);
   pluto->setGasGiant(false);
   pluto->setDustMass(KG24_TO_SM(0.0130246));
+  pluto->setKnownComposition(0.33, 0, 1188.3);
   pluto->first_moon = charon;
   pluto->next_planet = eris;
   pluto->first_moon_backup = charon;
@@ -450,6 +485,7 @@ void initPlanets()
   ceres->setAxialTilt(4.0);
   ceres->setGasGiant(false);
   ceres->setDustMass(GM_TO_SM(62.6284));
+  ceres->setKnownComposition(0.27, 0, 469.7);
   ceres->next_planet = jupiter;
   
   mars = new planet();
@@ -459,6 +495,7 @@ void initPlanets()
   mars->setAxialTilt(25.2);
   mars->setGasGiant(false);
   mars->setDustMass(KG24_TO_SM(0.641691));
+  mars->setKnownComposition(0, 0.2, 3389.5);
   mars->next_planet = ceres;
   
   earth = new planet();
@@ -468,6 +505,7 @@ void initPlanets()
   earth->setAxialTilt(23.44);
   earth->setGasGiant(false);
   earth->setDustMass(EM(1.0));
+  earth->setKnownComposition(0, 0.325, 6371.0);
   earth->first_moon = luna;
   earth->next_planet = mars;
   earth->first_moon_backup = luna;
@@ -479,6 +517,7 @@ void initPlanets()
   venus->setAxialTilt(177.4);
   venus->setGasGiant(false);
   venus->setDustMass(KG24_TO_SM(4.86731));
+  venus->setKnownComposition(0, 0.3, 6051.8);
   venus->next_planet = earth;
   
   mercury = new planet();
@@ -488,6 +527,7 @@ void initPlanets()
   mercury->setAxialTilt(0.034);
   mercury->setGasGiant(false);
   mercury->setDustMass(KG24_TO_SM(0.330103));
+  mercury->setKnownComposition(0, 0.73, 2439.4);
   mercury->next_planet = venus;
   
   // we know which big moons these planets have, so don't make any up

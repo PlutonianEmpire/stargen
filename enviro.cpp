@@ -2199,7 +2199,7 @@ long double radius_improved(long double mass, long double imf, long double rmf, 
     }
     radius = non_ice_rock_radius;
   }
-  radius *= KM_EARTH_RADIUS;
+  radius *= KM_EARTH_RADIUS * the_planet->getRadiusScale();
   return radius;
 }
 
@@ -2245,7 +2245,7 @@ long double fudged_radius(long double mass, long double imf, long double rmf, lo
     ice_rock_radius = (upper_fraction * water_radius(mass, the_planet, solid_water)) + (lower_fraction * one_quater_rock_three_fourths_water_radius(mass, cmf, the_planet, solid_one_quater_rock_three_fourths_water));
   }
   radius = (ice_rock_radius * imf) + (non_ice_rock_radius * (1.0 - imf));
-  radius *= KM_EARTH_RADIUS;
+  radius *= KM_EARTH_RADIUS * the_planet->getRadiusScale();
   return radius;
 }
 
@@ -2988,8 +2988,27 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
   }
 }
 
+// Varies a known mass fraction by up to a quarter of itself, or of what is left if that is
+// smaller. This is about how far published models of Venus's core and of Titan's ice disagree.
+long double vary_fraction(long double fraction)
+{
+  return fraction + (0.25 * min(fraction, 1.0L - fraction) * random_number(-1.0, 1.0));
+}
+
 void assign_composition(planet *the_planet, sun &the_sun, bool is_moon)
 {
+  if (the_planet->getKnownRmf() > 0)
+  {
+    if (the_planet->getRmf() == 0)
+    {
+      long double ice = vary_fraction(the_planet->getKnownImf());
+      long double iron = vary_fraction(1.0 - the_planet->getKnownImf() - the_planet->getKnownRmf());
+      the_planet->setImf(ice);
+      the_planet->setRmf(max(1.0L - ice - iron, 0.01L));
+    }
+    return;
+  }
+
   long double lambda = calcLambda(the_planet->getA(), the_planet->getMass());
   
   if (lambda >= 1 || ((the_planet->getDustMass() * SUN_MASS_IN_EARTH_MASSES) > 0.005 && is_moon))
