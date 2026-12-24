@@ -279,6 +279,10 @@
 #define BGNOTE		"#FFFF66"
 #define TXNOTE		TXCOLOR
 
+// Atmospheric gas lists
+#define HTML_MIN_GASES_LISTED		6	/* always list this many of the most abundant gases */
+#define CELESTIA_MIN_GAS_FRACTION	0.0001	/* list gases above 0.01% of the atmosphere */
+
 #define STARGEN_URL "http://www.eldacur.com/~brons/NerdCorner/StarGen/StarGen.html"
 
 #endif

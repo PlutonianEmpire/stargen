@@ -1483,7 +1483,9 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
       {
 	poisonous = true;
       }
-      if ((the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure()) > 0.001 || poisonous)
+      long double fraction = the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure();
+      // gases are sorted from most to least abundant; the check against 0 skips invalid (NaN) amounts
+      if ((i < HTML_MIN_GASES_LISTED && fraction > 0.0) || fraction > 0.001 || poisonous)
       {
 	the_file << "<tr><th align=left>" << gases[index].getName() << "&nbsp;</th>";
 	the_file << "<td align=right>" << (100.0 * (the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure())) << "%&nbsp;</td>";
@@ -1930,7 +1932,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
 	poisonous = true;
       }
       
-      if ((the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure()) > .0005 || poisonous)
+      if ((the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure()) > CELESTIA_MIN_GAS_FRACTION || poisonous)
       {
 	cout << "#           " << gases[index].getName() << ": " << toString((the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure()) * 100.0) << "% " << toString(the_planet->getGas(i).getSurfPressure()) << " mb (ipp: " << toString(ipp) << ")";
 	if (poisonous)
