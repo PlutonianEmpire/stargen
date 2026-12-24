@@ -463,7 +463,7 @@ void initRadii()
   gas_1Gyr_1300K_10core_mass[2154] = 1.145;
   gas_1Gyr_1300K_10core_mass[3594] = 1.105;
   
-  gas_1Gyr_1300K_25core_mass[28] = 0.436;
+  gas_1Gyr_1300K_25core_mass[28] = 0.426;
   gas_1Gyr_1300K_25core_mass[46] = 0.739;
   gas_1Gyr_1300K_25core_mass[77] = 0.908;
   gas_1Gyr_1300K_25core_mass[129] = 1.012;
