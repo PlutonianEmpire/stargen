@@ -56,11 +56,10 @@ Heller, R., Leconte, J. and Barnes, R. (2011). "Tidal obliquity
 Atmospheres in the Celestia output
 ----------------------------------
 
-CelestiaProject. CelestiaContent, file data/solarsys.ssc, version of 23
-  December 2026 (commit b361bb6).
-  https://github.com/CelestiaProject/CelestiaContent
-  Used for: the atmospheres of the Solar System's worlds, which each
-  planet's atmosphere is based on. That file names its own sources.
+NASA Planetary Fact Sheets.
+  https://nssdc.gsfc.nasa.gov/planetary/planetfact.html
+  Used for: air, pressure, temperature and gravity of the planets that
+  each planet's atmosphere is based on.
 
 Bucholtz, A. (1995). "Rayleigh-scattering calculations for the
   terrestrial atmosphere". Applied Optics 34, 2765-2773.
@@ -115,6 +114,80 @@ Lisse, C. M. et al. (2020). "On the Origin and Thermal Stability of
   Arrokoth's and Pluto's Ices". arXiv:2009.02277
   Used for: Fray and Schmitt's numbers for methane, as listed there.
 
+Refractive Index common Liquids, Solids and Gases. The Engineering
+  ToolBox. https://engineeringtoolbox.com/refractive-index-d_1264.html
+  Used for: how strongly chlorine scatters light.
+
+Bird, R. and Riordan, C. (1984). "Simple Solar Spectral Model for
+  Direct and Diffuse Irradiance on Horizontal and Tilted Planes at the
+  Earth's Surface for Cloudless Atmospheres". Solar Energy Research
+  Institute, report SERI/TR-215-2436.
+  Used for: how ozone absorbs light.
+
+Karkoschka, E. (1994). "Spectrophotometry of the Jovian Planets and
+  Titan at 300- to 1000-nm Wavelength: The Methane Spectrum". Icarus
+  111, 174-192. doi:10.1006/icar.1994.1139
+  Used for: how methane absorbs light.
+
+Keller-Rudek, H., Moortgat, G. K., Sander, R. and Sorensen, R. (2013).
+  "The MPI-Mainz UV/VIS Spectral Atlas of Gaseous Molecules of
+  Atmospheric Interest". Earth System Science Data 5, 365-373.
+  doi:10.5194/essd-5-365-2013
+  Used for: Karkoschka's methane values, as listed there.
+
+Joseph, J. H., Wiscombe, W. J. and Weinman, J. A. (1976). "The
+  Delta-Eddington Approximation for Radiative Flux Transfer". Journal
+  of the Atmospheric Sciences 33, 2452-2459.
+  doi:10.1175/1520-0469(1976)033<2452:TDEAFR>2.0.CO;2
+  Used for: light that haze scatters nearly straight on.
+
+Wilquet, V. et al. (2012). "Optical extinction due to aerosols in the
+  upper haze of Venus: Four years of SOIR/VEX observations from 2006 to
+  2010". Icarus 217, 875-881. doi:10.1016/j.icarus.2011.11.002
+  Used for: the haze of worlds like Venus.
+
+Ignatiev, N. I. et al. (2009). "Altimetry of the Venus cloud tops from
+  the Venus Express observations". Journal of Geophysical Research 114.
+  doi:10.1029/2008JE003320
+  Used for: cloud heights on worlds like Venus.
+
+Kinne, S. (2019). "The MACv2 aerosol climatology". Tellus B 71,
+  1623639. doi:10.1080/16000889.2019.1623639
+  Used for: the haze of worlds like Earth.
+
+Chen-Chen, H., Perez-Hoyos, S. and Sanchez-Lavega, A. (2019). "Dust
+  particle size and optical depth on Mars retrieved by the MSL
+  navigation cameras". Icarus 319, 43-57.
+  doi:10.1016/j.icarus.2018.09.010  arXiv:1905.01073
+  Used for: the dust of worlds like Mars.
+
+Chen-Chen, H., Perez-Hoyos, S. and Sanchez-Lavega, A. (2019).
+  "Characterisation of Martian dust aerosol phase function from sky
+  radiance measurements by MSL engineering cameras". Icarus 330, 16-29.
+  doi:10.1016/j.icarus.2019.04.004  arXiv:1905.01074
+  Used for: the dust of worlds like Mars.
+
+Schneegans, S., Meyran, T., Ginkel, I., Zachmann, G. and Gerndt, A.
+  (2024). "Physically Based Real-Time Rendering of Atmospheres using
+  Mie Theory". Computer Graphics Forum 43, e15010.
+  doi:10.1111/cgf.15010
+  Used for: the color of dust on worlds like Mars.
+
+Fulchignoni, M. et al. (2005). "In situ measurements of the physical
+  characteristics of Titan's environment". Nature 438, 785-791.
+  doi:10.1038/nature04314
+  Used for: pressure and temperature on Titan.
+
+Niemann, H. B. et al. (2010). "Composition of Titan's lower atmosphere
+  and simple surface volatiles as measured by the Cassini-Huygens probe
+  gas chromatograph mass spectrometer experiment". Journal of
+  Geophysical Research 115, E12006. doi:10.1029/2010JE003659
+  Used for: the gases of Titan.
+
+Bird, M. K. et al. (2005). "The vertical profile of winds on Titan".
+  Nature 438, 800-802. doi:10.1038/nature04060
+  Used for: how fast the haze of worlds like Titan moves.
+
 Doose, L. R., Karkoschka, E., Tomasko, M. G. and Anderson, C. M.
   (2016). "Vertical structure and optical properties of Titan's
   aerosols from radiance measurements made inside and outside the
@@ -130,6 +203,32 @@ Bazzon, A., Schmid, H. M. and Buenzli, E. (2014). "HST observations of
   the limb polarization of Titan". Astronomy & Astrophysics 572, A6.
   doi:10.1051/0004-6361/201323139  arXiv:1409.3421
   Used for: Tomasko et al.'s haze formulas, as listed there.
+
+Gao, P. and Ohno, K. (2024). "Clouds and Hazes in the Atmospheres of
+  Triton and Pluto". arXiv:2411.12031
+  Used for: the air and haze of worlds like Triton.
+
+Zhang, X., West, R. A., Banfield, D. and Yung, Y. L. (2013).
+  "Stratospheric aerosols on Jupiter from Cassini observations". Icarus
+  226, 159-171. doi:10.1016/j.icarus.2013.05.020
+  Used for: the haze of planets like Jupiter.
+
+Dahl, E. K. et al. (2021). "Vertical Structure and Color of Jovian
+  Latitudinal Cloud Bands during the Juno Era". Planetary Science
+  Journal 2, 16. doi:10.3847/PSJ/abd400  arXiv:2012.06740
+  Used for: the cloud tops of planets like Jupiter.
+
+Sanz-Requena, J. F. et al. (2019). "Hazes and clouds in a singular
+  triple vortex in Saturn's atmosphere from HST/WFC3 multispectral
+  imaging". Icarus 333, 22-36. doi:10.1016/j.icarus.2019.05.037
+  arXiv:1905.11301
+  Used for: the haze of planets like Saturn.
+
+Irwin, P. G. J. et al. (2022). "Hazy Blue Worlds: A Holistic Aerosol
+  Model for Uranus and Neptune, Including Dark Spots". Journal of
+  Geophysical Research: Planets 127, e2022JE007189.
+  doi:10.1029/2022JE007189  arXiv:2201.04516
+  Used for: the haze of planets like Uranus and Neptune.
 
 Finlayson-Pitts, B. J. and Pitts, J. N. (1999). "Chemistry of the Upper
   and Lower Atmosphere". Academic Press. As given in the file
