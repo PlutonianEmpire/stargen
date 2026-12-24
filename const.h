@@ -108,6 +108,11 @@
 #define CM_PER_AU				(1.495978707E13)/* number of cm in an AU	*/
 #define CM_PER_KM				(1.0E5)			/* number of cm in a km		*/
 #define KM_PER_AU				(CM_PER_AU / CM_PER_KM)
+
+/* Limits on how far out a moon can orbit. See max_moon_distance() in enviro.cpp. */
+#define MAX_MOON_DISTANCE_IN_RADII		62.0	/* planet radii; Luna is at 60, Iapetus at 61 */
+#define MAX_MOON_HILL_FRACTION		(1.0 / 3.0)	/* of the hill sphere, for a circular orbit */
+#define MOON_STABILITY_ECC_COEFF		1.1257	/* Rosario-Franco et al. 2020, table 1 */
 #define CM_PER_METER			(100.0)
 //#define MILLIBARS_PER_BAR		(1013.25)
 #define MILLIBARS_PER_BAR		(1000.00)

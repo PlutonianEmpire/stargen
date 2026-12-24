@@ -1183,6 +1183,7 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
       long double hill_sphere = 0.0;
       
       hill_sphere = the_planet->getA() * KM_PER_AU * pow(the_planet->getMass() / (3.0 * the_sun.getMass()), 1.0 / 3.0);
+      long double max_distance = max_moon_distance(the_planet, the_sun);
       
       for (n = 0, ptr = the_planet->first_moon; ptr != NULL; ptr = next_moon)
       //for (n = 0; n < the_planet->getMoonCount(); n++)
@@ -1211,7 +1212,7 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
 	
 	roche_limit = 2.44 * the_planet->getRadius() * pow(the_planet->getDensity() / ptr->getDensity(), 1.0 / 3.0);
 	
-	if ((roche_limit * 1.5) < (hill_sphere / 3.0) && (hill_sphere / 3.0) > (the_planet->getRadius() * 2.5))
+	if ((roche_limit * 1.5) < max_distance && max_distance > (the_planet->getRadius() * 2.5))
 	{
 	  bool done = false;
 	  bool bad_place;
@@ -1238,7 +1239,7 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
 	      min_rand_distance = the_planet->getRadius() * 2.5;
 	    }
 	    
-	    distance = random_number(min_rand_distance, hill_sphere / 3.0);
+	    distance = random_moon_distance(min_rand_distance, max_distance);
 	    eccentricity = random_number(0, 0.01); // I know I should use random_eccentricity here but I want to prevent orbits from crossing each other
 	    for (the_moon = the_planet->first_moon; the_moon != NULL; the_moon = the_moon->next_planet)
 	    {
@@ -1388,6 +1389,7 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
       int tries2 = 0;
       
       hill_sphere3 = the_planet->getA() * KM_PER_AU * pow(the_planet->getMass() / (3.0 * the_sun.getMass()), 1.0 / 3.0);
+      long double max_distance2 = max_moon_distance(the_planet, the_sun);
       if ((the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) > 1000.0)
       {
 	max_total_moon_mass = the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES * 0.05;
@@ -1441,7 +1443,7 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
 	moon_id = ss.str();
 	ss.str("");
 	
-	if (remaining_moon_mass <= 0.0 || attempts > 5 || moon_count > the_planet->getMinorMoons() || (hill_sphere3 / 3.0) <= the_planet->getRadius())
+	if (remaining_moon_mass <= 0.0 || attempts > 5 || moon_count > the_planet->getMinorMoons() || max_distance2 <= the_planet->getRadius())
 	{
 	  break;
 	}
@@ -1487,7 +1489,7 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
 	long double eccentricity2;
 	
 	roche_limit2 = 2.44 * the_planet->getRadius() * pow(the_planet->getDensity() / new_moon->getDensity(), 1.0 / 3.0);
-	if ((roche_limit2 * 1.5) >= (hill_sphere3 / 3.0))
+	if ((roche_limit2 * 1.5) >= max_distance2)
 	{
 	  if (flag_verbose & 0x1000)
 	  {
@@ -1502,7 +1504,7 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
 	  tries2++;
 	  bad_place2 = false;
 	  too_many_tries = false;
-	  distance2 = random_number(roche_limit2 * 1.5, hill_sphere3 / 3.0);
+	  distance2 = random_moon_distance(roche_limit2 * 1.5, max_distance2);
 	  eccentricity2 = random_number(0, 0.01); // I know I should use random_eccentricity here but I want to prevent orbits from crossing each other
 	  if (flag_verbose & 0x1000)
 	  {
@@ -1593,7 +1595,7 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
 	  moon_id = ss.str();
 	  
 	  // change inclinations
-	  long double fdist = (tmp->getMoonA() * KM_PER_AU) / (hill_sphere3 / 3.0);
+	  long double fdist = (tmp->getMoonA() * KM_PER_AU) / max_distance2;
 	  long double fmass = pow(moon_mass / (tmp->getMass() * SUN_MASS_IN_EARTH_MASSES), 0.2);
 	  tmp->setInclination(fdist * fmass * tmp->getInclination());
 	  

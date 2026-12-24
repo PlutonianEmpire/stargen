@@ -2278,7 +2278,7 @@ void planet::sortMoons()
   //planet *temp = NULL;
   vector <planet *> temp_vector;
   long double roche_limit = 0;
-  long double hill_sphere = 0;
+  long double max_distance = max_moon_distance(this, theSun);
   for (node = first_moon; node != NULL; node = next)
   {
     next = node->next_planet;
@@ -2290,9 +2290,8 @@ void planet::sortMoons()
   {
     // we shouldn't have to do this here but some moons that shouldn't 
     // be possible somehow slip throw the cracks...
-    hill_sphere = a * KM_PER_AU * pow(getMass() / (3.0 * theSun.getMass()), 1.0 / 3.0);
     roche_limit = 2.44 * radius * pow(density / temp_vector[i]->getDensity(), 1.0 / 3.0);
-    if ((roche_limit * 1.5) >= (hill_sphere / 3.0))
+    if ((roche_limit * 1.5) >= max_distance)
     {
       delete temp_vector[i];
     }
@@ -2300,7 +2299,7 @@ void planet::sortMoons()
     {
       delete temp_vector[i];
     }
-    else if ((temp_vector[i]->getMoonA() * KM_PER_AU) > (hill_sphere / 3.0))
+    else if ((temp_vector[i]->getMoonA() * KM_PER_AU) > max_distance)
     {
       delete temp_vector[i];
     }
