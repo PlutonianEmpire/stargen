@@ -1019,6 +1019,66 @@ long double min_molec_weight(planet *the_planet)
 }
 
 /*------------------------------------------------------------------------*/
+/* This function returns the average molecular weight of the gases in the */
+/* atmosphere, weighted by partial pressure. It returns 0 if the gases    */
+/* are not known, for example when they were not asked for (see -g).      */
+/* The table of gases has the weight of a single atom for the elements,   */
+/* so it is doubled for the ones whose molecules have two atoms (N2, O2). */
+/*------------------------------------------------------------------------*/
+
+long double mean_molec_weight(planet *the_planet)
+{
+  long double total_pressure = 0.0;
+  long double total_weight = 0.0;
+  
+  for (int i = 0; i < the_planet->getNumGases(); i++)
+  {
+    long double partial_pressure = the_planet->getGas(i).getSurfPressure();
+    if (!(partial_pressure > 0.0)) // also skips invalid (NaN) amounts
+    {
+      continue;
+    }
+    for (int n = 0; n < gases.count(); n++)
+    {
+      if (gases[n].getNum() == the_planet->getGas(i).getNum())
+      {
+	int num = gases[n].getNum();
+	bool two_atoms = num == AN_H || num == AN_N || num == AN_O || num == AN_F || num == AN_CL || num == AN_BR || num == AN_I;
+	total_pressure += partial_pressure;
+	total_weight += partial_pressure * gases[n].getWeight() * (two_atoms ? 2.0 : 1.0);
+	break;
+      }
+    }
+  }
+  
+  if (total_pressure <= 0.0)
+  {
+    return 0.0;
+  }
+  return total_weight / total_pressure;
+}
+
+/*------------------------------------------------------------------------*/
+/* This function returns the scale height of the atmosphere in km, which  */
+/* is the height over which the pressure drops by a factor of e:          */
+/* H = RT / (Mg). It returns 0 if it can't be worked out.                 */
+/*------------------------------------------------------------------------*/
+
+long double atmosphere_scale_height(planet *the_planet)
+{
+  long double weight = mean_molec_weight(the_planet);
+  // the surface temperature of a gas planet is for a level deep below the visible clouds
+  long double temp = is_gas_planet(the_planet) ? the_planet->getEstimatedTemp() : the_planet->getSurfTemp();
+  long double accel = the_planet->getSurfAccel() / CM_PER_METER;
+  
+  if (weight <= 0.0 || temp <= 0.0 || accel <= 0.0)
+  {
+    return 0.0;
+  }
+  return (MOLAR_GAS_CONST * temp) / (weight * accel) / (CM_PER_KM / CM_PER_METER);
+}
+
+/*------------------------------------------------------------------------*/
 /* This function returns the smallest molecular weight retained by the    */
 /* body, which is useful for determining the atmosphere composition.      */
 /* Mass is in units of solar masses, and equatorial radius is in units of */

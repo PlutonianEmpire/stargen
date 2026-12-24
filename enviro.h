@@ -25,6 +25,8 @@ long double escape_vel(long double, long double);
 long double rms_vel(long double, long double);
 long double molecule_limit(long double, long double, long double);
 long double min_molec_weight(planet *);
+long double mean_molec_weight(planet *);
+long double atmosphere_scale_height(planet *);
 long double acceleration(long double, long double);
 long double gravity(long double);
 long double vol_inventory(long double, long double, long double, long double, int, bool, bool);

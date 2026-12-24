@@ -31,6 +31,8 @@ string image_type_string(planet *);
 string printSpinResonanceFactor(long double);
 void mol_print(fstream&, bool&, int&, int, long double, string, long double);
 string texture_name(planet_type);
+void display_mie_anisotropy(long double);
+void display_scale_heights(planet *, long double);
 void display_clouds(planet *);
 void assignDistanceColors(planet *, long double, long double, long double);
 void assignTemperatureColors(planet *, long double, long double, long double, long double, long double, long double, long double, long double);

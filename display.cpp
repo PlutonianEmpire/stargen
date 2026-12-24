@@ -1961,10 +1961,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << "\t\tSky [ 0.8 0.4 0.1 ]" << endl;
       cout << "\t\tSunset [ 0.8 0.5 0.2 ]" << endl;
       cout << "\t\tMie 0.001" << endl;
-      cout << "\t\tMieAsymmetry -0.25" << endl;
+      display_mie_anisotropy(0.25);
       cout << "\t\tRayleigh [ 0.008 0.004 0.001 ]" << endl;
       cout << "\t\tAbsorption [ 0.002 0.005 0.008 ]" << endl;
-      cout << "\t\tMieScaleHeight 9" << endl;
+      display_scale_heights(the_planet, 9);
       display_clouds(the_planet);
       cout << "\t}" << endl;
       cout << endl;
@@ -1984,10 +1984,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << "\t\tSky [ 0.8 0.4 0.1 ]" << endl;
       cout << "\t\tSunset [ 0.8 0.5 0.2 ]" << endl;
       cout << "\t\tMie 0.001" << endl;
-      cout << "\t\tMieAsymmetry -0.25" << endl;
+      display_mie_anisotropy(0.25);
       cout << "\t\tRayleigh [ 0.008 0.004 0.001 ]" << endl;
       cout << "\t\tAbsorption [ 0.002 0.005 0.008 ]" << endl;
-      cout << "\t\tMieScaleHeight 12" << endl;
+      display_scale_heights(the_planet, 12);
       display_clouds(the_planet);
       cout << "\t}" << endl;
       cout << endl;
@@ -2007,10 +2007,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << "\t\tSky [ 0.83 0.75 0.65 ]" << endl;
       cout << "\t\tSunset [ 0.7 0.7 0.8 ]" << endl;
       cout << "\t\tMie 0.0024" << endl;
-      cout << "\t\tMieAsymmetry -0.15" << endl;
+      display_mie_anisotropy(0.15);
       cout << "\t\tRayleigh [ 0.0083 0.0075 0.0065 ]" << endl;
       cout << "\t\tAbsorption [ 0.003 0.003 0.002 ]" << endl;
-      cout << "\t\tMieScaleHeight 20" << endl;
+      display_scale_heights(the_planet, 20);
       display_clouds(the_planet);
       cout << "\t}" << endl;
       cout << endl;
@@ -2030,10 +2030,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << "\t\tSky [ 0.3 0.6 0.9 ]" << endl;
       cout << "\t\tSunset [ 1.0 0.6 0.2 ]" << endl;
       cout << "\t\tMie 0.001" << endl;
-      cout << "\t\tMieAsymmetry -0.25" << endl;
+      display_mie_anisotropy(0.25);
       cout << "\t\tRayleigh [ 0.003 0.006 0.009 ]" << endl;
       cout << "\t\tAbsorption [ 0.000 0.004 0.008 ]" << endl;
-      cout << "\t\tMieScaleHeight 12" << endl;
+      display_scale_heights(the_planet, 12);
       display_clouds(the_planet);
       cout << "\t}" << endl;
       cout << endl;
@@ -2053,10 +2053,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << "\t\tSky [ 0.4 0.7 0.9 ]" << endl;
       cout << "\t\tSunset [ 1.0 0.6 0.2 ]" << endl;
       cout << "\t\tMie 0.001" << endl;
-      cout << "\t\tMieAsymmetry -0.25" << endl;
+      display_mie_anisotropy(0.25);
       cout << "\t\tRayleigh [ 0.004 0.007 0.009 ]" << endl;
       cout << "\t\tAbsorption [ 0.000 0.004 0.008 ]" << endl;
-      cout << "\t\tMieScaleHeight 15" << endl;
+      display_scale_heights(the_planet, 15);
       display_clouds(the_planet);
       cout << "\t}" << endl;
       cout << endl;
@@ -2076,9 +2076,9 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << "\t\tUpper [ 0.6 0.6 0.6 ]" << endl;
       cout << "\t\tSky [ 0.8 0.8 0.5 ]" << endl;
       cout << "\t\tMie 0.002" << endl;
-      cout << "\t\tMieAsymmetry -0.33" << endl;
+      display_mie_anisotropy(0.33);
       cout << "\t\tRayleigh [ 0.008 0.008 0.005 ]" << endl;
-      cout << "\t\tMieScaleHeight 20" << endl;
+      display_scale_heights(the_planet, 20);
       display_clouds(the_planet);
       cout << "\t}" << endl;
       cout << endl;
@@ -2091,10 +2091,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << "\tAtmosphere {" << endl;
       cout << "\t\tHeight 500" << endl;
       cout << "\t\tMie 0.0001" << endl;
-      cout << "\t\tMieAsymmetry -0.1" << endl;
+      display_mie_anisotropy(0.1);
       cout << "\t\tRayleigh [ 0.00104 0.00193 0.00400 ]" << endl;
       cout << "\t\tAbsorption [ 0.00000 0.00050 0.00100 ]" << endl;
-      cout << "\t\tMieScaleHeight 20.3" << endl;
+      display_scale_heights(the_planet, 20.3);
       cout << "\t}" << endl;
       cout << endl;
       break;
@@ -2105,10 +2105,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << "\tAtmosphere {" << endl;
       cout << "\t\tHeight 1000" << endl;
       cout << "\t\tMie 0.0001" << endl;
-      cout << "\t\tMieAsymmetry -0.15" << endl;
+      display_mie_anisotropy(0.15);
       cout << "\t\tRayleigh [ 0.00095 0.00145 0.00298 ]" << endl;
       cout << "\t\tAbsorption [ 0.00033 0.00010 0.00001 ]" << endl;
-      cout << "\t\tMieScaleHeight 28" << endl;
+      display_scale_heights(the_planet, 28);
       cout << "\t}" << endl;
       cout << endl;
       break;
@@ -2454,6 +2454,36 @@ string texture_name(planet_type type)
       break;
   }
   return typeString;
+}
+
+/*------------------------------------------------------------------------*/
+/* Celestia 1.7 replaced MieAsymmetry with MieHGAnisotropy, which has the */
+/* opposite sign (positive means forward scattering). Celestia 1.7 uses   */
+/* only MieHGAnisotropy when both are given; 1.6 knows only MieAsymmetry. */
+/*------------------------------------------------------------------------*/
+void display_mie_anisotropy(long double anisotropy)
+{
+  cout << "\t\tMieHGAnisotropy " << anisotropy << endl;
+  cout << "\t\tMieAsymmetry " << -anisotropy << " # for Celestia 1.6" << endl;
+}
+
+/*------------------------------------------------------------------------*/
+/* Both scale heights are in km. RayleighScaleHeight (Celestia 1.7) is    */
+/* worked out from the planet's own atmosphere, but is never more than    */
+/* the Mie scale height. Unless SeparateRayleighMieScaleHeights is turned */
+/* on, Celestia uses the larger of the two for everything, so a larger    */
+/* value would thicken the whole atmosphere (over 40 times on some icy    */
+/* worlds). If it can't be worked out, it is the same as the Mie one.     */
+/*------------------------------------------------------------------------*/
+void display_scale_heights(planet* the_planet, long double mie_scale_height)
+{
+  long double rayleigh_scale_height = atmosphere_scale_height(the_planet);
+  if (!(rayleigh_scale_height > 0.0 && rayleigh_scale_height < mie_scale_height))
+  {
+    rayleigh_scale_height = mie_scale_height;
+  }
+  cout << "\t\tMieScaleHeight " << mie_scale_height << endl;
+  cout << "\t\tRayleighScaleHeight " << toString(rayleigh_scale_height) << endl;
 }
 
 void display_clouds(planet* the_planet)
