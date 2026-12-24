@@ -9,7 +9,6 @@
 #include "elements.h"
 #include "ic3094.h"
 #include "jimb.h"
-#include "omega_galaxy.h"
 #include "Planetary_Habitability_Laboratory.h"
 #include "planets.h"
 #include "radius_tables.h"
@@ -172,7 +171,7 @@ int main(int argc, char **argv)
 	flags_arg |= fReuseSolarsystem;
 	break;
       }
-      else if (compare_string_char(temp_string, 1, "D") || compare_string_char(temp_string, 1, "W") || compare_string_char(temp_string, 1, "F") || compare_string_char(temp_string, 1, "O") || compare_string_char(temp_string, 1, "R") || compare_string_char(temp_string, 1, "I") || compare_string_char(temp_string, 1, "U") || compare_string_char(temp_string, 1, "G"))
+      else if (compare_string_char(temp_string, 1, "D") || compare_string_char(temp_string, 1, "W") || compare_string_char(temp_string, 1, "F") || compare_string_char(temp_string, 1, "R") || compare_string_char(temp_string, 1, "I") || compare_string_char(temp_string, 1, "U") || compare_string_char(temp_string, 1, "G"))
       {
 	if (compare_string_char(temp_string, 1, "D"))
 	{
@@ -185,10 +184,6 @@ int main(int argc, char **argv)
 	else if (compare_string_char(temp_string, 1, "F"))
 	{
 	  star_catalog = jimb;
-	}
-	else if (compare_string_char(temp_string, 1, "O"))
-	{
-	  star_catalog = omega_galaxy;
 	}
 	else if (compare_string_char(temp_string, 1, "R"))
 	{
@@ -523,7 +518,6 @@ void initData()
   initDole();
   initSolStation();
   initJimb();
-  initOmegaGalaxy();
   initRingUniverse();
   initIC3094();
   initAndromeda();
@@ -570,8 +564,6 @@ void usage(string program)
   cout << "    -F#  Use AU system #" << endl;    
   cout << "    -W   Use all " << solstation.count() << " nearby stars taken from the Web" << endl;
   cout << "    -W#  Use Web system #" << endl;
-  cout << "    -O   Use all " << omega_galaxy.count() << " fictious stars in the fictious Omega Galaxy" << endl;
-  cout << "    -O#  Use Omega Galaxy system #" << endl;
   cout << "    -R   Use all " << ring_universe.count() << " fictious stars in the fictious Ring Universe galaxy" << endl;
   cout << "    -R#  Use Ring Universe system #" << endl;
   cout << "    -I   Use all " << ic3094.count() << " fictious stars in IC 3094 that cham generated" << endl;
