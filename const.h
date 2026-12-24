@@ -235,6 +235,7 @@
 
 #define JUPITER_MASS 317.8 /* mass of Jupiter in Earth Masses */
 #define KM_JUPITER_RADIUS 69911.0 /* average radius of Jupiter in km */
+#define KM_JUPITER_EQUATORIAL_RADIUS 71492.0 /* equatorial radius of Jupiter in km, the unit of the tables in radius_tables.cpp (Fortney et al. 2007) */
 
 #define ROCK_DENSITY 4.7825 /* Units of g/cc (derived from ((EARTH_DENSITY - (IRON_DENSITY / 3))/(2/3)) */
 #define CARBON_DENSITY 3.22 /* Units of g/cc (this is actually the density of SiC) */

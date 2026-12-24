@@ -105,16 +105,16 @@ long double gas_radius_300Myr_1960K_10core_mass(long double total_earth_masses, 
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 10.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[10];
   }
   else if (total_earth_masses < 17.0)
   {
     /*double x[] = {10, 17, 28};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 1.102, 1.388};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 1.102, 1.388};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -213,16 +213,16 @@ long double gas_radius_300Myr_1960K_25core_mass(long double total_earth_masses, 
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 25.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[25];
   }
   else if (total_earth_masses < 28.0)
   {
     /*double x[] = {25, 28, 46};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.493, 0.945};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.493, 0.945};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -314,16 +314,16 @@ long double gas_radius_300Myr_1960K_50core_mass(long double total_earth_masses, 
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 50.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[50];
   }
   else if (total_earth_masses < 77.0)
   {
     /*double x[] = {50, 77, 129};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.801, 1.030};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.801, 1.030};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -401,16 +401,16 @@ long double gas_radius_300Myr_1960K_100core_mass(long double total_earth_masses,
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 100.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[100];
   }
   else if (total_earth_masses < 129.0)
   {
     /*double x[] = {100, 129, 215};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.669, 0.939};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.669, 0.939};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -637,16 +637,16 @@ long double gas_radius_300Myr_1300K_10core_mass(long double total_earth_masses, 
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 10.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[10];
   }
   else if (total_earth_masses < 17.0)
   {
     /*double x[] = {10, 17, 28};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.801, 1.012};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.801, 1.012};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -745,16 +745,16 @@ long double gas_radius_300Myr_1300K_25core_mass(long double total_earth_masses, 
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 25.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[25];
   }
   else if (total_earth_masses < 28.0)
   {
     /*double x[] = {25, 28, 46};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.447, 0.793};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.447, 0.793};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -846,16 +846,16 @@ long double gas_radius_300Myr_1300K_50core_mass(long double total_earth_masses, 
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 50.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[50];
   }
   else if (total_earth_masses < 77.0)
   {
     /*double x[] = {50, 77, 129};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.719, 0.921};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.719, 0.921};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -933,16 +933,16 @@ long double gas_radius_300Myr_1300K_100core_mass(long double total_earth_masses,
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 100.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[100];
   }
   else if (total_earth_masses < 129.0)
   {
     /*double x[] = {100, 129, 215};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.627, 0.863};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.627, 0.863};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -1165,16 +1165,16 @@ long double gas_radius_300Myr_875K_10core_mass(long double total_earth_masses, p
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 10.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[10];
   }
   else if (total_earth_masses < 17.0)
   {
     /*double x[] = {10, 17, 28};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.755, 0.956};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.755, 0.956};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -1273,16 +1273,16 @@ long double gas_radius_300Myr_875K_25core_mass(long double total_earth_masses, p
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 25.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[25];
   }
   else if (total_earth_masses < 28.0)
   {
     /*double x[] = {25, 28, 46};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.438, 0.767};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.438, 0.767};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -1374,16 +1374,16 @@ long double gas_radius_300Myr_875K_50core_mass(long double total_earth_masses, p
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 50.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[50];
   }
   else if (total_earth_masses < 77.0)
   {
     /*double x[] = {50, 77, 129};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.702, 0.899};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.702, 0.899};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -1460,16 +1460,16 @@ long double gas_radius_300Myr_875K_100core_mass(long double total_earth_masses, 
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 100.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[100];
   }
   else if (total_earth_masses < 129.0)
   {
     /*double x[] = {100, 129, 215};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.618, 0.847};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.618, 0.847};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -1695,16 +1695,16 @@ long double gas_radius_300Myr_260K_10core_mass(long double total_earth_masses, p
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 10.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[10];
   }
   else if (total_earth_masses < 17.0)
   {
     /*double x[] = {10, 17, 28};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.727, 0.921};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.727, 0.921};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -1803,16 +1803,16 @@ long double gas_radius_300Myr_260K_25core_mass(long double total_earth_masses, p
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 25.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[25];
   }
   else if (total_earth_masses < 28.0)
   {
     /*double x[] = {25, 28, 46};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.433, 0.754};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.433, 0.754};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -1904,16 +1904,16 @@ long double gas_radius_300Myr_260K_50core_mass(long double total_earth_masses, p
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 50.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[50];
   }
   else if (total_earth_masses < 77.0)
   {
     /*double x[] = {50, 77, 129};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.693, 0.888};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.693, 0.888};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -1991,16 +1991,16 @@ long double gas_radius_300Myr_260K_100core_mass(long double total_earth_masses, 
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 100.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[100];
   }
   else if (total_earth_masses < 129.0)
   {
     /*double x[] = {100, 129, 215};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.613, 0.839};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.613, 0.839};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -2227,16 +2227,16 @@ long double gas_radius_300Myr_78K_10core_mass(long double total_earth_masses, pl
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 10.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[10];
   }
   else if (total_earth_masses < 17.0)
   {
     /*double x[] = {10, 17, 28};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.565, 0.733};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.565, 0.733};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -2335,16 +2335,16 @@ long double gas_radius_300Myr_78K_25core_mass(long double total_earth_masses, pl
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 25.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[25];
   }
   else if (total_earth_masses < 28.0)
   {
     /*double x[] = {25, 28, 46};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.394, 0.664};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.394, 0.664};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -2436,16 +2436,16 @@ long double gas_radius_300Myr_78K_50core_mass(long double total_earth_masses, pl
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 50.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[50];
   }
   else if (total_earth_masses < 77.0)
   {
     /*double x[] = {50, 77, 129};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.635, 0.823};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.635, 0.823};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -2523,16 +2523,16 @@ long double gas_radius_300Myr_78K_100core_mass(long double total_earth_masses, p
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 100.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[100];
   }
   else if (total_earth_masses < 129.0)
   {
     /*double x[] = {100, 129, 215};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.587, 0.810};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.587, 0.810};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -2844,16 +2844,16 @@ long double gas_radius_1Gyr_1960K_10core_mass(long double total_earth_masses, pl
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 10.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[10];
   }
   else if (total_earth_masses < 17.0)
   {
     /*double x[] = {10, 17, 28};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.909, 1.150};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.909, 1.150};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -2952,16 +2952,16 @@ long double gas_radius_1Gyr_1960K_25core_mass(long double total_earth_masses, pl
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 25.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[25];
   }
   else if (total_earth_masses < 28.0)
   {
     /*double x[] = {25, 28, 46};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.461, 0.838};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.461, 0.838};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -3053,16 +3053,16 @@ long double gas_radius_1Gyr_1960K_50core_mass(long double total_earth_masses, pl
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 50.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[50];
   }
   else if (total_earth_masses < 77.0)
   {
     /*double x[] = {50, 77, 129};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.746, 0.958};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.746, 0.958};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -3139,16 +3139,16 @@ long double gas_radius_1Gyr_1960K_100core_mass(long double total_earth_masses, p
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 100.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[100];
   }
   else if (total_earth_masses < 129.0)
   {
     /*double x[] = {100, 129, 215};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.640, 0.888};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.640, 0.888};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -3361,16 +3361,16 @@ long double gas_radius_1Gyr_1300K_10core_mass(long double total_earth_masses, pl
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 10.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[10];
   }
   else if (total_earth_masses < 17.0)
   {
     /*double x[] = {10, 17, 28};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.698, 0.888};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.698, 0.888};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -3469,16 +3469,16 @@ long double gas_radius_1Gyr_1300K_25core_mass(long double total_earth_masses, pl
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 25.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[25];
   }
   else if (total_earth_masses < 28.0)
   {
     /*double x[] = {25, 28, 46};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.426, 0.739};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.426, 0.739};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -3570,16 +3570,16 @@ long double gas_radius_1Gyr_1300K_50core_mass(long double total_earth_masses, pl
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 50.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[50];
   }
   else if (total_earth_masses < 77.0)
   {
     /*double x[] = {50, 77, 129};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.684, 0.877};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.684, 0.877};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -3656,16 +3656,16 @@ long double gas_radius_1Gyr_1300K_100core_mass(long double total_earth_masses, p
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 100.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[100];
   }
   else if (total_earth_masses < 129.0)
   {
     /*double x[] = {100, 129, 215};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.607, 0.831};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.607, 0.831};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -3878,16 +3878,16 @@ long double gas_radius_1Gyr_875K_10core_mass(long double total_earth_masses, pla
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 10.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[10];
   }
   else if (total_earth_masses < 17.0)
   {
     /*double x[] = {10, 17, 28};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.665, 0.847};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.665, 0.847};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -3986,16 +3986,16 @@ long double gas_radius_1Gyr_875K_25core_mass(long double total_earth_masses, pla
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 25.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[25];
   }
   else if (total_earth_masses < 28.0)
   {
     /*double x[] = {25, 28, 46};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.420, 0.719};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.420, 0.719};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -4087,16 +4087,16 @@ long double gas_radius_1Gyr_875K_50core_mass(long double total_earth_masses, pla
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 50.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[50];
   }
   else if (total_earth_masses < 77.0)
   {
     /*double x[] = {50, 77, 129};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.670, 0.859};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.670, 0.859};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -4174,16 +4174,16 @@ long double gas_radius_1Gyr_875K_100core_mass(long double total_earth_masses, pl
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 100.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[100];
   }
   else if (total_earth_masses < 129.0)
   {
     /*double x[] = {100, 129, 215};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.600, 0.818};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.600, 0.818};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -4396,16 +4396,16 @@ long double gas_radius_1Gyr_260K_10core_mass(long double total_earth_masses, pla
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 10.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[10];
   }
   else if (total_earth_masses < 17.0)
   {
     /*double x[] = {10, 17, 28};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.646, 0.823};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.646, 0.823};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -4504,16 +4504,16 @@ long double gas_radius_1Gyr_260K_25core_mass(long double total_earth_masses, pla
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 25.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[25];
   }
   else if (total_earth_masses < 28.0)
   {
     /*double x[] = {25, 28, 46};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.416, 0.709};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.416, 0.709};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -4605,16 +4605,16 @@ long double gas_radius_1Gyr_260K_50core_mass(long double total_earth_masses, pla
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 50.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[50];
   }
   else if (total_earth_masses < 77.0)
   {
     /*double x[] = {50, 77, 129};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 663, 0.850};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 663, 0.850};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -4692,16 +4692,16 @@ long double gas_radius_1Gyr_260K_100core_mass(long double total_earth_masses, pl
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 100.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[100];
   }
   else if (total_earth_masses < 129.0)
   {
     /*double x[] = {100, 129, 215};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.595, 0.811};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.595, 0.811};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -4914,16 +4914,16 @@ long double gas_radius_1Gyr_78K_10core_mass(long double total_earth_masses, plan
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 10.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[10];
   }
   else if (total_earth_masses < 17.0)
   {
     /*double x[] = {10, 17, 28};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.532, 0.683};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.532, 0.683};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -5022,16 +5022,16 @@ long double gas_radius_1Gyr_78K_25core_mass(long double total_earth_masses, plan
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 25.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[25];
   }
   else if (total_earth_masses < 28.0)
   {
     /*double x[] = {25, 28, 46};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.386, 0.631};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.386, 0.631};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -5123,16 +5123,16 @@ long double gas_radius_1Gyr_78K_50core_mass(long double total_earth_masses, plan
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 50.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[50];
   }
   else if (total_earth_masses < 77.0)
   {
     /*double x[] = {50, 77, 129};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.610, 0.784};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.610, 0.784};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -5210,16 +5210,16 @@ long double gas_radius_1Gyr_78K_100core_mass(long double total_earth_masses, pla
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 100.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[100];
   }
   else if (total_earth_masses < 129.0)
   {
     /*double x[] = {100, 129, 215};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.570, 0.775};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.570, 0.775};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -5479,16 +5479,16 @@ long double gas_radius_4point5Gyr_1960K_10core_mass(long double total_earth_mass
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 10.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[10];
   }
   else if (total_earth_masses < 17.0)
   {
     /*double x[] = {10, 17, 28};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.726, 0.934};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.726, 0.934};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -5587,16 +5587,16 @@ long double gas_radius_4point5Gyr_1960K_25core_mass(long double total_earth_mass
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 25.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[25];
   }
   else if (total_earth_masses < 28.0)
   {
     /*double x[] = {25, 28, 46};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.430, 0.756};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.430, 0.756};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -5688,16 +5688,16 @@ long double gas_radius_4point5Gyr_1960K_50core_mass(long double total_earth_mass
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 50.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[50];
   }
   else if (total_earth_masses < 77.0)
   {
     /*double x[] = {50, 77, 129};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.695, 0.891};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.695, 0.891};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -5775,16 +5775,16 @@ long double gas_radius_4point5Gyr_1960K_100core_mass(long double total_earth_mas
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 100.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[100];
   }
   else if (total_earth_masses < 129.0)
   {
     /*double x[] = {100, 129, 215};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.613, 0.841};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.613, 0.841};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -5997,16 +5997,16 @@ long double gas_radius_4point5Gyr_1300K_10core_mass(long double total_earth_mass
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[10] = jupiter_radii = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[10] = jupiter_radii = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 10.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[10];
   }
   else if (total_earth_masses < 17.0)
   {
     /*double x[] = {10, 17, 28};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.599, 0.775};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.599, 0.775};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -6105,16 +6105,16 @@ long double gas_radius_4point5Gyr_1300K_25core_mass(long double total_earth_mass
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 25.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[25];
   }
   else if (total_earth_masses < 28.0)
   {
     /*double x[] = {25, 28, 46};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.403, 0.686};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.403, 0.686};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -6206,16 +6206,16 @@ long double gas_radius_4point5Gyr_1300K_50core_mass(long double total_earth_mass
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 50.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[50];
   }
   else if (total_earth_masses < 77.0)
   {
     /*double x[] = {50, 77, 129};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.648, 0.831};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.648, 0.831};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -6293,16 +6293,16 @@ long double gas_radius_4point5Gyr_1300K_100core_mass(long double total_earth_mas
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 100.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[100];
   }
   else if (total_earth_masses < 129.0)
   {
     /*double x[] = {100, 129, 215};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.587, 0.798};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.587, 0.798};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -6515,16 +6515,16 @@ long double gas_radius_4point5Gyr_875K_10core_mass(long double total_earth_masse
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 10.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[10];
   }
   else if (total_earth_masses < 17.0)
   {
     /*double x[] = {10, 17, 28};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.592, 0.755};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.592, 0.755};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -6623,16 +6623,16 @@ long double gas_radius_4point5Gyr_875K_25core_mass(long double total_earth_masse
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 25.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[25];
   }
   else if (total_earth_masses < 28.0)
   {
     /*double x[] = {25, 28, 46};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.404, 0.675};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.404, 0.675};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -6724,16 +6724,16 @@ long double gas_radius_4point5Gyr_875K_50core_mass(long double total_earth_masse
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 50.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[50];
   }
   else if (total_earth_masses < 77.0)
   {
     /*double x[] = {50, 77, 129};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.639, 0.817};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.639, 0.817};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -6811,16 +6811,16 @@ long double gas_radius_4point5Gyr_875K_100core_mass(long double total_earth_mass
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 100.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[100];
   }
   else if (total_earth_masses < 129.0)
   {
     /*double x[] = {100, 129, 215};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.582, 0.788};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.582, 0.788};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -7033,16 +7033,16 @@ long double gas_radius_4point5Gyr_260K_10core_mass(long double total_earth_masse
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 10.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[10];
   }
   else if (total_earth_masses < 17.0)
   {
     /*double x[] = {10, 17, 28};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.576, 0.738};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.576, 0.738};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -7141,16 +7141,16 @@ long double gas_radius_4point5Gyr_260K_25core_mass(long double total_earth_masse
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 25.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[25];
   }
   else if (total_earth_masses < 28.0)
   {
     /*double x[] = {25, 28, 46};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.400, 0.666};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.400, 0.666};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -7242,16 +7242,16 @@ long double gas_radius_4point5Gyr_260K_50core_mass(long double total_earth_masse
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 50.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[50];
   }
   else if (total_earth_masses < 77)
   {
     /*double x[] = {50, 77, 129};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.633, 0.810};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.633, 0.810};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -7329,16 +7329,16 @@ long double gas_radius_4point5Gyr_260K_100core_mass(long double total_earth_mass
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 100.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[100];
   }
   else if (total_earth_masses < 129.0)
   {
     /*double x[] = {100, 129, 215};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.578, 0.782};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.578, 0.782};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -7551,16 +7551,16 @@ long double gas_radius_4point5Gyr_78K_10core_mass(long double total_earth_masses
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[10] = radius_improved(10.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 10.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[10];
   }
   else if (total_earth_masses < 17.0)
   {
     /*double x[] = {10, 17, 28};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.508, 0.653};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.508, 0.653};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -7659,16 +7659,16 @@ long double gas_radius_4point5Gyr_78K_25core_mass(long double total_earth_masses
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[25] = radius_improved(25.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 25.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[25];
   }
   else if (total_earth_masses < 28.0)
   {
     /*double x[] = {25, 28, 46};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.378, 0.611};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.378, 0.611};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -7760,16 +7760,16 @@ long double gas_radius_4point5Gyr_78K_50core_mass(long double total_earth_masses
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[50] = radius_improved(50.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 50.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[50];
   }
   else if (total_earth_masses < 77.0)
   {
     /*double x[] = {50, 77, 129};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.594, 0.754};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.594, 0.754};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
@@ -7847,16 +7847,16 @@ long double gas_radius_4point5Gyr_78K_100core_mass(long double total_earth_masse
   long double jupiter_radii = 0.0;
   long double jupiter_radii1 = 0.0;
   long double jupiter_radii2 = 0.0;
-  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+  mass_radii[100] = radius_improved(100.0 / SUN_MASS_IN_EARTH_MASSES, the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
   if (total_earth_masses < 100.0)
   {
-    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_RADIUS;
+    //jupiter_radii = radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone(), the_planet) / KM_JUPITER_EQUATORIAL_RADIUS;
     jupiter_radii = mass_radii[100];
   }
   else if (total_earth_masses < 129.0)
   {
     /*double x[] = {100, 129, 215};
-    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_RADIUS, 0.558, 0.746};
+    double y[] = {radius_improved(the_planet->getMass(), the_planet->getImf(), the_planet->getRmf(), the_planet->getCmf(), the_planet->getGasGiant(), the_planet->getOrbitZone()) / KM_JUPITER_EQUATORIAL_RADIUS, 0.558, 0.746};
     double coeff[3];
     polynomialfit(3, 3, x, y, coeff);
     jupiter_radii = quad_trend(coeff[2], coeff[1], coeff[0], total_earth_masses);*/
