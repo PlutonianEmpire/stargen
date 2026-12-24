@@ -1,5 +1,5 @@
-#ifndef OMEGA_GALAXY2_H
-#define OMEGA_GALAXY2_H
+#ifndef RING_UNIVERSE2_H
+#define RING_UNIVERSE2_H
 
 #include "c_structs.h"
 
