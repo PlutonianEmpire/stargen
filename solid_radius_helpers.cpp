@@ -18,9 +18,7 @@ long double water_radius(long double mass, planet *the_planet, map<long double, 
   if (mass <= 0.04663)
   {
     adjust_for_carbon = false;
-    radius1 = fraction_radius(mass, 1.0, 0, 0);
-    radius2 = planet_radius_helper(mass, 0.04663, mass_radii[0.04663], 0.06174, mass_radii[0.06174], 0.08208, mass_radii[0.08208]);
-    radius = rangeAdjust(mass, radius1, radius2, 0.0, 0.04663);
+    radius = small_solid_radius(mass, 1.0, 0, 0, 0.04663, mass_radii[0.04663]);
   }
   else if (mass <= 0.06174)
   {
@@ -381,9 +379,7 @@ long double one_quater_rock_three_fourths_water_radius(long double mass, long do
   rmf = 0.25;
   if (mass <= 0.01217)
   {
-    radius1 = fraction_radius(mass, 0.75, 0.25, cmf);
-    radius2 = planet_radius_helper(mass, 0.01217, mass_radii[0.01217], 0.01699, mass_radii[0.01699], 0.02351, mass_radii[0.02351]);
-    radius = rangeAdjust(mass, radius1, radius2, 0.0, 0.01217);
+    radius = small_solid_radius(mass, 0.75, 0.25, cmf, 0.01217, mass_radii[0.01217]);
   }
   else if (mass <= 0.01699)
   {
@@ -750,9 +746,7 @@ long double half_rock_half_water_radius(long double mass, long double cmf, plane
   if (mass <= 0.008278)
   {
     adjust_for_carbon = false;
-    radius1 = fraction_radius(mass, 0.5, 0.5, cmf);
-    radius2 = planet_radius_helper(mass, 0.008278, mass_radii[0.008278], 0.01156, mass_radii[0.01156], 0.01615, mass_radii[0.01615]);
-    radius = rangeAdjust(mass, radius1, radius2, 0.0, 0.008278);
+    radius = small_solid_radius(mass, 0.5, 0.5, cmf, 0.008278, mass_radii[0.008278]);
   }
   else if (mass <= 0.01156)
   {
@@ -1120,9 +1114,7 @@ long double rock_radius(long double mass, long double cmf, planet *the_planet, m
   if (mass <= 0.00623)
   {
     adjust_for_carbon = false;
-    radius1 = fraction_radius(mass, 0, 1, cmf);
-    radius2 = planet_radius_helper(mass, 0.00623, mass_radii[0.00623], 0.008748, mass_radii[0.008748], 0.01227, mass_radii[0.01227]);
-    radius = radius = rangeAdjust(mass, radius1, radius2, 0.0, 0.00623);
+    radius = small_solid_radius(mass, 0, 1, cmf, 0.00623, mass_radii[0.00623]);
   }
   else if (mass <= 0.008748)
   {
@@ -1491,9 +1483,7 @@ long double half_rock_half_iron_radius(long double mass, long double cmf, planet
   if (mass <= 0.00177)
   {
     adjust_for_carbon = false;
-    radius1 = fraction_radius(mass, 0, 0.5, cmf);
-    radius2 = planet_radius_helper(mass, 0.00177, mass_radii[0.00177], 0.002481, mass_radii[0.002481], 0.003472, mass_radii[0.003472]);
-    radius = rangeAdjust(mass, radius1, radius2, 0.0, 0.00177);
+    radius = small_solid_radius(mass, 0, 0.5, cmf, 0.00177, mass_radii[0.00177]);
   }
   else if (mass <= 0.002481)
   {
@@ -1853,9 +1843,7 @@ long double iron_radius(long double mass, planet *the_planet, map<long double, l
   long double radius2;
   if (mass <= 0.001496)
   {
-    radius1 = fraction_radius(mass, 0, 0, 0);
-    radius2 = planet_radius_helper(mass, 0.001496, mass_radii[0.001496], 0.002096, mass_radii[0.002096], 0.002931, mass_radii[0.002931]);
-    radius = rangeAdjust(mass, radius1, radius2, 0.0, 0.001496);
+    radius = small_solid_radius(mass, 0, 0, 0, 0.001496, mass_radii[0.001496]);
   }
   else if (mass <= 0.002096)
   {
@@ -2208,9 +2196,7 @@ long double solid_0point953_iron_0point047_water_radius(long double mass, planet
   radius = radius1 = radius2 = 0.0;
   if (mass <= 0.1)
   {
-    radius1 = fraction_radius(mass, 0, 0, 0);
-    radius2 = planet_radius_helper(mass, 0.1, mass_radii[0.1], 0.1259, mass_radii[0.1259], 0.1585, mass_radii[0.1585]);
-    radius = rangeAdjust(mass, radius1, radius2, 0.0, 0.1);
+    radius = small_solid_radius(mass, 0.047, 0, 0, 0.1, mass_radii[0.1]);
   }
   else if (mass <= 0.1259)
   {
@@ -2463,9 +2449,7 @@ long double solid_0point51_iron_0point49_water_radius(long double mass, planet *
   radius = radius1 = radius2 = 0.0;
   if (mass <= 0.1)
   {
-    radius1 = fraction_radius(mass, 0, 0, 0);
-    radius2 = planet_radius_helper(mass, 0.1, mass_radii[0.1], 0.1259, mass_radii[0.1259], 0.1585, mass_radii[0.1585]);
-    radius = rangeAdjust(mass, radius1, radius2, 0.0, 0.1);
+    radius = small_solid_radius(mass, 0.49, 0, 0, 0.1, mass_radii[0.1]);
   }
   else if (mass <= 0.1259)
   {
@@ -2718,9 +2702,7 @@ long double solid_0point264_iron_0point736_water_radius(long double mass, planet
   radius = radius1 = radius2 = 0.0;
   if (mass <= 0.1)
   {
-    radius1 = fraction_radius(mass, 0, 0, 0);
-    radius2 = planet_radius_helper(mass, 0.1, mass_radii[0.1], 0.1259, mass_radii[0.1259], 0.1585, mass_radii[0.1585]);
-    radius = rangeAdjust(mass, radius1, radius2, 0.0, 0.1);
+    radius = small_solid_radius(mass, 0.736, 0, 0, 0.1, mass_radii[0.1]);
   }
   else if (mass <= 0.1259)
   {
@@ -2967,21 +2949,18 @@ long double solid_0point264_iron_0point736_water_radius(long double mass, planet
   return radius;
 }
 
-long double fraction_radius(long double mass, long double imf, long double rmf, long double cmf)
+// Radius of a world too small for the tables. Its density goes from that of its uncompressed
+// ingredients at zero mass to that of the smallest world in the table, in step with its central
+// pressure, which grows as mass^(2/3).
+long double small_solid_radius(long double mass, long double imf, long double rmf, long double cmf, long double table_mass, long double table_radius)
 {
-  long double ice_fraction;
-  long double carbon_fraction;
-  long double silicate_fraction;
-  long double iron_fraction;
-  long double density;
-  long double radius;
-  
-  mass /= SUN_MASS_IN_EARTH_MASSES;
-  ice_fraction = imf * ICE_DENSITY;
-  carbon_fraction = (cmf * rmf) * CARBON_DENSITY;
-  silicate_fraction = (rmf - (cmf * rmf)) * ROCK_DENSITY;
-  iron_fraction = (1.0 - (rmf + imf)) * IRON_DENSITY;
-  density = ice_fraction + silicate_fraction + carbon_fraction + iron_fraction;
-  radius = volume_radius(mass, density) / KM_EARTH_RADIUS;
-  return radius;
+  long double carbon_fraction = rmf * cmf;
+  long double iron_fraction = 1.0 - (rmf + imf);
+  long double specific_volume = (imf / ICE_DENSITY) + ((rmf - carbon_fraction) / ROCK_DENSITY) + (carbon_fraction / CARBON_DENSITY) + (iron_fraction / IRON_DENSITY);
+  long double loose_density = 1.0 / specific_volume;
+  long double full_radius = table_radius * (1.0 + (0.05 * carbon_fraction)); // the same carbon adjustment the tables get
+  long double unit_radius = volume_radius(1.0 / SUN_MASS_IN_EARTH_MASSES, 1.0) / KM_EARTH_RADIUS; // 1 Earth mass at 1 g/cc
+  long double table_density = table_mass / pow(full_radius / unit_radius, 3.0);
+  long double density = loose_density + ((table_density - loose_density) * pow(mass / table_mass, 2.0 / 3.0));
+  return unit_radius * pow(mass / density, 1.0 / 3.0);
 }

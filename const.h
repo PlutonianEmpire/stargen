@@ -236,13 +236,13 @@
 #define KM_JUPITER_RADIUS 69911.0 /* average radius of Jupiter in km */
 #define KM_JUPITER_EQUATORIAL_RADIUS 71492.0 /* equatorial radius of Jupiter in km, the unit of the tables in radius_tables.cpp (Fortney et al. 2007) */
 
-#define ROCK_DENSITY 4.7825 /* Units of g/cc (derived from ((EARTH_DENSITY - (IRON_DENSITY / 3))/(2/3)) */
+#define ROCK_DENSITY 3.2 /* Units of g/cc (uncompressed enstatite, MgSiO3) */
 #define CARBON_DENSITY 3.22 /* Units of g/cc (this is actually the density of SiC) */
 
 #define GRAPHITE_DENSITY 2.25 /* Units of g/cc */
-#define IRON_DENSITY 7.874 /* Units of g/cc */
+#define IRON_DENSITY 7.0 /* Units of g/cc (uncompressed core metal, which is iron with some lighter elements) */
 #define FeS_DENSITY 4.77 /* Units of g/cc */
-#define ICE_DENSITY 1.46 /* Units of g/cc (this is actually the density of ice VII) */
+#define ICE_DENSITY 0.917 /* Units of g/cc (ordinary ice, ice Ih) */
 #define MgO_DENSITY 3.56 /* Units of g/cc */
 #define MgSiO3_DENSITY 4.10 /* Units of g/cc */
 #define SiC_DENSITY 3.22 /* Units of g/cc */

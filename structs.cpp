@@ -2267,8 +2267,8 @@ void planet::setOnlyKnownMoons(bool k)
 }
 
 // for solid worlds whose real make-up is known: ice and iron are fractions of the mass, and
-// real_radius is in km. The mass has to be set first. The solid tables use the dense minerals
-// found deep inside big planets, so they make small worlds too small; the scale corrects that.
+// real_radius is in km. The mass has to be set first. The scale makes up for whatever the solid
+// tables still get wrong for this world, such as Hyperion being full of holes.
 void planet::setKnownComposition(long double ice, long double iron, long double real_radius)
 {
   knownImf = ice;
