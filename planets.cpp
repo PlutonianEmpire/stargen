@@ -1,6 +1,9 @@
 #include "planets.h"
 #include "const.h"
 
+// GM (km^3/s^2) to earth masses to solar masses
+#define GM_TO_SM(gm)	EM((gm) / 398600.435)
+
 planet *luna = NULL;
 planet *callisto = NULL;
 planet *ganymede = NULL;
@@ -12,6 +15,11 @@ planet *titan = NULL;
 planet *rhea = NULL;
 planet *dione = NULL;
 planet *tethys = NULL;
+planet *oberon = NULL;
+planet *titania = NULL;
+planet *umbriel = NULL;
+planet *ariel = NULL;
+planet *miranda = NULL;
 planet *triton = NULL;
 planet *charon = NULL;
 
@@ -193,12 +201,13 @@ void initPlanets()
 {
   // moons in our solar system
   // orbits are from https://ssd.jpl.nasa.gov/sats/elem/
+  // masses are from https://ssd.jpl.nasa.gov/sats/phys_par/
   luna = new planet();
   luna->setPlanetNo(1);
   luna->setKnownMoonOrbit(384400.0 / KM_PER_AU, 0.0554);
   luna->setAxialTilt(1.53);
   luna->setGasGiant(false);
-  luna->setDustMass(EM(0.01229));
+  luna->setDustMass(GM_TO_SM(4902.800));
   luna->setDeletable(false);
   luna->reconnect_to = NULL;
   
@@ -206,7 +215,7 @@ void initPlanets()
   callisto->setPlanetNo(4);
   callisto->setKnownMoonOrbit(1882700.0 / KM_PER_AU, 0.007);
   callisto->setGasGiant(false);
-  callisto->setDustMass(EM(1.62e-2));
+  callisto->setDustMass(GM_TO_SM(7179.28340));
   callisto->setDeletable(false);
   callisto->reconnect_to = NULL;
   
@@ -214,7 +223,7 @@ void initPlanets()
   ganymede->setPlanetNo(3);
   ganymede->setKnownMoonOrbit(1070400.0 / KM_PER_AU, 0.001);
   ganymede->setGasGiant(false);
-  ganymede->setDustMass(EM(2.6e-2));
+  ganymede->setDustMass(GM_TO_SM(9887.83275));
   ganymede->next_planet = callisto;
   ganymede->setDeletable(false);
   ganymede->reconnect_to = callisto;
@@ -223,7 +232,7 @@ void initPlanets()
   europa->setPlanetNo(2);
   europa->setKnownMoonOrbit(671100.0 / KM_PER_AU, 0.009);
   europa->setGasGiant(false);
-  europa->setDustMass(EM(7.9e-3));
+  europa->setDustMass(GM_TO_SM(3202.71210));
   europa->next_planet = ganymede;
   europa->setDeletable(false);
   europa->reconnect_to = ganymede;
@@ -232,7 +241,7 @@ void initPlanets()
   io->setPlanetNo(1);
   io->setKnownMoonOrbit(421800.0 / KM_PER_AU, 0.004);
   io->setGasGiant(false);
-  io->setDustMass(EM(1.21e-2));
+  io->setDustMass(GM_TO_SM(5959.91547));
   io->next_planet = europa;
   io->setDeletable(false);
   io->reconnect_to = europa;
@@ -241,7 +250,7 @@ void initPlanets()
   iapetus->setPlanetNo(6);
   iapetus->setKnownMoonOrbit(3561700.0 / KM_PER_AU, 0.028);
   iapetus->setGasGiant(false);
-  iapetus->setDustMass(EM(8.4e-4));
+  iapetus->setDustMass(GM_TO_SM(120.51511));
   iapetus->setDeletable(false);
   iapetus->reconnect_to = NULL;
   
@@ -249,7 +258,7 @@ void initPlanets()
   hyperion->setPlanetNo(5);
   hyperion->setKnownMoonOrbit(1481500.0 / KM_PER_AU, 0.105);
   hyperion->setGasGiant(false);
-  hyperion->setDustMass(EM(1.82e-5));
+  hyperion->setDustMass(GM_TO_SM(0.37049));
   hyperion->next_planet = iapetus;
   hyperion->setDeletable(false);
   hyperion->reconnect_to = iapetus;
@@ -258,7 +267,7 @@ void initPlanets()
   titan->setPlanetNo(4);
   titan->setKnownMoonOrbit(1221900.0 / KM_PER_AU, 0.029);
   titan->setGasGiant(false);
-  titan->setDustMass(EM(2.3e-2));
+  titan->setDustMass(GM_TO_SM(8978.13710));
   titan->next_planet = hyperion;
   titan->setDeletable(false);
   titan->reconnect_to = hyperion;
@@ -267,7 +276,7 @@ void initPlanets()
   rhea->setPlanetNo(3);
   rhea->setKnownMoonOrbit(527200.0 / KM_PER_AU, 0.001);
   rhea->setGasGiant(false);
-  rhea->setDustMass(EM(3.85e-4));
+  rhea->setDustMass(GM_TO_SM(153.94175));
   rhea->next_planet = titan;
   rhea->setDeletable(false);
   rhea->reconnect_to = titan;
@@ -276,7 +285,7 @@ void initPlanets()
   dione->setPlanetNo(2);
   dione->setKnownMoonOrbit(377700.0 / KM_PER_AU, 0.002);
   dione->setGasGiant(false);
-  dione->setDustMass(EM(1.74e-4));
+  dione->setDustMass(GM_TO_SM(73.11607));
   dione->next_planet = rhea;
   dione->setDeletable(false);
   dione->reconnect_to = rhea;
@@ -285,16 +294,60 @@ void initPlanets()
   tethys->setPlanetNo(1);
   tethys->setKnownMoonOrbit(295000.0 / KM_PER_AU, 0.001);
   tethys->setGasGiant(false);
-  tethys->setDustMass(EM(1.09e-4));
+  tethys->setDustMass(GM_TO_SM(41.21353));
   tethys->next_planet = dione;
   tethys->setDeletable(false);
   tethys->reconnect_to = dione;
 
+  oberon = new planet();
+  oberon->setPlanetNo(5);
+  oberon->setKnownMoonOrbit(583511.0 / KM_PER_AU, 0.002);
+  oberon->setGasGiant(false);
+  oberon->setDustMass(GM_TO_SM(205.3));
+  oberon->setDeletable(false);
+  oberon->reconnect_to = NULL;
+  
+  titania = new planet();
+  titania->setPlanetNo(4);
+  titania->setKnownMoonOrbit(436298.0 / KM_PER_AU, 0.002);
+  titania->setGasGiant(false);
+  titania->setDustMass(GM_TO_SM(226.9));
+  titania->next_planet = oberon;
+  titania->setDeletable(false);
+  titania->reconnect_to = oberon;
+  
+  umbriel = new planet();
+  umbriel->setPlanetNo(3);
+  umbriel->setKnownMoonOrbit(265986.0 / KM_PER_AU, 0.004);
+  umbriel->setGasGiant(false);
+  umbriel->setDustMass(GM_TO_SM(85.1));
+  umbriel->next_planet = titania;
+  umbriel->setDeletable(false);
+  umbriel->reconnect_to = titania;
+  
+  ariel = new planet();
+  ariel->setPlanetNo(2);
+  ariel->setKnownMoonOrbit(190929.0 / KM_PER_AU, 0.001);
+  ariel->setGasGiant(false);
+  ariel->setDustMass(GM_TO_SM(83.5));
+  ariel->next_planet = umbriel;
+  ariel->setDeletable(false);
+  ariel->reconnect_to = umbriel;
+  
+  miranda = new planet();
+  miranda->setPlanetNo(1);
+  miranda->setKnownMoonOrbit(129846.0 / KM_PER_AU, 0.001);
+  miranda->setGasGiant(false);
+  miranda->setDustMass(GM_TO_SM(4.3));
+  miranda->next_planet = ariel;
+  miranda->setDeletable(false);
+  miranda->reconnect_to = ariel;
+  
   triton = new planet();
   triton->setPlanetNo(1);
   triton->setKnownMoonOrbit(354800.0 / KM_PER_AU, 0);
   triton->setGasGiant(false);
-  triton->setDustMass(EM(2.31e-2));
+  triton->setDustMass(GM_TO_SM(1428.49546));
   triton->setDeletable(false);
   triton->reconnect_to = NULL;
   
@@ -302,7 +355,7 @@ void initPlanets()
   charon->setPlanetNo(1);
   charon->setKnownMoonOrbit(19600.0 / KM_PER_AU, 0);
   charon->setGasGiant(false);
-  charon->setDustMass(EM(2.54e-4));
+  charon->setDustMass(GM_TO_SM(106.1));
   charon->setDeletable(false);
   charon->reconnect_to = NULL;
   
@@ -345,7 +398,9 @@ void initPlanets()
   uranus->setGasGiant(true);
   uranus->setDustMass(EM(1.5));
   uranus->setGasMass(EM(14.530 - 1.5));
+  uranus->first_moon = miranda;
   uranus->next_planet = neptune;
+  uranus->first_moon_backup = miranda;
   
   saturn = new planet();
   saturn->setPlanetNo(7);
@@ -416,6 +471,12 @@ void initPlanets()
   mercury->setGasGiant(false);
   mercury->setDustMass(EM(0.055));
   mercury->next_planet = venus;
+  
+  // we know which big moons these planets have, so don't make any up
+  for (planet *ptr = mercury; ptr != NULL; ptr = ptr->next_planet)
+  {
+    ptr->setOnlyKnownMoons(true);
+  }
   
   // exosolar planets
   eriEpsI = new planet();

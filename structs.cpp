@@ -1410,6 +1410,7 @@ planet::planet()
   type = tUnknown;
   minorMoons = 0;
   deleteable = true;
+  onlyKnownMoons = false;
 }
 
 planet::planet(int n, long double a2, long double e2, long double t, bool gg, long double d, long double g, planet* moon, planet* next)
@@ -1468,6 +1469,7 @@ planet::planet(int n, long double a2, long double e2, long double t, bool gg, lo
   type = tUnknown;
   minorMoons = 0;
   deleteable = true;
+  onlyKnownMoons = false;
 }
 
 planet::~planet()
@@ -1768,6 +1770,11 @@ long double planet::getInclination()
 long double planet::getKnownRadius()
 {
   return knownRadius;
+}
+
+bool planet::getOnlyKnownMoons()
+{
+  return onlyKnownMoons;
 }
 
 long double planet::getKnownMoonA()
@@ -2195,6 +2202,11 @@ void planet::setMoonA(long double m)
 void planet::setMoonE(long double m)
 {
   moonE = m;
+}
+
+void planet::setOnlyKnownMoons(bool k)
+{
+  onlyKnownMoons = k;
 }
 
 // for moons whose real orbit is known: a2 is in AU
