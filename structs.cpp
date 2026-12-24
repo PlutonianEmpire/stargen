@@ -1406,6 +1406,7 @@ planet::planet()
   reconnect_to = NULL;
   first_moon_backup = NULL;
   type = tUnknown;
+  minorMoons = 0;
   deleteable = true;
 }
 
@@ -1461,6 +1462,7 @@ planet::planet(int n, long double a2, long double e2, long double t, bool gg, lo
   reconnect_to = next;
   first_moon_backup = moon;
   type = tUnknown;
+  minorMoons = 0;
   deleteable = true;
 }
 
