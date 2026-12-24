@@ -4,6 +4,9 @@
 // GM (km^3/s^2) to earth masses to solar masses
 #define GM_TO_SM(gm)	EM((gm) / 398600.435)
 
+// 10^24 kg to earth masses to solar masses
+#define KG24_TO_SM(kg)	(EM((kg) / 5.97217))
+
 planet *luna = NULL;
 planet *callisto = NULL;
 planet *ganymede = NULL;
@@ -359,95 +362,110 @@ void initPlanets()
   charon->setDeletable(false);
   charon->reconnect_to = NULL;
   
-  // planets and dwarf planets in our solar system
+  // planets and dwarf planets in our solar system, checked 2026-12-24
+  // orbits of planets: J2000 elements, https://ssd.jpl.nasa.gov/planets/approx_pos.html
+  // orbit of Pluto: J2000 mean elements, TOP2013 (Simon et al. 2013)
+  // orbits of Ceres and Eris: JPL small-body database, epoch JD 2461200.5
+  // masses: https://ssd.jpl.nasa.gov/planets/phys_par.html (Mercury to Pluto),
+  // Park et al. 2016 (Ceres), Brown & Butler 2023 (Eris, without its moon)
+  // axial tilts: https://nssdc.gsfc.nasa.gov/planetary/factsheet/ (planets and Pluto),
+  // Schorghofer et al. 2016 (Ceres), Holler et al. 2021 (Eris, assumes it is aligned with its moon)
+  //
+  // Dust mass is all the rock, metal and ice. Gas mass is only hydrogen and helium:
+  // Jupiter: 17.9 to 25.8 earth masses of dust, midpoint used (Ziv et al. 2024, arXiv:2412.01611)
+  // Saturn: 19.1 +/- 1.0 earth masses of dust (Mankovich & Fuller 2021, arXiv:2104.13385)
+  // Uranus: 11 to 23% gas, mean of the models used (Morf & Helled 2025, arXiv:2510.00175)
+  // Neptune: 10 to 19% gas, mean of the models used (Morf & Helled 2025, arXiv:2510.00175)
   eris = new planet();
   eris->setPlanetNo(11);
-  eris->setA(67.6681);
-  eris->setE(0.44177);
+  eris->setA(67.9);
+  eris->setE(0.438);
+  eris->setAxialTilt(78.3);
   eris->setGasGiant(false);
-  eris->setDustMass(EM(0.0025));
+  eris->setDustMass(KG24_TO_SM(0.01638));
   
   pluto = new planet();
   pluto->setPlanetNo(10);
-  pluto->setA(39.529);
-  pluto->setE(0.248);
-  pluto->setAxialTilt(122.5);
+  pluto->setA(39.482);
+  pluto->setE(0.2488);
+  pluto->setAxialTilt(119.5);
   pluto->setGasGiant(false);
-  pluto->setDustMass(EM(0.002));
+  pluto->setDustMass(KG24_TO_SM(0.0130246));
   pluto->first_moon = charon;
   pluto->next_planet = eris;
   pluto->first_moon_backup = charon;
   
   neptune = new planet();
   neptune->setPlanetNo(9);
-  neptune->setA(30.061);
-  neptune->setE(0.10);
-  neptune->setAxialTilt(29.6);
+  neptune->setA(30.06992276);
+  neptune->setE(0.00859048);
+  neptune->setAxialTilt(28.3);
   neptune->setGasGiant(true);
-  neptune->setDustMass(EM(1.2));
-  neptune->setGasMass(EM(17.14 - 1.2));
+  neptune->setDustMass(KG24_TO_SM(102.4092) * 0.86);
+  neptune->setGasMass(KG24_TO_SM(102.4092) * 0.14);
   neptune->first_moon = triton;
   neptune->next_planet = pluto;
   neptune->first_moon_backup = triton;
   
   uranus = new planet();
   uranus->setPlanetNo(8);
-  uranus->setA(19.191);
-  uranus->setE(0.046);
-  uranus->setAxialTilt(97.9);
+  uranus->setA(19.18916464);
+  uranus->setE(0.04725744);
+  uranus->setAxialTilt(97.8);
   uranus->setGasGiant(true);
-  uranus->setDustMass(EM(1.5));
-  uranus->setGasMass(EM(14.530 - 1.5));
+  uranus->setDustMass(KG24_TO_SM(86.8099) * 0.83);
+  uranus->setGasMass(KG24_TO_SM(86.8099) * 0.17);
   uranus->first_moon = miranda;
   uranus->next_planet = neptune;
   uranus->first_moon_backup = miranda;
   
   saturn = new planet();
   saturn->setPlanetNo(7);
-  saturn->setA(9.539);
-  saturn->setE(0.056);
+  saturn->setA(9.53667594);
+  saturn->setE(0.05386179);
   saturn->setAxialTilt(26.7);
   saturn->setGasGiant(true);
-  saturn->setDustMass(EM(9));
-  saturn->setGasMass(EM(95.18 - 9));
+  saturn->setDustMass(EM(19.1));
+  saturn->setGasMass(KG24_TO_SM(568.317) - EM(19.1));
   saturn->first_moon = tethys;
   saturn->next_planet = uranus;
   saturn->first_moon_backup = tethys;
   
   jupiter = new planet();
   jupiter->setPlanetNo(6);
-  jupiter->setA(5.203);
-  jupiter->setE(0.048);
+  jupiter->setA(5.202887);
+  jupiter->setE(0.04838624);
   jupiter->setAxialTilt(3.1);
   jupiter->setGasGiant(true);
-  jupiter->setDustMass(EM(10));
-  jupiter->setGasMass(EM(317.9 - 10));
+  jupiter->setDustMass(EM(21.9));
+  jupiter->setGasMass(KG24_TO_SM(1898.125) - EM(21.9));
   jupiter->first_moon = io;
   jupiter->next_planet = saturn;
   jupiter->first_moon_backup = io;
   
   ceres = new planet();
   ceres->setPlanetNo(5);
-  ceres->setA(2.766);
-  ceres->setE(0.08);
+  ceres->setA(2.7655526);
+  ceres->setE(0.0796923);
+  ceres->setAxialTilt(4.0);
   ceres->setGasGiant(false);
-  ceres->setDustMass(EM(0.00015));
+  ceres->setDustMass(GM_TO_SM(62.6284));
   ceres->next_planet = jupiter;
   
   mars = new planet();
   mars->setPlanetNo(4);
-  mars->setA(1.524);
-  mars->setE(0.093);
+  mars->setA(1.52371034);
+  mars->setE(0.0933941);
   mars->setAxialTilt(25.2);
   mars->setGasGiant(false);
-  mars->setDustMass(EM(0.1074));
+  mars->setDustMass(KG24_TO_SM(0.641691));
   mars->next_planet = ceres;
   
   earth = new planet();
   earth->setPlanetNo(3);
-  earth->setA(1);
-  earth->setE(0.017);
-  earth->setAxialTilt(23.5);
+  earth->setA(1.00000261);
+  earth->setE(0.01671123);
+  earth->setAxialTilt(23.44);
   earth->setGasGiant(false);
   earth->setDustMass(EM(1.0));
   earth->first_moon = luna;
@@ -456,20 +474,20 @@ void initPlanets()
   
   venus = new planet();
   venus->setPlanetNo(2);
-  venus->setA(0.723);
-  venus->setE(0.007);
-  venus->setAxialTilt(177.3);
+  venus->setA(0.72333566);
+  venus->setE(0.00677672);
+  venus->setAxialTilt(177.4);
   venus->setGasGiant(false);
-  venus->setDustMass(EM(0.815));
+  venus->setDustMass(KG24_TO_SM(4.86731));
   venus->next_planet = earth;
   
   mercury = new planet();
   mercury->setPlanetNo(1);
-  mercury->setA(0.387);
-  mercury->setE(0.206);
-  mercury->setAxialTilt(2);
+  mercury->setA(0.38709927);
+  mercury->setE(0.20563593);
+  mercury->setAxialTilt(0.034);
   mercury->setGasGiant(false);
-  mercury->setDustMass(EM(0.055));
+  mercury->setDustMass(KG24_TO_SM(0.330103));
   mercury->next_planet = venus;
   
   // we know which big moons these planets have, so don't make any up
