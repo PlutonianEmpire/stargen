@@ -32,7 +32,7 @@ void text_describe_system(planet* innermost_planet, bool do_gases, long int seed
     cout << "Mass of Secondary: " << toString(the_sun.getSecondaryMass()) << " solar masses" << endl;
     cout << "Luminosity of Primary: " << toString(the_sun.getSecondaryLuminosity()) << endl;
   }
-  cout << "Age: " << toString(the_sun.getAge() / 1.0E9) << " billion years	(" << toString((the_sun.getAge() - the_sun.getLife()) / 1.0E9) << " billion left on main sequence)" << endl;
+  cout << "Age: " << toString(the_sun.getAge() / 1.0E9) << " billion years	(" << toString((the_sun.getLife() - the_sun.getAge()) / 1.0E9) << " billion left on main sequence)" << endl;
   cout << "Habitable ecosphere radius: " << toString(AVE(habitable_zone_distance(the_sun, RECENT_VENUS, 1.0), habitable_zone_distance(the_sun, EARLY_MARS, 1.0))) << " AU" << endl;
   cout << endl;
   cout << "Planets present at:" << endl;
