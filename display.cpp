@@ -1890,6 +1890,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
   cout << "#   Surface temperature:\t" << toString(the_planet->getSurfTemp() - FREEZING_POINT_OF_WATER) << "\tdegrees Celcius" << endl;
   cout << "#   Estimated temperature:\t" << toString(the_planet->getEstimatedTemp() - FREEZING_POINT_OF_WATER) << "\tdegrees Celcius" << endl;
   cout << "#   Estimated terrestrial temperature:\t" << toString(the_planet->getEstimatedTerrTemp() - FREEZING_POINT_OF_WATER) << "\tdegrees Celcius" << endl;
+  if (the_planet->getGreenhsRise() > 0.1)
+  {
+    cout << "#   Greenhouse Amount:\t" << toString(the_planet->getGreenhsRise()) << "\tdegrees Celcius" << endl;
+  }
   cout << "#   Boiling point of water:\t" << toString(the_planet->getBoilPoint() - FREEZING_POINT_OF_WATER) << "\tdegrees Celcius" << endl;
   cout << "#   Surface pressure:\t\t" << toString(the_planet->getSurfPressure() / EARTH_SURF_PRES_IN_MILLIBARS) << "\tEarth atmospheres";
   if (the_planet->getGreenhouseEffect() && the_planet->getSurfPressure() > 0.0)
@@ -1943,6 +1947,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
   switch (the_planet->getType())
   {
     case t1Face:
+      if (the_planet->getGreenhsRise() > 0.1)
+      {
+	cout << "\tTempDiscrepancy " << toString(the_planet->getGreenhsRise()) << endl;
+      }
       cout << "\tHazeColor [ 1 1 1 ]" << endl;
       cout << "\tHazeDensity 0.3" << endl;
       cout << endl;
@@ -1962,6 +1970,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << endl;
       break;
     case tIce:
+      if (the_planet->getGreenhsRise() > 0.1)
+      {
+	cout << "\tTempDiscrepancy " << toString(the_planet->getGreenhsRise()) << endl;
+      }
       cout << "\tHazeColor [ 0.2 0.5 1 ]" << endl;
       cout << "\tHazeDensity 1" << endl;
       cout << endl;
@@ -1981,6 +1993,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << endl;
       break;
     case tMartian:
+      if (the_planet->getGreenhsRise() > 0.1)
+      {
+	cout << "\tTempDiscrepancy " << toString(the_planet->getGreenhsRise()) << endl;
+      }
       cout << "\tHazeColor [ 1 1 1 ]" << endl;
       cout << "\tHazeDensity 0.45" << endl;
       cout << endl;
@@ -2000,6 +2016,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << endl;
       break;
     case tTerrestrial:
+      if (the_planet->getGreenhsRise() > 0.1)
+      {
+	cout << "\tTempDiscrepancy " << toString(the_planet->getGreenhsRise()) << endl;
+      }
       cout << "\tHazeColor [ 1 1 1 ]" << endl;
       cout << "\tHazeDensity 0.3" << endl;
       cout << endl;
@@ -2019,6 +2039,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << endl;
       break;
     case tWater:
+      if (the_planet->getGreenhsRise() > 0.1)
+      {
+	cout << "\tTempDiscrepancy " << toString(the_planet->getGreenhsRise()) << endl;
+      }
       cout << "\tHazeColor [ 1 1 1 ]" << endl;
       cout << "\tHazeDensity 0.3" << endl;
       cout << endl;
@@ -2039,6 +2063,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       break;
     case tOil:
     case tVenusian:
+      if (the_planet->getGreenhsRise() > 0.1)
+      {
+	cout << "\tTempDiscrepancy " << toString(the_planet->getGreenhsRise()) << endl;
+      }
       cout << "\tHazeColor [ 0.5 0.35 0.2 ]" << endl;
       cout << "\tHazeDensity 0.35" << endl;
       cout << endl;
