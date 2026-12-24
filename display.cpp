@@ -1,8 +1,10 @@
 #include "display.h"
 #include <cmath>
+#include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <boost/iterator/iterator_concepts.hpp>
+#include "celestia_atmosphere.h"
 #include "const.h"
 #include "elements.h"
 #include "enviro.h"
@@ -1955,21 +1957,6 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       }
       cout << "\tHazeColor [ 1 1 1 ]" << endl;
       cout << "\tHazeDensity 0.3" << endl;
-      cout << endl;
-      cout << "\tAtmosphere {" << endl;
-      cout << "\t\tHeight 30" << endl;
-      cout << "\t\tLower [ 0.8 0.4 0.1 ]" << endl;
-      cout << "\t\tUpper [ 0.0 0.0 0.9 ]" << endl;
-      cout << "\t\tSky [ 0.8 0.4 0.1 ]" << endl;
-      cout << "\t\tSunset [ 0.8 0.5 0.2 ]" << endl;
-      cout << "\t\tMie 0.001" << endl;
-      display_mie_anisotropy(0.25);
-      cout << "\t\tRayleigh [ 0.008 0.004 0.001 ]" << endl;
-      cout << "\t\tAbsorption [ 0.002 0.005 0.008 ]" << endl;
-      display_scale_heights(the_planet, 9);
-      display_clouds(the_planet);
-      cout << "\t}" << endl;
-      cout << endl;
       break;
     case tIce:
       if (the_planet->getGreenhsRise() > 0.1)
@@ -1978,21 +1965,6 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       }
       cout << "\tHazeColor [ 0.2 0.5 1 ]" << endl;
       cout << "\tHazeDensity 1" << endl;
-      cout << endl;
-      cout << "\tAtmosphere {" << endl;
-      cout << "\t\tHeight 60" << endl;
-      cout << "\t\tLower [ 0.8 0.4 0.1 ]" << endl;
-      cout << "\t\tUpper [ 0.0 0.0 0.9 ]" << endl;
-      cout << "\t\tSky [ 0.8 0.4 0.1 ]" << endl;
-      cout << "\t\tSunset [ 0.8 0.5 0.2 ]" << endl;
-      cout << "\t\tMie 0.001" << endl;
-      display_mie_anisotropy(0.25);
-      cout << "\t\tRayleigh [ 0.008 0.004 0.001 ]" << endl;
-      cout << "\t\tAbsorption [ 0.002 0.005 0.008 ]" << endl;
-      display_scale_heights(the_planet, 12);
-      display_clouds(the_planet);
-      cout << "\t}" << endl;
-      cout << endl;
       break;
     case tMartian:
       if (the_planet->getGreenhsRise() > 0.1)
@@ -2001,21 +1973,6 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       }
       cout << "\tHazeColor [ 1 1 1 ]" << endl;
       cout << "\tHazeDensity 0.45" << endl;
-      cout << endl;
-      cout << "\tAtmosphere {" << endl;
-      cout << "\t\tHeight 30" << endl;
-      cout << "\t\tLower [ 0.8 0.6 0.6 ]" << endl;
-      cout << "\t\tUpper [ 0.7 0.3 0.3 ]" << endl;
-      cout << "\t\tSky [ 0.83 0.75 0.65 ]" << endl;
-      cout << "\t\tSunset [ 0.7 0.7 0.8 ]" << endl;
-      cout << "\t\tMie 0.0024" << endl;
-      display_mie_anisotropy(0.15);
-      cout << "\t\tRayleigh [ 0.0083 0.0075 0.0065 ]" << endl;
-      cout << "\t\tAbsorption [ 0.003 0.003 0.002 ]" << endl;
-      display_scale_heights(the_planet, 20);
-      display_clouds(the_planet);
-      cout << "\t}" << endl;
-      cout << endl;
       break;
     case tTerrestrial:
       if (the_planet->getGreenhsRise() > 0.1)
@@ -2024,21 +1981,6 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       }
       cout << "\tHazeColor [ 1 1 1 ]" << endl;
       cout << "\tHazeDensity 0.3" << endl;
-      cout << endl;
-      cout << "\tAtmosphere {" << endl;
-      cout << "\t\tHeight 60" << endl;
-      cout << "\t\tLower [ 0.5 0.5 0.65 ]" << endl;
-      cout << "\t\tUpper [ 0.3 0.3 0.6 ]" << endl;
-      cout << "\t\tSky [ 0.3 0.6 0.9 ]" << endl;
-      cout << "\t\tSunset [ 1.0 0.6 0.2 ]" << endl;
-      cout << "\t\tMie 0.001" << endl;
-      display_mie_anisotropy(0.25);
-      cout << "\t\tRayleigh [ 0.003 0.006 0.009 ]" << endl;
-      cout << "\t\tAbsorption [ 0.000 0.004 0.008 ]" << endl;
-      display_scale_heights(the_planet, 12);
-      display_clouds(the_planet);
-      cout << "\t}" << endl;
-      cout << endl;
       break;
     case tWater:
       if (the_planet->getGreenhsRise() > 0.1)
@@ -2047,21 +1989,6 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       }
       cout << "\tHazeColor [ 1 1 1 ]" << endl;
       cout << "\tHazeDensity 0.3" << endl;
-      cout << endl;
-      cout << "\tAtmosphere {" << endl;
-      cout << "\t\tHeight 90" << endl;
-      cout << "\t\tLower [ 0.4 0.4 0.7 ]" << endl;
-      cout << "\t\tUpper [ 0.2 0.2 0.6 ]" << endl;
-      cout << "\t\tSky [ 0.4 0.7 0.9 ]" << endl;
-      cout << "\t\tSunset [ 1.0 0.6 0.2 ]" << endl;
-      cout << "\t\tMie 0.001" << endl;
-      display_mie_anisotropy(0.25);
-      cout << "\t\tRayleigh [ 0.004 0.007 0.009 ]" << endl;
-      cout << "\t\tAbsorption [ 0.000 0.004 0.008 ]" << endl;
-      display_scale_heights(the_planet, 15);
-      display_clouds(the_planet);
-      cout << "\t}" << endl;
-      cout << endl;
       break;
     case tOil:
     case tVenusian:
@@ -2071,54 +1998,25 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       }
       cout << "\tHazeColor [ 0.5 0.35 0.2 ]" << endl;
       cout << "\tHazeDensity 0.35" << endl;
-      cout << endl;
-      cout << "\tAtmosphere {" << endl;
-      cout << "\t\tHeight 60" << endl;
-      cout << "\t\tLower [ 0.8 0.8 0.5 ]" << endl;
-      cout << "\t\tUpper [ 0.6 0.6 0.6 ]" << endl;
-      cout << "\t\tSky [ 0.8 0.8 0.5 ]" << endl;
-      cout << "\t\tMie 0.002" << endl;
-      display_mie_anisotropy(0.33);
-      cout << "\t\tRayleigh [ 0.008 0.008 0.005 ]" << endl;
-      display_scale_heights(the_planet, 20);
-      display_clouds(the_planet);
-      cout << "\t}" << endl;
-      cout << endl;
       break;
     case tSubSubGasGiant:
     case tSubGasGiant:
       cout << "\tOblateness " << toString(the_planet->getOblateness()) << endl;
       cout << "\tHazeColor [ 0.5 0.8 1.0 ]" << endl;
       cout << "\tHazeDensity 0.2" << endl;
-      cout << "\tAtmosphere {" << endl;
-      cout << "\t\tHeight 500" << endl;
-      cout << "\t\tMie 0.0001" << endl;
-      display_mie_anisotropy(0.1);
-      cout << "\t\tRayleigh [ 0.00104 0.00193 0.00400 ]" << endl;
-      cout << "\t\tAbsorption [ 0.00000 0.00050 0.00100 ]" << endl;
-      display_scale_heights(the_planet, 20.3);
-      cout << "\t}" << endl;
-      cout << endl;
       break;
     case tGasGiant:
       cout << "\tOblateness " << toString(the_planet->getOblateness()) << endl;
       cout << "\tHazeColor [ 0.4 0.45 0.5 ]" << endl;
       cout << "\tHazeDensity 0.3" << endl;
-      cout << "\tAtmosphere {" << endl;
-      cout << "\t\tHeight 1000" << endl;
-      cout << "\t\tMie 0.0001" << endl;
-      display_mie_anisotropy(0.15);
-      cout << "\t\tRayleigh [ 0.00095 0.00145 0.00298 ]" << endl;
-      cout << "\t\tAbsorption [ 0.00033 0.00010 0.00001 ]" << endl;
-      display_scale_heights(the_planet, 28);
-      cout << "\t}" << endl;
-      cout << endl;
       break;
     case tBrownDwarf:
       cout << "\tHazeColor [ 0.5 0.45 0.45 ]" << endl;
       cout << "\tHazeDensity 0.3" << endl;
       break;
   }
+  cout << endl;
+  display_atmosphere(the_planet);
   //cout << "\tOrbitFrame { EclipticJ2000{} }" << endl;
   cout << "\tOrbitFrame { " << endl;
   cout << "\t\tMeanEquator { " << endl;
@@ -2458,44 +2356,81 @@ string texture_name(planet_type type)
   return typeString;
 }
 
-/*------------------------------------------------------------------------*/
-/* Celestia 1.7 replaced MieAsymmetry with MieHGAnisotropy, which has the */
-/* opposite sign (positive means forward scattering). Celestia 1.7 uses   */
-/* only MieHGAnisotropy when both are given; 1.6 knows only MieAsymmetry. */
-/*------------------------------------------------------------------------*/
-void display_mie_anisotropy(long double anisotropy)
+// Four significant digits are plenty, since Celestia's own settings have three to five.
+static string atmosphere_number(long double number)
 {
-  cout << "\t\tMieHGAnisotropy " << anisotropy << endl;
-  cout << "\t\tMieAsymmetry " << -anisotropy << " # for Celestia 1.6" << endl;
+  stringstream ss;
+  // less than this can't be seen, and Celestia can't read numbers that are too small for a float
+  ss << setprecision(4) << (fabs(number) < 1.0E-12 ? 0.0L : number);
+  return ss.str();
+}
+
+static void display_colors(string name, const long double (&colors)[3])
+{
+  cout << "\t\t" << name << " [ " << atmosphere_number(colors[0]) << " " << atmosphere_number(colors[1]) << " " << atmosphere_number(colors[2]) << " ]" << endl;
 }
 
 /*------------------------------------------------------------------------*/
-/* Both scale heights are in km. RayleighScaleHeight (Celestia 1.7) is    */
-/* worked out from the planet's own atmosphere, but is never more than    */
-/* the Mie scale height. Unless SeparateRayleighMieScaleHeights is turned */
-/* on, Celestia uses the larger of the two for everything, so a larger    */
-/* value would thicken the whole atmosphere (over 40 times on some icy    */
-/* worlds). If it can't be worked out, it is the same as the Mie one.     */
+/* Writes the Atmosphere block for Celestia 1.7. The scale heights are in */
+/* km and the coefficients are per km. See celestia_atmosphere.cpp.       */
 /*------------------------------------------------------------------------*/
-void display_scale_heights(planet* the_planet, long double mie_scale_height)
+void display_atmosphere(planet* the_planet)
 {
-  long double rayleigh_scale_height = atmosphere_scale_height(the_planet);
-  if (!(rayleigh_scale_height > 0.0 && rayleigh_scale_height < mie_scale_height))
+  celestia_atmosphere air = get_celestia_atmosphere(the_planet);
+  if (!air.exists)
   {
-    rayleigh_scale_height = mie_scale_height;
+    if (the_planet->getType() == tIce)
+    {
+      random_number(1.5, 5.5); // the number display_clouds() uses, so that seeds keep their textures
+    }
+    return;
   }
-  cout << "\t\tMieScaleHeight " << mie_scale_height << endl;
-  cout << "\t\tRayleighScaleHeight " << toString(rayleigh_scale_height) << endl;
+  
+  if (air.from_gases)
+  {
+    cout << "\t# Worked out from this world's gases, with haze like " << air.based_on << "'s" << endl;
+  }
+  else
+  {
+    cout << "\t# Celestia's settings for " << air.based_on << endl;
+  }
+  cout << "\tAtmosphere {" << endl;
+  cout << "\t\tHeight " << atmosphere_number(air.height) << endl;
+  display_colors("Rayleigh", air.rayleigh);
+  if (air.rayleigh_scale_height > 0.0)
+  {
+    cout << "\t\tRayleighScaleHeight " << atmosphere_number(air.rayleigh_scale_height) << endl;
+  }
+  if (air.mie > 0.0)
+  {
+    cout << "\t\tMie " << atmosphere_number(air.mie) << endl;
+    cout << "\t\tMieHGAnisotropy " << atmosphere_number(air.mie_anisotropy) << endl;
+  }
+  cout << "\t\tMieScaleHeight " << atmosphere_number(air.mie_scale_height) << endl;
+  if (air.absorption[0] > 0.0 || air.absorption[1] > 0.0 || air.absorption[2] > 0.0)
+  {
+    display_colors("Absorption", air.absorption);
+  }
+  if (!is_gas_planet(the_planet))
+  {
+    display_clouds(the_planet, air);
+  }
+  cout << "\t}" << endl;
+  cout << endl;
 }
 
-void display_clouds(planet* the_planet)
+void display_clouds(planet* the_planet, const celestia_atmosphere& air)
 {
   int ranCtex = random_number(1.5,5.5);
   cout << "# Cloud cover percentage: " << (the_planet->getCloudCover() * 100.0) << "%" << endl;
   if (the_planet->getCloudCover() > 0.25)
   {
     cout << endl;
-    cout << "\t\tCloudHeight 7" << endl;
+    cout << "\t\tCloudHeight " << atmosphere_number(air.cloud_height) << endl;
+    if (air.cloud_shadow_depth > 0.0)
+    {
+      cout << "\t\tCloudShadowDepth " << atmosphere_number(air.cloud_shadow_depth) << endl;
+    }
     if (the_planet->getDay() > (14.0 * 24.0))
     {
       cout << "\t\tCloudSpeed 300" << endl;
