@@ -29,8 +29,9 @@ long double dust_density_coeff = DUST_DENSITY_COEFF;
 long flag_seed = 0;
 
 long double min_age = 0;
-long double max_age = 10.0E9;
-long double max_age_backup = 10.0E9;
+long double max_age = DEFAULT_MAX_AGE;
+long double max_age_backup = DEFAULT_MAX_AGE;
+long double age_limit = DEFAULT_MAX_AGE;	// no star is older, whatever its lifetime; -MY raises this
 
 bool is_circumbinary = false;
 long double compainion_mass_arg = 0;
@@ -971,42 +972,26 @@ void generate_stellar_system(sun &the_sun, bool use_seed_system, planet *seed_sy
   
   complete_star(the_sun);
   max_age = max_age_backup;
+  long double max_age_of_star = the_sun.getLife();
+  if (max_age_of_star > age_limit)
+  {
+    max_age_of_star = age_limit;
+  }
+  if (max_age > max_age_of_star)
+  {
+    max_age = max_age_of_star;
+  }
+  if (min_age > max_age_of_star)
+  {
+    min_age = max_age_of_star;
+  }
   if (use_seed_system)
   {
     innermost_planet = seed_system;
-    
-    long double max_age_of_star = the_sun.getLife();
-    if (max_age_of_star > 10E9)
-    {
-      max_age_of_star = 10E9;
-    }
-    if (max_age > max_age_of_star)
-    {
-      max_age = max_age_of_star;
-    }
-    if (min_age > max_age_of_star)
-    {
-      min_age = max_age_of_star;
-    }
-    //cout << min_age << " " << max_age << endl;
     the_sun.setAge(random_number(min_age, max_age));
   }
   else
   {
-    long double max_age_of_star = the_sun.getLife();
-    if (max_age_of_star > 10E9)
-    {
-      max_age_of_star = 10E9;
-    }
-    if (max_age > max_age_of_star)
-    {
-      max_age = max_age_of_star;
-    }
-    if (min_age > max_age_of_star)
-    {
-      min_age = max_age_of_star;
-    }
-    //cout << min_age << " " << max_age << endl;
     innermost_planet = dist_planetary_masses(the_sun, inner_dust_limit, outer_dust_limit, outer_planet_limit, dust_density_coeff, ecc_coef, inner_planet_factor, seed_system, do_moons);
     the_sun.setAge(random_number(min_age, max_age));
   }

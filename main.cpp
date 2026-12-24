@@ -5,6 +5,7 @@
 #include <string>
 #include "andromeda.h"
 #include "cham.h"
+#include "const.h"
 #include "dole.h"
 #include "elements.h"
 #include "ic3094.h"
@@ -24,6 +25,7 @@ using namespace std;
 
 void initData();
 void usage(string);
+static bool check_ages();
 
 int main(int argc, char **argv)
 {
@@ -140,6 +142,7 @@ int main(int argc, char **argv)
       else if (compare_string_char(temp_string, 1, "MY", 2))
       {
 	max_age_backup = max_age = atof(temp_string.substr(3, temp_string.length() - 3).c_str());
+	age_limit = AGE_OF_UNIVERSE;
       }
       else if (compare_string_char(temp_string, 1, "md", 2))
       {
@@ -523,8 +526,43 @@ int main(int argc, char **argv)
     }
   }
   
+  if (action == aGenerate && !check_ages())
+  {
+    return EXIT_FAILURE;
+  }
+  
   flags_arg_clone = flags_arg;
   return stargen(action, flag_char, path, url_path_arg, filename_arg, arg_name, prognam, mass_arg, luminosity_arg, seed_arg, count_arg, increment_arg, star_catalog, sys_no_arg, ratio_arg, ecc_coef_arg, inner_planet_factor_arg, flags_arg, out_format, graphic_format);
+}
+
+// Checks -Y and -MY. The messages go to stderr, because stdout may be saved as a
+// Celestia or text file.
+static bool check_ages()
+{
+  if (is_worker())
+  {
+    return true;		// the main process has checked them
+  }
+  bool has_max_age = age_limit > DEFAULT_MAX_AGE;
+  if (has_max_age && min_age > max_age)
+  {
+    cerr << "The minimum age -Y (" << min_age / 1.0E9 << " billion years) is higher than the maximum age -MY (" << max_age / 1.0E9 << " billion years). No systems were made." << endl;
+    return false;
+  }
+  if (max_age > age_limit)
+  {
+    cerr << "The maximum age -MY (" << max_age / 1.0E9 << " billion years) is higher than the age of the universe, so " << age_limit / 1.0E9 << " billion years is used." << endl;
+  }
+  if (min_age > age_limit)
+  {
+    cerr << "The minimum age -Y (" << min_age / 1.0E9 << " billion years) is higher than the limit of " << age_limit / 1.0E9 << " billion years, so that is used.";
+    if (!has_max_age)
+    {
+      cerr << " For older stars, also set a maximum age with -MY, up to " << AGE_OF_UNIVERSE / 1.0E9 << " billion years (-MY" << AGE_OF_UNIVERSE / 1.0E9 << "e9).";
+    }
+    cerr << endl;
+  }
+  return true;
 }
 
 void initData()
@@ -563,8 +601,10 @@ void usage(string program)
   cout << "    Please note that for a custom star, you need to specify at least one of mass, luminosity, temperature or spectral type. Values you leave out are filled in from the main sequence table. Giants and other stars off the main sequence need a spectral type and a mass and/or a luminosity." << endl;
   cout << "    -m#  Specify stellar mass # [fraction of Sun's mass] (optional if -y is used)" << endl;
   cout << "    -y#  Specify stellar luminosity # [fraction of Sun's luminosity] (optional if -m is used)" << endl;
-  cout << "    -Y#  Specify minimum age for star (years) (optional)" << endl;
-  cout << "    -MY# Specify maximum age for star (years) (optional)" << endl;
+  cout << "    -Y#  Specify minimum age for star (years) (optional) [default: 0]" << endl;
+  cout << "    -MY# Specify maximum age for star (years) (optional) [default: 10 billion]. It can be up to" << endl;
+  cout << "         13.8 billion, the age of the universe, and must not be lower than -Y" << endl;
+  cout << "         A star is never older than its own lifetime, whatever -Y and -MY are" << endl;
   cout << "    -b#  The temperature of the star (optional if -B is used)" << endl;
   cout << "    -B   Spectral type of the star (optional if -b is used)" << endl;
   cout << "    -CB  Make this a circumbinary system like Tatoonine in Star Wars (optional)" << endl;

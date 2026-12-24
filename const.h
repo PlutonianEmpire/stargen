@@ -76,6 +76,8 @@
 //      EARTH_AVERAGE_CELSIUS   (15.5)			/* Average Earth Temperature */
 #define EARTH_AVERAGE_CELSIUS   (14.0)			/* Average Earth Temperature */
 #define EARTH_AVERAGE_KELVIN    (EARTH_AVERAGE_CELSIUS + FREEZING_POINT_OF_WATER)
+#define DEFAULT_MAX_AGE			(10.0E9)		/* years, if there is no -MY	*/
+#define AGE_OF_UNIVERSE			(13.8E9)		/* years (Planck Collaboration 2020, arXiv:1807.06209) */
 #define DAYS_IN_A_YEAR			(365.256)		/* Earth days per Earth year*/
 //		gas_retention_threshold = 5.0;  		/* ratio of esc vel to RMS vel */
 #define GAS_RETENTION_THRESHOLD (6.0)			/* ratio of esc vel to RMS vel */
