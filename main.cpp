@@ -18,6 +18,7 @@
 #include "star_trek.h"
 #include "structs.h"
 #include "utils.h"
+#include "workers.h"
 
 using namespace std;
 
@@ -66,6 +67,8 @@ int main(int argc, char **argv)
   
   initData();
 
+  set_program_arguments(argc, argv);
+
   prognam = argv[0];
   if ((c = strrchr(prognam.c_str(), DIRSEP[0])) != NULL)
   {
@@ -89,6 +92,20 @@ int main(int argc, char **argv)
       if (compare_string_char(temp_string, 1, "-"))
       {
 	use_stdout = true;
+      }
+      else if (read_worker_option(argv[i]))
+      {
+	// StarGen started itself to use another core
+      }
+      else if (compare_string_char(temp_string, 1, "cores", 5))
+      {
+	string number = temp_string.substr(6);
+	if (number.length() > 4 || number.find_first_not_of("0123456789") != string::npos || (!number.empty() && atoi(number.c_str()) == 0))
+	{
+	  cout << "Number of cores -cores (" << number << ") must be a whole number above 0, or left out to use as many as suit your computer" << endl;
+	  return EXIT_FAILURE;
+	}
+	cores_arg = atoi(number.c_str());
       }
       else if (compare_string_char(temp_string, 1, "PHL", 3))
       {
@@ -606,6 +623,8 @@ void usage(string program)
   cout << "    -t   Text to stdout" << endl;
   cout << "    -sn# Number of decimal places for numbers" << endl;
   cout << "Other:" << endl;
+  cout << "    -cores  Use as many processor cores as suit your computer, for many systems at once" << endl;
+  cout << "    -cores# Use # processor cores [default: 1]. The systems are the same for any number" << endl;
   cout << "    -M   Generate moons (highly experimental and incomplete)" << endl;
   cout << "    -r   Allow planet migration after forming. (highly experimental)" << endl;
   cout << endl;
