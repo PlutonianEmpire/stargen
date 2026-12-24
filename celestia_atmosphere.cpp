@@ -21,6 +21,8 @@
 /*      (tropopauses are near 0.1 bar)                                    */
 /*  [7] Lodders & Fegley 2002, Icarus 155, 393 (carbon in gas giants)     */
 /*  [8] CL2_fpp.abs from the TUV model 5.2, NCAR/ACOM (chlorine)          */
+/*  [9] Fray & Schmitt 2009, Planetary and Space Science 57, 2053         */
+/*      (methane ice)                                                     */
 /*------------------------------------------------------------------------*/
 #include "celestia_atmosphere.h"
 #include <cmath>
@@ -74,8 +76,8 @@ static const reference_world triton = {"Triton", 0.014, 38, 100, {0.0000052, 0.0
 // planets, and the pressures that give Celestia's amount of Rayleigh scattering at them.
 static const reference_world jupiter = {"Jupiter", 440, 110, 170, {0.00107, 0.00254, 0.00639}, 0, 0.001, 0.6, 17.5, {0.00024, 0.00003, 0}, 0, 0, {0, 0, 0}, {0, 0, 0}};
 static const reference_world saturn = {"Saturn", 155, 82, 340, {0.00053, 0.00126, 0.00318}, 0, 0.001, 0.6, 34, {0.00027, 0.00003, 0}, 0, 0, {0, 0, 0}, {0, 0, 0}};
-static const reference_world uranus = {"Uranus", 690, 64, 240, {0.00346, 0.00822, 0.02067}, 0, 0.0025, 0, 24, {0.0017, 0.0019, 0.0025}, 0, 0, {0, 0, 0}, {0.0017, 0.0019, 0.0025}};
-static const reference_world neptune = {"Neptune", 620, 51, 180, {0.00349, 0.00830, 0.02086}, 0, 0.0044, 0, 18, {0.0029, 0.0033, 0.0044}, 0, 0, {0, 0, 0}, {0.0029, 0.0033, 0.0044}};
+static const reference_world uranus = {"Uranus", 850, 64, 240, {0.00346, 0.00822, 0.02067}, 0, 0.0025, 0, 24, {0.0017, 0.0019, 0.0025}, 0, 0, {0, 0, 0}, {0.0017, 0.0019, 0.0025}};
+static const reference_world neptune = {"Neptune", 720, 51, 180, {0.00349, 0.00830, 0.02086}, 0, 0.0044, 0, 18, {0.0029, 0.0033, 0.0044}, 0, 0, {0, 0, 0}, {0.0029, 0.0033, 0.0044}};
 
 struct gas_optics
 {
@@ -156,7 +158,14 @@ struct gas_mixture
   long double absorption[3];
 };
 
-static gas_mixture mix_gases(planet *the_planet)
+// The highest pressure that methane gas can have over methane ice, in millibars [9].
+static long double methane_saturation(long double temp)
+{
+  return 1000.0 * exp(10.51 - (1110.0 / temp) - (4341.0 / pow2(temp)) + (1.035e5 / pow(temp, 3.0L)) - (7.910e5 / pow(temp, 4.0L)));
+}
+
+// The pressure is that at the bottom of the visible part of the atmosphere, in millibars.
+static gas_mixture mix_gases(planet *the_planet, long double pressure)
 {
   gas_mixture mix = {0, 0, 0, 0, {0, 0, 0}};
   bool gas_planet = is_gas_planet(the_planet);
@@ -186,7 +195,12 @@ static gas_mixture mix_gases(planet *the_planet)
 	// Carbon is in methane if it is cool, and in carbon monoxide if it is hot [7].
 	num = temp < 1000.0 ? AN_CH4 : AN_CO;
       }
-      else if (gases[index].getBoil() > temp)
+      if (num == AN_CH4)
+      {
+	// Where it is as cold as on Uranus and Neptune, most of it has frozen into clouds further down.
+	amount = min(amount, the_planet->getSurfPressure() * (methane_saturation(temp) / pressure));
+      }
+      else if (num != AN_CO && gases[index].getBoil() > temp)
       {
 	continue; // it has condensed below the visible part of the atmosphere
       }
@@ -326,10 +340,10 @@ celestia_atmosphere get_celestia_atmosphere(planet *the_planet)
     air.absorption[c] = match->absorption[c];
   }
   
-  gas_mixture mix = mix_gases(the_planet);
   bool gas_planet = is_gas_planet(the_planet);
   long double temp = gas_planet ? the_planet->getEstimatedTemp() : the_planet->getSurfTemp();
   long double pressure = gas_planet ? match->pressure : the_planet->getSurfPressure();
+  gas_mixture mix = mix_gases(the_planet, pressure);
   long double accel = the_planet->getSurfAccel() / CM_PER_METER;
   if (!(mix.total > 0.0 && temp > 0.0 && accel > 0.0))
   {
