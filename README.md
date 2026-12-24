@@ -16,6 +16,10 @@ This is a fork of a version of stargen from https://github.com/omega13a/stargen
 - Fix distances of moons; they are currently based solely on hill spheres; making the innermost moons take 90 days to orbit a planet that is far from their sun(s).
 
 ## Build instructions
+You need cmake, make, a C and C++ compiler, and the GSL and Boost development packages:
+- Cygwin: `gcc-core`, `gcc-g++`, `make`, `cmake`, `libgsl-devel` and `libboost-devel`
+- Ubuntu and Debian: `g++`, `make`, `cmake`, `libgsl-dev` and `libboost-dev`
+
 ```bash
 git clone https://github.com/PlutonianEmpire/stargen.git
 cd stargen
