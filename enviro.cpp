@@ -2631,7 +2631,7 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
 	      planet_id = ss.str();
 	      ss.str("");
 	    }
-	    if (the_planet->getSurfPressure() >= (1.2 * MIN_O2_IPP) && the_planet->getSurfPressure() <= MAX_HABITABLE_PRESSURE)
+	    if (the_planet->getSurfPressure() >= MIN_BREATHABLE_PRESSURE && the_planet->getSurfPressure() <= MAX_HABITABLE_PRESSURE)
 	    {
 	      //the_amount = the_planet->getSurfPressure() * amount[i] / original_total;
 	      the_amount = amount[i];
@@ -2687,7 +2687,7 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
 	{
 	  if (is_potentialy_habitable(the_planet))
 	  {
-	    if (the_planet->getSurfPressure() >= (1.2 * MIN_O2_IPP) && the_planet->getSurfPressure() <= MAX_HABITABLE_PRESSURE)
+	    if (the_planet->getSurfPressure() >= MIN_BREATHABLE_PRESSURE && the_planet->getSurfPressure() <= MAX_HABITABLE_PRESSURE)
 	    {
 	      //cout << "test2 " << planet_id << endl;
 	      if (new_values[i] > 0.0)

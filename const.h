@@ -55,6 +55,10 @@
 #define MIN_CO2_IPP	(0.05 * MMHG_TO_MILLIBARS)	/* Dole, p. 16				*/
 //#define MAX_CO2_IPP (7. * MMHG_TO_MILLIBARS)	/* Dole, p. 16					*/
 #define MAX_CO2_IPP (14. * MMHG_TO_MILLIBARS)	/* Dole, p. 16					*/ // SEB: FOR PELL
+/* Least surface pressure that can hold breathable air: the minimum of every gas
+   that has one, on top of the assumed water vapour. The 1.01 leaves room for the
+   1% steps used in calculate_gases. */
+#define MIN_BREATHABLE_PRESSURE	(H20_ASSUMED_PRESSURE + (1.01 * (MIN_O2_IPP + MIN_N2_IPP + MIN_CO2_IPP)))
 #define MAX_HABITABLE_PRESSURE (118 * PSI_TO_MILLIBARS)	/* Dole, p. 16				*/
 // The next gases are listed as poisonous in parts per million by volume at 1 atm:
 #define PPM_PRSSURE (EARTH_SURF_PRES_IN_MILLIBARS / 1000000.)
