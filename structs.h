@@ -166,6 +166,7 @@ private:
   long double sph;
   long double oblateness;
   bool deleteable;
+  bool onlyKnownMoons;	/* TRUE if no moons should be made up for this planet */
   long double knownRadius;
   long double knownMoonA;	/* real semi-major axis of a predefined moon (in AU), 0 if unknown */
   long double knownMoonE;	/* real eccentricity of a predefined moon */
@@ -296,6 +297,8 @@ public:
   //void deleteMoon(int);
   void setDeletable(bool);
   bool getDeletable();
+  void setOnlyKnownMoons(bool);
+  bool getOnlyKnownMoons();
   void setKnownRadius(long double);
   long double getKnownRadius();
   void setKnownMoonOrbit(long double, long double);

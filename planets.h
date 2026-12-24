@@ -13,6 +13,11 @@ extern planet *titan;
 extern planet *rhea;
 extern planet *dione;
 extern planet *tethys;
+extern planet *oberon;
+extern planet *titania;
+extern planet *umbriel;
+extern planet *ariel;
+extern planet *miranda;
 extern planet *triton;
 extern planet *charon;
 

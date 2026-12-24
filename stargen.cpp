@@ -1369,7 +1369,7 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
       }
     }
     
-    if (skip_minor_moons)
+    if (skip_minor_moons || the_planet->getOnlyKnownMoons())
     {
       the_planet->setMinorMoons(0);
     }
@@ -1378,7 +1378,7 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
       the_planet->setMinorMoons(poisson(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES));
     }
     
-    if (the_planet->getMinorMoons() > 0)
+    if (the_planet->getMinorMoons() > 0 || the_planet->getOnlyKnownMoons())
     {
       long double max_total_moon_mass;
       long double remaining_moon_mass;
@@ -1451,7 +1451,7 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
 	moon_id = ss.str();
 	ss.str("");
 	
-	if (remaining_moon_mass <= 0.0 || attempts > 5 || moon_count > the_planet->getMinorMoons() || max_distance2 <= the_planet->getRadius())
+	if (the_planet->getOnlyKnownMoons() || remaining_moon_mass <= 0.0 || attempts > 5 || moon_count > the_planet->getMinorMoons() || max_distance2 <= the_planet->getRadius())
 	{
 	  break;
 	}
