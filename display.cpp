@@ -2091,7 +2091,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
   }
   //cout << "\tOrbitFrame { EclipticJ2000{} }" << endl;
   cout << "\tOrbitFrame { " << endl;
-  cout << "\t\tBodyFixed { " << endl;
+  cout << "\t\tMeanEquator { " << endl;
   cout << "\t\t\tCenter \"" << parent << "\"" << endl;
   cout << "\t\t}" << endl;
   cout << "\t}" << endl;
@@ -2118,11 +2118,8 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
   
   //cout << "\tBodyFrame { EclipticJ2000{} }" << endl;
   cout << "\tBodyFrame { " << endl;
-  cout << "\t\tBodyFixed { " << endl;
+  cout << "\t\tMeanEquator { " << endl;
   cout << "\t\t\tCenter \"" << parent << "\"" << endl;
-  cout << "\t\t\tMeanEquator {" << endl;
-  cout << "\t\t\t\tCenter \"" << parent << "\"" << endl;
-  cout << "\t\t\t}" << endl;
   cout << "\t\t}" << endl;
   cout << "\t}" << endl;
   cout << "\tUniformRotation {" << endl;
