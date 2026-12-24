@@ -292,11 +292,44 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
   }
   
   flag_seed = seed_arg;
+  if (use_solar_system && mass_arg == 1.0 && luminosity_arg == 0)
+  {
+    // the Sun itself, which is a little dimmer than the average G2V star
+    luminosity_arg = 1.0;
+    if (temp_arg == 0 && type_arg.empty())
+    {
+      temp_arg = 5780;
+      type_arg = "G2V";
+    }
+  }
+  if (mass_arg == 0 && luminosity_arg == 0)
+  {
+    // only a type or a temperature was given, so use a main sequence star of that kind
+    if (is_main_sequence(type_arg))
+    {
+      luminosity_arg = interpolate_main_sequence(msType, main_sequence_type(type_arg), msLuminosity);
+      mass_arg = luminosity_to_mass(luminosity_arg, type_arg);
+    }
+    else if (type_arg.empty() && temp_arg > 0)
+    {
+      luminosity_arg = interpolate_main_sequence(msTemp, temp_arg, msLuminosity);
+      mass_arg = luminosity_to_mass(luminosity_arg);
+    }
+  }
+  else if (temp_arg == 0 && type_arg.empty())
+  {
+    // only a mass or a luminosity was given
+    if (luminosity_arg == 0)
+    {
+      luminosity_arg = mass_to_luminosity(mass_arg);
+    }
+    temp_arg = interpolate_main_sequence(msLuminosity, luminosity_arg, msTemp);
+  }
   the_sun.setMass(mass_arg);
   the_sun.setLuminosity(luminosity_arg);
   if (the_sun.getMass() == 0 && the_sun.getLuminosity() != 0)
   {
-    the_sun.setMass(luminosity_to_mass(the_sun.getLuminosity())); 
+    the_sun.setMass(luminosity_to_mass(the_sun.getLuminosity(), type_arg)); 
   }
   the_sun.setEffTemp(temp_arg);
   the_sun.setSpecType(type_arg);
@@ -815,11 +848,11 @@ void generate_stellar_system(sun &the_sun, bool use_seed_system, planet *seed_sy
   
   if (the_sun.getLuminosity() == 0)
   {
-    the_sun.setLuminosity(mass_to_luminosity(the_sun.getMass()));
+    the_sun.setLuminosity(mass_to_luminosity(the_sun.getMass(), the_sun.getSpecType()));
   }
   if (the_sun.getMass() == 0)
   {
-    the_sun.setMass(luminosity_to_mass(the_sun.getLuminosity()));
+    the_sun.setMass(luminosity_to_mass(the_sun.getLuminosity(), the_sun.getSpecType()));
   }
   
   if (the_sun.getMass() == 0)

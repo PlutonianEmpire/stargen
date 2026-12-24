@@ -50,8 +50,10 @@ Preset seeds:
     -x   Use the Solar System's masses/orbits
     -a   Use the Solar System's masses/orbits varying Earth
 Stars:
-	Please note that for a custom star, you need to specify a mass and/or a luminosity
-	as well as a spectral type and/or a temperature. Other wise the program will not work.
+	Please note that for a custom star, you need to specify at least one of mass, luminosity,
+	temperature or spectral type. Values you leave out are filled in from the main sequence
+	table. Giants and other stars off the main sequence need a spectral type and a mass and/or
+	a luminosity.
     -m#  Specify stellar mass # [fraction of Sun's mass] (optional if -y is used)
     -y#  Specify stellar luminosity # [fraction of Sun's luminosity] (optional if -m is used)
     -Y#  Specify minimum age for star (years) (optional)

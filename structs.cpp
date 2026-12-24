@@ -109,12 +109,12 @@ star::~star()
 
 void star::calcLuminosity()
 {
-  luminosity = mass_to_luminosity(mass);
+  luminosity = mass_to_luminosity(mass, spec_type);
 }
 
 void star::calcMass()
 {
-  mass = luminosity_to_mass(luminosity);
+  mass = luminosity_to_mass(luminosity, spec_type);
 }
 
 void star::calcEffTemp()
@@ -998,11 +998,11 @@ sun::sun(long double l, long double m, long double t, string s, long double a, s
   combinedEffTemp = 0;
   if (luminosity == 0)
   {
-    luminosity = mass_to_luminosity(mass);
+    luminosity = mass_to_luminosity(mass, specType);
   }
   if (mass == 0)
   {
-    mass = luminosity_to_mass(luminosity);
+    mass = luminosity_to_mass(luminosity, specType);
   }
   if (effTemp == 0)
   {
@@ -1032,11 +1032,11 @@ sun::sun(sun& right)
   combinedEffTemp = right.combinedEffTemp;
   if (luminosity == 0)
   {
-    luminosity = mass_to_luminosity(mass);
+    luminosity = mass_to_luminosity(mass, specType);
   }
   if (mass == 0)
   {
-    mass = luminosity_to_mass(luminosity);
+    mass = luminosity_to_mass(luminosity, specType);
   }
   if (effTemp == 0)
   {
@@ -1066,11 +1066,11 @@ sun::sun(const sun& right)
   combinedEffTemp = right.combinedEffTemp;
   if (luminosity == 0)
   {
-    luminosity = mass_to_luminosity(mass);
+    luminosity = mass_to_luminosity(mass, specType);
   }
   if (mass == 0)
   {
-    mass = luminosity_to_mass(luminosity);
+    mass = luminosity_to_mass(luminosity, specType);
   }
   if (effTemp == 0)
   {
@@ -1239,7 +1239,7 @@ void sun::setSecondaryLuminosity(long double l)
   secondaryLuminosity = l;
   if (secondaryMass == 0)
   {
-    secondaryMass = luminosity_to_mass(secondaryLuminosity);
+    secondaryMass = luminosity_to_mass(secondaryLuminosity, secondarySpecType);
   }
 }
 
@@ -1248,7 +1248,7 @@ void sun::setSecondaryMass(long double m)
   secondaryMass = m;
   if (secondaryLuminosity == 0)
   {
-    secondaryLuminosity = mass_to_luminosity(secondaryMass);
+    secondaryLuminosity = mass_to_luminosity(secondaryMass, secondarySpecType);
   }
 }
 

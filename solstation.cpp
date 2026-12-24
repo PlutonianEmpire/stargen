@@ -1,5 +1,6 @@
 #include "solstation.h"
 #include "const.h"
+#include "enviro.h"
 #include "planets.h"
 
 catalog solstation;
@@ -66,7 +67,7 @@ void initSolStation()
   star Peg51(		1.3,			1.11,			5571,		"G5V",		0,			0,	0,	 	0,		0,		Bellerophon,	"51 Peg",	true,	"51 Pegasi");
   star Can55A(		0.643,			0.95,			5373,		"G8V",		0.13,			0,	1100,	 	0,		0,		can55e,		"55 Cnc A",	true,	"55 Cancri A");
   star Can55B(		0.0076,			0.13,			0,		"M3V",		0.95,			0,	1100,	 	0,		0,		NULL,		"55 Cnc B",	true, 	"55 Cancri B");
-  star UPSAndA(		3.57,			1.27,			6074,		"F8V",		mass(0.00163),		0,	750,	 	0,		0,		UPSAndAb,	"UPS And A",	true,	"Upsilon Andromedae A");
+  star UPSAndA(		3.57,			1.27,			6074,		"F8V",		luminosity_to_mass(0.00163),		0,	750,	 	0,		0,		UPSAndAb,	"UPS And A",	true,	"Upsilon Andromedae A");
   star UPSAndB(		0.00163,		0,			0,		"M4V",		1.27,			0,	750,	 	0,		0,		NULL,		"UPS And B",	true,	"Upsilon Andromedae B");
   star ETACasB(		0.06,			0.57,			4036,		"K7V",		0.972,			0.497,	71.4,	 	0,		0,		NULL,		"ETA Cas B",	true,	"Eta Cassiopeiae B");
   star HD10180(		1.49,			1.062,			5911,		"G1V",		0,			0,	0,	 	0,		0,		hd10180b,	"HD 10180",	true,	"HIP 7599");
