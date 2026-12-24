@@ -1,5 +1,6 @@
 #include "Planetary_Habitability_Laboratory.h"
 #include "const.h"
+#include "enviro.h"
 #include "planets.h"
 
 using namespace std;
@@ -63,7 +64,7 @@ void initPlanetaryHabitabilityLaboratory()
   phl.addStar(hd38801);
   star hd39091(		4.755538,		1.1,			5888,		"G1IV",		0,			0,	0,		0,		0,		hd39091b,		"HD 39091",		true,	"HIP 26394");
   phl.addStar(hd39091);
-  star upsand(		3.55405,		1.27,			6212,		"F8V",		mass(0.00163),		0,	750,	 	0,		0,		UPSAndAb,		"UPS And A",		true,	"Upsilon Andromedae A");
+  star upsand(		3.55405,		1.27,			6212,		"F8V",		luminosity_to_mass(0.00163),		0,	750,	 	0,		0,		UPSAndAb,		"UPS And A",		true,	"Upsilon Andromedae A");
   phl.addStar(upsand);
   star hd141937(	1.242381,		1.1,			5925,		"G2V",		0,			0,	0,		0,		0,		hd141937b,		"HD 141937",		true,	"HIP 77740");
   phl.addStar(hd141937);

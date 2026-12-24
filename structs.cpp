@@ -29,7 +29,11 @@ star::star(long double l, long double m, long double et, string t, long double m
   desig = des;
   in_celestia = cel;
   name = n;
-  if (luminosity == 0)
+  if (luminosity < 0)
+  {
+    calcTotalLuminosity();
+  }
+  else if (luminosity == 0)
   {
     calcLuminosity();
   }
@@ -70,7 +74,11 @@ star::star(star2& data)
     in_celestia = true;
   }
   name = data.name;
-  if (luminosity == 0)
+  if (luminosity < 0)
+  {
+    calcTotalLuminosity();
+  }
+  else if (luminosity == 0)
   {
     calcLuminosity();
   }
@@ -109,12 +117,22 @@ star::~star()
 
 void star::calcLuminosity()
 {
-  luminosity = mass_to_luminosity(mass);
+  luminosity = mass_to_luminosity(mass, spec_type);
+}
+
+// abs2luminosity() marks a luminosity that only counts visible light by making it negative
+void star::calcTotalLuminosity()
+{
+  if (eff_temp == 0)
+  {
+    calcEffTemp();
+  }
+  luminosity = visual_to_total_luminosity(-luminosity, eff_temp);
 }
 
 void star::calcMass()
 {
-  mass = luminosity_to_mass(luminosity);
+  mass = luminosity_to_mass(luminosity, spec_type);
 }
 
 void star::calcEffTemp()
@@ -444,6 +462,13 @@ void catalog::addStar(star &the_star)
   }
 }
 
+// For catalogs where a star is chosen by its own number or name instead of its place in the catalog
+void catalog::addStar(star &the_star, string id)
+{
+  addStar(the_star);
+  ids.push_back(id);
+}
+
 star &catalog::operator[](const int& sub)
 {
   if (sub < 0 || sub > (stars.size() - 1))
@@ -492,6 +517,7 @@ ostream& operator<<(ostream& strm, catalog& obj)
 catalog catalog::operator=(catalog &right)
 {
   arg = right.arg;
+  ids = right.ids;
   stars.clear();
   int new_stars = right.count();
   for (int i = 0; i < new_stars; i++)
@@ -509,6 +535,16 @@ void catalog::setArg(string a)
 string catalog::getArg()
 {
   return arg;
+}
+
+// The command line option for a star, without the "-"
+string catalog::getStarArg(int sys_no)
+{
+  if (sys_no >= 0 && sys_no < (int) ids.size())
+  {
+    return arg + ids[sys_no];
+  }
+  return arg + toString(sys_no);
 }
 
 void catalog::sort()
@@ -998,11 +1034,11 @@ sun::sun(long double l, long double m, long double t, string s, long double a, s
   combinedEffTemp = 0;
   if (luminosity == 0)
   {
-    luminosity = mass_to_luminosity(mass);
+    luminosity = mass_to_luminosity(mass, specType);
   }
   if (mass == 0)
   {
-    mass = luminosity_to_mass(luminosity);
+    mass = luminosity_to_mass(luminosity, specType);
   }
   if (effTemp == 0)
   {
@@ -1032,11 +1068,11 @@ sun::sun(sun& right)
   combinedEffTemp = right.combinedEffTemp;
   if (luminosity == 0)
   {
-    luminosity = mass_to_luminosity(mass);
+    luminosity = mass_to_luminosity(mass, specType);
   }
   if (mass == 0)
   {
-    mass = luminosity_to_mass(luminosity);
+    mass = luminosity_to_mass(luminosity, specType);
   }
   if (effTemp == 0)
   {
@@ -1066,11 +1102,11 @@ sun::sun(const sun& right)
   combinedEffTemp = right.combinedEffTemp;
   if (luminosity == 0)
   {
-    luminosity = mass_to_luminosity(mass);
+    luminosity = mass_to_luminosity(mass, specType);
   }
   if (mass == 0)
   {
-    mass = luminosity_to_mass(luminosity);
+    mass = luminosity_to_mass(luminosity, specType);
   }
   if (effTemp == 0)
   {
@@ -1239,7 +1275,7 @@ void sun::setSecondaryLuminosity(long double l)
   secondaryLuminosity = l;
   if (secondaryMass == 0)
   {
-    secondaryMass = luminosity_to_mass(secondaryLuminosity);
+    secondaryMass = luminosity_to_mass(secondaryLuminosity, secondarySpecType);
   }
 }
 
@@ -1248,7 +1284,7 @@ void sun::setSecondaryMass(long double m)
   secondaryMass = m;
   if (secondaryLuminosity == 0)
   {
-    secondaryLuminosity = mass_to_luminosity(secondaryMass);
+    secondaryLuminosity = mass_to_luminosity(secondaryMass, secondarySpecType);
   }
 }
 

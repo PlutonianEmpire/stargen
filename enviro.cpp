@@ -27,8 +27,117 @@ string breathability_phrase[4] =
 
 map<map<long double, long double>, vector<long double> > polynomial_cache;
 
-long double mass_to_luminosity(long double mass)
+// One value from the main sequence table, as a logarithm except for the type
+// and the bolometric correction (magnitudes are logarithms already).
+static long double main_sequence_value(int row, main_sequence_column column)
 {
+  switch (column)
+  {
+    case msType:
+      return main_sequence[row].type;
+    case msTemp:
+      return log10(main_sequence[row].temp);
+    case msLuminosity:
+      return main_sequence[row].log_luminosity;
+    case msBolometricCorrection:
+      return main_sequence[row].bolometric_correction;
+    default:
+      return main_sequence[row].mass == NO_DATA ? NO_DATA : log10(main_sequence[row].mass);
+  }
+}
+
+/*--------------------------------------------------------------------------*/
+/* Finds where a star with the given type, temperature, luminosity or mass  */
+/* is on the main sequence, and returns one of its other values.            */
+/* Temperature, luminosity and mass are interpolated as logarithms, by the  */
+/* position between the two nearest types. Past the ends of the table, the  */
+/* value of the last type is returned.                                      */
+/*--------------------------------------------------------------------------*/
+
+long double interpolate_main_sequence(main_sequence_column from, long double value, main_sequence_column to)
+{
+  long double x = (from == msType) ? value : log10(value);
+  long double result = NO_DATA;
+  int previous = -1;
+  
+  for (int i = 0; i < main_sequence_size; i++)
+  {
+    long double x2 = main_sequence_value(i, from);
+    long double y2 = main_sequence_value(i, to);
+    if (x2 == NO_DATA || y2 == NO_DATA)
+    {
+      continue;
+    }
+    result = y2;
+    // the type goes up along the table and everything else goes down
+    if ((from == msType) ? (x <= x2) : (x >= x2))
+    {
+      if (previous >= 0)
+      {
+	long double x1 = main_sequence_value(previous, from);
+	long double y1 = main_sequence_value(previous, to);
+	result = y1 + ((y2 - y1) * (x - x1) / (x2 - x1));
+      }
+      break;
+    }
+    previous = i;
+  }
+  return (to == msType || to == msBolometricCorrection) ? result : pow(10.0L, result);
+}
+
+// Turns a luminosity that only counts visible light, from an absolute visual
+// magnitude, into the total one. Cool stars shine mostly in infrared and hot
+// ones in ultraviolet. The corrections are the main sequence ones for the
+// star's temperature, which makes them approximate for giants.
+long double visual_to_total_luminosity(long double visual_luminosity, long double eff_temp)
+{
+  long double correction = interpolate_main_sequence(msTemp, eff_temp, msBolometricCorrection);
+  return visual_luminosity * pow(10.0L, 0.4 * (SUN_BOLOMETRIC_MAG - SUNMAG - correction));
+}
+
+// Is this the type of a main sequence star or brown dwarf? Types without a
+// luminosity class count as one.
+bool is_main_sequence(string spec_type)
+{
+  spec_type = my_strtoupper(spec_type);
+  if (spec_type.empty() || string("OBAFGKMLTY").find(spec_type[0]) == string::npos)
+  {
+    return false;
+  }
+  return spec_type.find('I') == string::npos; // giants, supergiants, subgiants (IV) and subdwarfs (VI) all have an I
+}
+
+// The place of a type in the main sequence table, such as 64.5 for M4.5V
+long double main_sequence_type(string spec_type)
+{
+  spec_type = my_strtoupper(spec_type);
+  long double sub_type = 0;
+  size_t digit = spec_type.find_first_of("0123456789");
+  if (digit != string::npos)
+  {
+    sub_type = atof(spec_type.substr(digit, spec_type.find_first_not_of("0123456789.", digit) - digit).c_str());
+  }
+  return (string("OBAFGKMLTY").find(spec_type[0]) * 10) + sub_type;
+}
+
+long double mass_to_luminosity(long double mass, string spec_type)
+{
+  if (mass > 0 && (spec_type.empty() || is_main_sequence(spec_type)))
+  {
+    // past the ends of the table, carry on with the slopes of the formulas below
+    long double max_mass = interpolate_main_sequence(msType, 0, msMass);
+    long double min_mass = interpolate_main_sequence(msType, 100, msMass);
+    if (mass > max_mass)
+    {
+      return interpolate_main_sequence(msMass, max_mass, msLuminosity) * pow(mass / max_mass, 2.4853);
+    }
+    else if (mass < min_mass)
+    {
+      return interpolate_main_sequence(msMass, min_mass, msLuminosity) * pow(mass / min_mass, 2.5185);
+    }
+    return interpolate_main_sequence(msMass, mass, msLuminosity);
+  }
+  
   if (mass <= 0.6224)
   {
     return 0.3815 * pow(mass, 2.5185);
@@ -51,8 +160,25 @@ long double mass_to_luminosity(long double mass)
   }
 }
 
-long double luminosity_to_mass(long double luminosity)
+long double luminosity_to_mass(long double luminosity, string spec_type)
 {
+  if (luminosity > 0 && (spec_type.empty() || is_main_sequence(spec_type)))
+  {
+    long double max_mass = interpolate_main_sequence(msType, 0, msMass);
+    long double min_mass = interpolate_main_sequence(msType, 100, msMass);
+    long double max_luminosity = interpolate_main_sequence(msMass, max_mass, msLuminosity);
+    long double min_luminosity = interpolate_main_sequence(msMass, min_mass, msLuminosity);
+    if (luminosity > max_luminosity)
+    {
+      return max_mass * pow(luminosity / max_luminosity, 1.0 / 2.4853);
+    }
+    else if (luminosity < min_luminosity)
+    {
+      return min_mass * pow(luminosity / min_luminosity, 1.0 / 2.5185);
+    }
+    return interpolate_main_sequence(msLuminosity, luminosity, msMass);
+  }
+  
   long double a = luminosity;
   if (a <= (0.3815 * pow(0.6224, 2.5185)))
   {
@@ -76,73 +202,54 @@ long double luminosity_to_mass(long double luminosity)
   }
 }
 
+// Which row of the temperature tables to use: 0 for V, VI or no class, 1 for III and IV, 2 for I and II
 int getLumIndex(string spec_type)
 {
-  const char *strPtr;
-  
-  strPtr = strstr(spec_type.c_str(), "Ia0");
-  if (strPtr != NULL)
+  spec_type = my_strtoupper(spec_type);
+  if (spec_type.find("III") != string::npos)
+  {
+    return 1;
+  }
+  else if (spec_type.find("II") != string::npos)
   {
     return 2;
   }
-  else
+  else if (spec_type.find("IV") != string::npos)
   {
-    strPtr = strstr(spec_type.c_str(), "Ia");
-    if (strPtr != NULL)
-    {
-      return 2;
-    }
-    else
-    {
-      strPtr = strstr(spec_type.c_str(), "Ib");
-      if (strPtr != NULL)
-      {
-	return 2;
-      }
-      else
-      {
-	strPtr = strstr(spec_type.c_str(), "III");
-	if (strPtr != NULL)
-	{
-	  return 1;
-	}
-	else
-	{
-	  strPtr = strstr(spec_type.c_str(), "II");
-	  if (strPtr != NULL)
-	  {
-	    return 2;
-	  }
-	  else
-	  {
-	    strPtr = strstr(spec_type.c_str(), "IV");
-	    if (strPtr != NULL)
-	    {
-	      return 1;
-	    }
-	    else
-	    {
-	      strPtr = strstr(spec_type.c_str(), "VI");
-	      if (strPtr != NULL)
-	      {
-		return 0;
-	      }
-	      else
-	      {
-		return 0;
-	      }
-	    }
-	  }
-	}
-      }
-    }
+    return 1;
   }
+  else if (spec_type.find("VI") != string::npos)
+  {
+    return 0;
+  }
+  return spec_type.find('I') != string::npos ? 2 : 0; // I, Ia, Iab, Ib, I-b and Ia0
 }
 
 string getStarType(string spec_type)
 {
   spec_type = my_strtoupper(spec_type);
   const char *strPtr;
+  
+  // Go by the first letter where it is the type, so the class in types like G2Ia or M0Ib is not mistaken for type A or B
+  if (!spec_type.empty())
+  {
+    if (string("OBAFGKMLTY").find(spec_type[0]) != string::npos)
+    {
+      return spec_type.substr(0, 1);
+    }
+    else if (spec_type[0] == 'R')
+    {
+      return "K";
+    }
+    else if (spec_type[0] == 'N' || spec_type[0] == 'C' || (spec_type[0] == 'S' && spec_type.compare(0, 2, "SD") != 0))
+    {
+      return "M";
+    }
+    else if (spec_type == "W") // a Wolf-Rayet star of an unknown kind
+    {
+      return "WN";
+    }
+  }
   
   strPtr = strstr(spec_type.c_str(), "DA");
   if (strPtr != NULL)
@@ -373,6 +480,10 @@ long double spec_type_to_eff_temp(string spec_type)
   {
     return 0;
   }
+  if (is_main_sequence(spec_type))
+  {
+    return interpolate_main_sequence(msType, main_sequence_type(spec_type), msTemp);
+  }
   string star_type;
   int lumIndex;
   int sub_type;
@@ -477,6 +588,14 @@ string eff_temp_to_spec_type(long double eff_temp, long double luminosity)
     luminosity = 0.0000001; // avoid getting an undefined answer for log(xlum)
   }
   xmag = 4.83 - (2.5 * (log(luminosity) / log(10.0)));
+  
+  // a star that is not much brighter than the main sequence at its temperature gets the nearest type from the main sequence table
+  if (eff_temp > 0 && eff_temp <= 52000 && luminosity < 10.0 * interpolate_main_sequence(msTemp, eff_temp, msLuminosity))
+  {
+    at = floor(interpolate_main_sequence(msTemp, eff_temp, msType) + 0.5);
+    my_itoa(at % 10, temp, 10);
+    return classes[(at / 10) + 1].append(temp).append("V");
+  }
   
   // determine spectral clas
   output = aclass = "????";

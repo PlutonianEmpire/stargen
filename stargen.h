@@ -128,8 +128,8 @@ extern long flag_seed;
 
 void init();
 void generate_planet(planet *, int, sun &, bool, string, bool, bool, bool, long double);
-void generate_planets(sun &, bool, string, int, string, bool, bool);
-void generate_stellar_system(sun &, bool, planet *, string, int, string, long double, long double, long double, long double, bool, bool);
+void generate_planets(sun &, bool, string, string, bool, bool);
+void generate_stellar_system(sun &, bool, planet *, string, string, long double, long double, long double, long double, bool, bool);
 int stargen(actions, string, string, string, string, string, string, long double, long double, long, int, int, catalog&, int, long double, long double, long double, int, int, int);
 void check_planet(planet *, string, bool);
 void assign_type(sun &, planet *, string, bool, bool, bool);
