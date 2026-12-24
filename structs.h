@@ -167,6 +167,8 @@ private:
   long double oblateness;
   bool deleteable;
   long double knownRadius;
+  long double knownMoonA;	/* real semi-major axis of a predefined moon (in AU), 0 if unknown */
+  long double knownMoonE;	/* real eccentricity of a predefined moon */
   void estimateMass();
   //vector<planet *> temp_moon;
 public:
@@ -296,6 +298,9 @@ public:
   bool getDeletable();
   void setKnownRadius(long double);
   long double getKnownRadius();
+  void setKnownMoonOrbit(long double, long double);
+  long double getKnownMoonA();
+  long double getKnownMoonE();
   void sortMoons();
   bool operator<(planet &);
   bool operator==(planet &);

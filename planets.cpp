@@ -192,10 +192,10 @@ planet *bajorXIV = NULL;
 void initPlanets()
 {
   // moons in our solar system
+  // orbits are from https://ssd.jpl.nasa.gov/sats/elem/
   luna = new planet();
   luna->setPlanetNo(1);
-  luna->setMoonA(2.571e-3);
-  luna->setMoonE(0.055);
+  luna->setKnownMoonOrbit(384400.0 / KM_PER_AU, 0.0554);
   luna->setAxialTilt(1.53);
   luna->setGasGiant(false);
   luna->setDustMass(EM(0.01229));
@@ -204,8 +204,7 @@ void initPlanets()
   
   callisto = new planet();
   callisto->setPlanetNo(4);
-  callisto->setMoonA(1.259e-2);
-  callisto->setMoonE(0);
+  callisto->setKnownMoonOrbit(1882700.0 / KM_PER_AU, 0.007);
   callisto->setGasGiant(false);
   callisto->setDustMass(EM(1.62e-2));
   callisto->setDeletable(false);
@@ -213,8 +212,7 @@ void initPlanets()
   
   ganymede = new planet();
   ganymede->setPlanetNo(3);
-  ganymede->setMoonA(7.16e-3);
-  ganymede->setMoonE(0.0796);
+  ganymede->setKnownMoonOrbit(1070400.0 / KM_PER_AU, 0.001);
   ganymede->setGasGiant(false);
   ganymede->setDustMass(EM(2.6e-2));
   ganymede->next_planet = callisto;
@@ -223,8 +221,7 @@ void initPlanets()
   
   europa = new planet();
   europa->setPlanetNo(2);
-  europa->setMoonA(4.49e-3);
-  europa->setMoonE(0.0075);
+  europa->setKnownMoonOrbit(671100.0 / KM_PER_AU, 0.009);
   europa->setGasGiant(false);
   europa->setDustMass(EM(7.9e-3));
   europa->next_planet = ganymede;
@@ -233,8 +230,7 @@ void initPlanets()
   
   io = new planet();
   io->setPlanetNo(1);
-  io->setMoonA(2.82e-3);
-  io->setMoonE(0.0006);
+  io->setKnownMoonOrbit(421800.0 / KM_PER_AU, 0.004);
   io->setGasGiant(false);
   io->setDustMass(EM(1.21e-2));
   io->next_planet = europa;
@@ -243,8 +239,7 @@ void initPlanets()
   
   iapetus = new planet();
   iapetus->setPlanetNo(6);
-  iapetus->setMoonA(2.38e-2);
-  iapetus->setMoonE(0.029);
+  iapetus->setKnownMoonOrbit(3561700.0 / KM_PER_AU, 0.028);
   iapetus->setGasGiant(false);
   iapetus->setDustMass(EM(8.4e-4));
   iapetus->setDeletable(false);
@@ -252,8 +247,7 @@ void initPlanets()
   
   hyperion = new planet();
   hyperion->setPlanetNo(5);
-  hyperion->setMoonA(9.89e-3);
-  hyperion->setMoonE(0.110);
+  hyperion->setKnownMoonOrbit(1481500.0 / KM_PER_AU, 0.105);
   hyperion->setGasGiant(false);
   hyperion->setDustMass(EM(1.82e-5));
   hyperion->next_planet = iapetus;
@@ -262,8 +256,7 @@ void initPlanets()
   
   titan = new planet();
   titan->setPlanetNo(4);
-  titan->setMoonA(8.17e-3);
-  titan->setMoonE(0.0289);
+  titan->setKnownMoonOrbit(1221900.0 / KM_PER_AU, 0.029);
   titan->setGasGiant(false);
   titan->setDustMass(EM(2.3e-2));
   titan->next_planet = hyperion;
@@ -272,8 +265,7 @@ void initPlanets()
   
   rhea = new planet();
   rhea->setPlanetNo(3);
-  rhea->setMoonA(3.52e-3);
-  rhea->setMoonE(0.0009);
+  rhea->setKnownMoonOrbit(527200.0 / KM_PER_AU, 0.001);
   rhea->setGasGiant(false);
   rhea->setDustMass(EM(3.85e-4));
   rhea->next_planet = titan;
@@ -282,8 +274,7 @@ void initPlanets()
   
   dione = new planet();
   dione->setPlanetNo(2);
-  dione->setMoonA(2.52e-3);
-  dione->setMoonE(0.0021);
+  dione->setKnownMoonOrbit(377700.0 / KM_PER_AU, 0.002);
   dione->setGasGiant(false);
   dione->setDustMass(EM(1.74e-4));
   dione->next_planet = rhea;
@@ -292,8 +283,7 @@ void initPlanets()
   
   tethys = new planet();
   tethys->setPlanetNo(1);
-  tethys->setMoonA(1.97e-3);
-  tethys->setMoonE(0);
+  tethys->setKnownMoonOrbit(295000.0 / KM_PER_AU, 0.001);
   tethys->setGasGiant(false);
   tethys->setDustMass(EM(1.09e-4));
   tethys->next_planet = dione;
@@ -302,8 +292,7 @@ void initPlanets()
 
   triton = new planet();
   triton->setPlanetNo(1);
-  triton->setMoonA(2.36e-3);
-  triton->setMoonE(0);
+  triton->setKnownMoonOrbit(354800.0 / KM_PER_AU, 0);
   triton->setGasGiant(false);
   triton->setDustMass(EM(2.31e-2));
   triton->setDeletable(false);
@@ -311,8 +300,7 @@ void initPlanets()
   
   charon = new planet();
   charon->setPlanetNo(1);
-  charon->setMoonA(1.31e-4);
-  charon->setMoonE(0);
+  charon->setKnownMoonOrbit(19600.0 / KM_PER_AU, 0);
   charon->setGasGiant(false);
   charon->setDustMass(EM(2.54e-4));
   charon->setDeletable(false);

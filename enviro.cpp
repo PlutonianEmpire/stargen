@@ -817,6 +817,41 @@ long double period(long double separation, long double small_mass, long double l
 }
 
 /*--------------------------------------------------------------------------*/
+/* The furthest a moon can orbit from its planet, in km. It is the smaller  */
+/* of two limits:                                                           */
+/*                                                                          */
+/* Stability: the star strips away moons beyond some fraction of the        */
+/* planet's hill sphere, and the fraction shrinks as the planet's orbit     */
+/* gets more eccentric. Rosario-Franco et al. 2020 (arXiv:2005.06521) found */
+/* 0.4061 * (1 - 1.1257e); we use a more cautious 1/3 for the first term.   */
+/*                                                                          */
+/* Formation: the hill sphere grows with distance from the star, but real   */
+/* moon systems don't. The large moons from Earth out to Pluto are all      */
+/* within about 61 radii of their planet.                                   */
+/*                                                                          */
+/* Can be zero or less for very eccentric planets, which can't keep moons.  */
+/*--------------------------------------------------------------------------*/
+
+long double max_moon_distance(planet *the_planet, sun &the_sun)
+{
+  long double hill_sphere = the_planet->getA() * KM_PER_AU * pow(the_planet->getMass() / (3.0 * the_sun.getMass()), 1.0 / 3.0);
+  long double stability_limit = hill_sphere * MAX_MOON_HILL_FRACTION * (1.0 - (MOON_STABILITY_ECC_COEFF * the_planet->getE()));
+  long double formation_limit = the_planet->getRadius() * MAX_MOON_DISTANCE_IN_RADII;
+  
+  return min(stability_limit, formation_limit);
+}
+
+/*--------------------------------------------------------------------------*/
+/* Picks a distance for a moon. It is uniform in the logarithm of the       */
+/* distance because the gaps between real moons grow with distance.         */
+/*--------------------------------------------------------------------------*/
+
+long double random_moon_distance(long double inner, long double outer)
+{
+  return inner * pow(outer / inner, random_number(0.0, 1.0));
+}
+
+/*--------------------------------------------------------------------------*/
 /* Fogg's information for this routine came from Dole "Habitable Planets    */
 /* for Man", Blaisdell Publishing Company, NY, 1964.  From this, he came    */
 /* up with his eq.12, which is the equation for the 'base_angular_velocity' */

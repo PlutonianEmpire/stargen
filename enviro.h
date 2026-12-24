@@ -19,6 +19,8 @@ long double volume_radius(long double, long double);
 long double empirical_density(long double, long double, long double, bool);
 long double volume_density(long double, long double);
 long double period(long double, long double, long double);
+long double max_moon_distance(planet*, sun&);
+long double random_moon_distance(long double, long double);
 long double day_length(planet *, long double, bool);
 long double inclination(long double, long double);
 long double escape_vel(long double, long double);
