@@ -396,6 +396,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     long double outer_limit;
     long double inner_dust_limit = 0;
     int sys_no = 0;
+    string star_arg = flag_char + toString(0);
     bool has_known_planets = false;
     planet *seed_planets = NULL;
     bool use_seed_system = false;
@@ -425,6 +426,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
       }
       //sys_no += 1;
 
+      star_arg = cat_arg.getStarArg(sys_no);
       sys_inc = cat_arg[sys_no].getInc();
       sys_an = cat_arg[sys_no].getAn();
       
@@ -615,7 +617,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     type_count = 0;
     //cout << index << endl;
     the_sun_clone = the_sun;
-    generate_stellar_system(the_sun, use_seed_system, seed_planets, flag_char, sys_no, system_name, inner_dust_limit, outer_limit, ecc_coef_arg, inner_planet_factor_arg, do_gases, do_moons);
+    generate_stellar_system(the_sun, use_seed_system, seed_planets, star_arg, system_name, inner_dust_limit, outer_limit, ecc_coef_arg, inner_planet_factor_arg, do_gases, do_moons);
     
     planet *a_planet;
     int counter;
@@ -682,7 +684,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     
     if (flag_verbose & 0x10000)
     {
-      cerr << "System " << flag_seed << " - " << system_name << " (-s" << flag_seed << " -" << flag_char << sys_no << ") has " << type_count << " types out of " << counter << " planets. [" << norm_type_count << "]" << endl;
+      cerr << "System " << flag_seed << " - " << system_name << " (-s" << flag_seed << " -" << star_arg << ") has " << type_count << " types out of " << counter << " planets. [" << norm_type_count << "]" << endl;
     }
     
     total_habitable += habitable;
@@ -733,7 +735,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
       }
       if (habitable > 1 && flag_verbose & 0x0001)
       {
-	cerr << "System " << flag_seed << " - " << system_name << " (-s" << flag_seed << " -" << flag_char << sys_no << ") has " << habitable << " planets with breathable atmospheres." << endl;
+	cerr << "System " << flag_seed << " - " << system_name << " (-s" << flag_seed << " -" << star_arg << ") has " << habitable << " planets with breathable atmospheres." << endl;
       }
     }
     
@@ -830,7 +832,7 @@ void init()
 
 int system_counter = 0;
 
-void generate_stellar_system(sun &the_sun, bool use_seed_system, planet *seed_system, string flag_char, int sys_no, string system_name, long double inner_dust_limit, long double outer_planet_limit, long double ecc_coef, long double inner_planet_factor, bool do_gases, bool do_moons)
+void generate_stellar_system(sun &the_sun, bool use_seed_system, planet *seed_system, string star_arg, string system_name, long double inner_dust_limit, long double outer_planet_limit, long double ecc_coef, long double inner_planet_factor, bool do_gases, bool do_moons)
 {
   do_gases = (flags_arg_clone & fDoGases) != 0;
   do_moons = (flags_arg_clone & fDoMoons) != 0;
@@ -905,10 +907,10 @@ void generate_stellar_system(sun &the_sun, bool use_seed_system, planet *seed_sy
     the_sun.setAge(random_number(min_age, max_age));
   }
   //cout << "test" << system_counter << endl;
-  generate_planets(the_sun, !use_seed_system, flag_char, sys_no, system_name, do_gases, do_moons);
+  generate_planets(the_sun, !use_seed_system, star_arg, system_name, do_gases, do_moons);
 }
 
-void generate_planets(sun &the_sun, bool random_tilt, string flag_char, int sys_no, string system_name, bool do_gases, bool do_moons)
+void generate_planets(sun &the_sun, bool random_tilt, string star_arg, string system_name, bool do_gases, bool do_moons)
 {
   do_gases = (flags_arg_clone & fDoGases) != 0;
   do_moons = (flags_arg_clone & fDoMoons) != 0;
@@ -923,7 +925,7 @@ void generate_planets(sun &the_sun, bool random_tilt, string flag_char, int sys_
     stringstream ss;
     
     ss.str("");
-    ss << system_name <<" (-s" << toString(flag_seed) << " -" << flag_char << toString(sys_no) << ") " << toString(planet_no);
+    ss << system_name <<" (-s" << toString(flag_seed) << " -" << star_arg << ") " << toString(planet_no);
     planet_id = ss.str();
     //cout << planet_id << endl;
     if (!(the_planet->getKnownRadius() > 0))

@@ -4,6 +4,7 @@
 #include <iostream>
 #include <string>
 #include "andromeda.h"
+#include "cham.h"
 #include "dole.h"
 #include "elements.h"
 #include "ic3094.h"
@@ -102,6 +103,14 @@ int main(int argc, char **argv)
 	  sys_no_arg = 0;
 	}
 	
+	flag_char = star_catalog.getArg();
+      }
+      else if (is_cham_option(temp_string.substr(1)))
+      {
+	if (!load_cham_catalog(temp_string.substr(1), star_catalog, sys_no_arg))
+	{
+	  return EXIT_FAILURE;
+	}
 	flag_char = star_catalog.getArg();
       }
       else if (compare_string_char(temp_string, 1, "sn", 2))
@@ -569,6 +578,7 @@ void usage(string program)
   cout << "    -I#  Use IC 3094 system #" << endl; 
   cout << "    -U   Use all " << andromeda.count() << " fictious stars in the Andromeda Galaxy that cham generated" << endl;
   cout << "    -U#  Use Andromeda Galaxy system #" << endl;
+  cham_usage();
   cout << "    -G   Use the " << star_trek.count() << " predefined stars from Star Trek" << endl;
   cout << "    -G#  Use Star Trek system #" << endl;
   cout << "    -PHL Use the " << phl.count() << " predefined stars listed at the Planetary Habitability Library" << endl;

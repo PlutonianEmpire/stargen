@@ -245,6 +245,10 @@ string getStarType(string spec_type)
     {
       return "M";
     }
+    else if (spec_type == "W") // a Wolf-Rayet star of an unknown kind
+    {
+      return "WN";
+    }
   }
   
   strPtr = strstr(spec_type.c_str(), "DA");

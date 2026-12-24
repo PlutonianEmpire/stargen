@@ -462,6 +462,13 @@ void catalog::addStar(star &the_star)
   }
 }
 
+// For catalogs where a star is chosen by its own number or name instead of its place in the catalog
+void catalog::addStar(star &the_star, string id)
+{
+  addStar(the_star);
+  ids.push_back(id);
+}
+
 star &catalog::operator[](const int& sub)
 {
   if (sub < 0 || sub > (stars.size() - 1))
@@ -510,6 +517,7 @@ ostream& operator<<(ostream& strm, catalog& obj)
 catalog catalog::operator=(catalog &right)
 {
   arg = right.arg;
+  ids = right.ids;
   stars.clear();
   int new_stars = right.count();
   for (int i = 0; i < new_stars; i++)
@@ -527,6 +535,16 @@ void catalog::setArg(string a)
 string catalog::getArg()
 {
   return arg;
+}
+
+// The command line option for a star, without the "-"
+string catalog::getStarArg(int sys_no)
+{
+  if (sys_no >= 0 && sys_no < (int) ids.size())
+  {
+    return arg + ids[sys_no];
+  }
+  return arg + toString(sys_no);
 }
 
 void catalog::sort()

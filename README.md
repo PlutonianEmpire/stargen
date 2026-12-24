@@ -82,6 +82,21 @@ Stars:
     -I#  Use IC 3094 system #
     -U   Use all 1001 fictious stars in the Andromeda Galaxy that cham generated
     -U#  Use Andromeda Galaxy system #
+    -M31     Use all 40001 fictious stars in the Andromeda Galaxy (M31), brighter stars that cham generated
+    -M31A    Use all 150 fictious stars in nebula A of M31 that cham generated
+    -M31B    Use all 143 fictious stars in nebula B of M31 that cham generated
+    -M31C    Use all 636 fictious stars in nebula C of M31 that cham generated
+    -M31D    Use all 501 fictious stars in nebula D of M31 that cham generated
+    -M31E    Use all 1001 fictious stars in nebula E of M31 that cham generated
+    -M31F    Use all 1201 fictious stars in nebula F of M31 that cham generated
+    -M31G    Use all 501 fictious stars in nebula G of M31 that cham generated
+    -M33     Use all 22001 fictious stars in the Triangulum Galaxy (M33) that cham generated
+    -M81     Use all 50003 fictious stars in Bode's Galaxy (M81) that cham generated
+    -M81C    Use all 5001 fictious stars in the core of M81 that cham generated
+    -NGC300  Use all 10001 fictious stars in NGC 300 that cham generated
+    -NGC404  Use all 5604 fictious stars in NGC 404 that cham generated
+    -RU      Use all 32498 fictious stars in the core and first ring of the Ring Universe that cham generated
+    Add a colon and Cham's number for a single star, such as -M31:15, -M81:L1, -RU:15 (first ring), -RU:C15 (core) or "-NGC404:proto A"
     -G   Use the 22 predefined stars from Star Trek
     -G#  Use Star Trek system #
     -PHL Use the 41 predefined stars listed at the Planetary Habitability Library

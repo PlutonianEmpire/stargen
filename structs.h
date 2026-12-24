@@ -413,13 +413,16 @@ private:
   int extra_spaces;
   string arg;
   vector<star> stars;
+  vector<string> ids;
 public:
   catalog();
   catalog(string);
   ~catalog();
   void setArg(string);
   void addStar(star &);
+  void addStar(star &, string);
   string getArg();
+  string getStarArg(int);
   int count();
   star &operator[](const int &);
   catalog operator=(catalog &);
