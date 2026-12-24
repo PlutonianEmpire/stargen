@@ -13,11 +13,13 @@ typedef enum main_sequence_column
   msType,
   msTemp,
   msLuminosity,
-  msMass
+  msMass,
+  msBolometricCorrection
 }
 main_sequence_column;
 
 long double interpolate_main_sequence(main_sequence_column, long double, main_sequence_column);
+long double visual_to_total_luminosity(long double, long double);
 bool is_main_sequence(string);
 long double main_sequence_type(string);
 long double mass_to_luminosity(long double, string = "");

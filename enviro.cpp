@@ -27,7 +27,8 @@ string breathability_phrase[4] =
 
 map<map<long double, long double>, vector<long double> > polynomial_cache;
 
-// One value from the main sequence table, as a logarithm except for the type.
+// One value from the main sequence table, as a logarithm except for the type
+// and the bolometric correction (magnitudes are logarithms already).
 static long double main_sequence_value(int row, main_sequence_column column)
 {
   switch (column)
@@ -38,6 +39,8 @@ static long double main_sequence_value(int row, main_sequence_column column)
       return log10(main_sequence[row].temp);
     case msLuminosity:
       return main_sequence[row].log_luminosity;
+    case msBolometricCorrection:
+      return main_sequence[row].bolometric_correction;
     default:
       return main_sequence[row].mass == NO_DATA ? NO_DATA : log10(main_sequence[row].mass);
   }
@@ -79,7 +82,17 @@ long double interpolate_main_sequence(main_sequence_column from, long double val
     }
     previous = i;
   }
-  return (to == msType) ? result : pow(10.0L, result);
+  return (to == msType || to == msBolometricCorrection) ? result : pow(10.0L, result);
+}
+
+// Turns a luminosity that only counts visible light, from an absolute visual
+// magnitude, into the total one. Cool stars shine mostly in infrared and hot
+// ones in ultraviolet. The corrections are the main sequence ones for the
+// star's temperature, which makes them approximate for giants.
+long double visual_to_total_luminosity(long double visual_luminosity, long double eff_temp)
+{
+  long double correction = interpolate_main_sequence(msTemp, eff_temp, msBolometricCorrection);
+  return visual_luminosity * pow(10.0L, 0.4 * (SUN_BOLOMETRIC_MAG - SUNMAG - correction));
 }
 
 // Is this the type of a main sequence star or brown dwarf? Types without a
@@ -189,73 +202,50 @@ long double luminosity_to_mass(long double luminosity, string spec_type)
   }
 }
 
+// Which row of the temperature tables to use: 0 for V, VI or no class, 1 for III and IV, 2 for I and II
 int getLumIndex(string spec_type)
 {
-  const char *strPtr;
-  
-  strPtr = strstr(spec_type.c_str(), "Ia0");
-  if (strPtr != NULL)
+  spec_type = my_strtoupper(spec_type);
+  if (spec_type.find("III") != string::npos)
+  {
+    return 1;
+  }
+  else if (spec_type.find("II") != string::npos)
   {
     return 2;
   }
-  else
+  else if (spec_type.find("IV") != string::npos)
   {
-    strPtr = strstr(spec_type.c_str(), "Ia");
-    if (strPtr != NULL)
-    {
-      return 2;
-    }
-    else
-    {
-      strPtr = strstr(spec_type.c_str(), "Ib");
-      if (strPtr != NULL)
-      {
-	return 2;
-      }
-      else
-      {
-	strPtr = strstr(spec_type.c_str(), "III");
-	if (strPtr != NULL)
-	{
-	  return 1;
-	}
-	else
-	{
-	  strPtr = strstr(spec_type.c_str(), "II");
-	  if (strPtr != NULL)
-	  {
-	    return 2;
-	  }
-	  else
-	  {
-	    strPtr = strstr(spec_type.c_str(), "IV");
-	    if (strPtr != NULL)
-	    {
-	      return 1;
-	    }
-	    else
-	    {
-	      strPtr = strstr(spec_type.c_str(), "VI");
-	      if (strPtr != NULL)
-	      {
-		return 0;
-	      }
-	      else
-	      {
-		return 0;
-	      }
-	    }
-	  }
-	}
-      }
-    }
+    return 1;
   }
+  else if (spec_type.find("VI") != string::npos)
+  {
+    return 0;
+  }
+  return spec_type.find('I') != string::npos ? 2 : 0; // I, Ia, Iab, Ib, I-b and Ia0
 }
 
 string getStarType(string spec_type)
 {
   spec_type = my_strtoupper(spec_type);
   const char *strPtr;
+  
+  // Go by the first letter where it is the type, so the class in types like G2Ia or M0Ib is not mistaken for type A or B
+  if (!spec_type.empty())
+  {
+    if (string("OBAFGKMLTY").find(spec_type[0]) != string::npos)
+    {
+      return spec_type.substr(0, 1);
+    }
+    else if (spec_type[0] == 'R')
+    {
+      return "K";
+    }
+    else if (spec_type[0] == 'N' || spec_type[0] == 'C' || (spec_type[0] == 'S' && spec_type.compare(0, 2, "SD") != 0))
+    {
+      return "M";
+    }
+  }
   
   strPtr = strstr(spec_type.c_str(), "DA");
   if (strPtr != NULL)

@@ -197,6 +197,7 @@
 #define JIMS_FUDGE				(1.004)
 
 #define SUNMAG 4.83 /* absolute magnitude of the sun */
+#define SUN_BOLOMETRIC_MAG 4.74 /* absolute bolometric magnitude of the sun */
 #define N2 2.51188643150958 /* 5th root of 100 */
 
 /*	 The following defines are used in determining the fraction of a planet	 */
@@ -220,7 +221,7 @@
 #define pow1_3(a) pow(a,(1.0/3.0))
 #define pow1_2(a) sqrt(a)
 #define mass(a) 0 /* leaves the mass of a catalog star to be worked out from its luminosity (a) and spectral type, by luminosity_to_mass() */
-#define abs2luminosity(a) pow(N2,(SUNMAG-a)) /* calculates luminosity based on absolute magnitude (a) */
+#define abs2luminosity(a) (-pow(N2,(SUNMAG-(a)))) /* calculates luminosity based on absolute visual magnitude (a). It is negative to tell the star class that it only counts visible light, see star::calcTotalLuminosity() */
 #define vis2abs(v,d) (v - 5 * (log10(d/PARSEC) - 1))
 
 #define EM(x)		(x)/SUN_MASS_IN_EARTH_MASSES

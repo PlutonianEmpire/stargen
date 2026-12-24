@@ -29,7 +29,11 @@ star::star(long double l, long double m, long double et, string t, long double m
   desig = des;
   in_celestia = cel;
   name = n;
-  if (luminosity == 0)
+  if (luminosity < 0)
+  {
+    calcTotalLuminosity();
+  }
+  else if (luminosity == 0)
   {
     calcLuminosity();
   }
@@ -70,7 +74,11 @@ star::star(star2& data)
     in_celestia = true;
   }
   name = data.name;
-  if (luminosity == 0)
+  if (luminosity < 0)
+  {
+    calcTotalLuminosity();
+  }
+  else if (luminosity == 0)
   {
     calcLuminosity();
   }
@@ -110,6 +118,16 @@ star::~star()
 void star::calcLuminosity()
 {
   luminosity = mass_to_luminosity(mass, spec_type);
+}
+
+// abs2luminosity() marks a luminosity that only counts visible light by making it negative
+void star::calcTotalLuminosity()
+{
+  if (eff_temp == 0)
+  {
+    calcEffTemp();
+  }
+  luminosity = visual_to_total_luminosity(-luminosity, eff_temp);
 }
 
 void star::calcMass()

@@ -356,6 +356,7 @@ private:
   string name;
   int extra_spaces;
   void calcLuminosity();
+  void calcTotalLuminosity();
   void calcMass();
   void calcEffTemp();
   bool isCircumbinary;

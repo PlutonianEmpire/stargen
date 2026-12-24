@@ -26,6 +26,7 @@ struct main_sequence_star
   long double temp;
   long double log_luminosity;
   long double mass;
+  long double bolometric_correction; // magnitudes to add to the visual magnitude to get the total (bolometric) one
 };
 
 extern const main_sequence_star main_sequence[];
