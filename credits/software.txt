@@ -49,6 +49,18 @@ moon_orbits.f
   educational purposes, but any commercial use requires written
   permission from its author.
 
+Data from Celestia
+------------------
+
+The atmosphere settings for Venus, Earth, Mars, Jupiter, Saturn, Titan,
+Uranus, Neptune and Triton come from solarsys.ssc, which is part of
+Celestia. GNU General Public License, version 2 or later. The file
+names these copyright holders: Chris Laurel, Clint Weisbrod, Deon
+Ramsey, Fridger Schrempp, Grant Hutchison, Pat Suwalski, Askaniy
+Anpilogov, Hleb Valoshka, SevenSpheres, Andrew Tribick, AstroChara,
+Pedro J. Garcia and LunaTheSilly.
+https://github.com/CelestiaProject/CelestiaContent
+
 Terms stated by earlier authors
 -------------------------------
 

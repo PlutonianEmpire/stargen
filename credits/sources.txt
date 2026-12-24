@@ -53,6 +53,65 @@ Heller, R., Leconte, J. and Barnes, R. (2011). "Tidal obliquity
   arXiv:1101.2156
   Used for: small axial tilts for planets close to their star.
 
+Atmospheres in the Celestia output
+----------------------------------
+
+CelestiaProject. CelestiaContent, file data/solarsys.ssc, version of 23
+  December 2026 (commit b361bb6).
+  https://github.com/CelestiaProject/CelestiaContent
+  Used for: the atmospheres of the Solar System's worlds, which each
+  planet's atmosphere is based on. That file names its own sources.
+
+Bucholtz, A. (1995). "Rayleigh-scattering calculations for the
+  terrestrial atmosphere". Applied Optics 34, 2765-2773.
+  doi:10.1364/AO.34.002765
+  Used for: how strongly air scatters light.
+
+Allen, C. W. "Astrophysical Quantities", page 92, as tabulated by the
+  NASA Planetary Data System, Atmospheres Node.
+  https://pds-atmospheres.nmsu.edu/education_and_outreach/encyclopedia/rayleigh_optical.htm
+  Used for: how strongly common gases scatter light.
+
+NIST Computational Chemistry Comparison and Benchmark Database, NIST
+  Standard Reference Database 101, Release 22 (May 2022).
+  https://cccbdb.nist.gov/pollistx.asp
+  Used for: how strongly fluorine, ozone and ethanol scatter light. It
+  takes these from the next two sources.
+
+Gussoni, M., Rui, M. and Zerbi, G. (1998). "Electronic and relaxation
+  contribution to linear molecular polarizability. An analysis of the
+  experimental values". Journal of Molecular Structure 447, 163-215.
+  doi:10.1016/S0022-2860(97)00292-5
+  Used for: fluorine and ozone.
+
+Gray, C. G. and Gubbins, K. E. (1984). "Theory of Molecular Fluids.
+  Volume 1: Fundamentals". Clarendon Press, Oxford.
+  Used for: ethanol.
+
+Gould, T. and Bucko, T. (2016). "C6 Coefficients and Dipole
+  Polarizabilities for All Atoms and Many Ions in Rows 1-6 of the
+  Periodic Table". Journal of Chemical Theory and Computation 12,
+  3603-3613. doi:10.1021/acs.jctc.6b00361  arXiv:1604.02751
+  Used for: how strongly single atoms, such as sodium, scatter light.
+
+Robinson, T. D. and Catling, D. C. (2014). "Common 0.1 bar tropopause
+  in thick atmospheres set by pressure-dependent infrared
+  transparency". Nature Geoscience 7, 12-15. doi:10.1038/ngeo2020
+  arXiv:1312.6859
+  Used for: how temperature changes with height.
+
+Lodders, K. and Fegley, B. (2002). "Atmospheric Chemistry in Giant
+  Planets, Brown Dwarfs, and Low-Mass Dwarf Stars. I. Carbon,
+  Nitrogen, and Oxygen". Icarus 155, 393-424.
+  doi:10.1006/icar.2001.6740
+  Used for: methane and carbon monoxide on gas planets.
+
+Finlayson-Pitts, B. J. and Pitts, J. N. (1999). "Chemistry of the Upper
+  and Lower Atmosphere". Academic Press. As given in the file
+  CL2_fpp.abs of the TUV model, version 5.2, by NCAR/ACOM.
+  https://ftp.acom.ucar.edu/user/alma/V5.2/DATAJ1/ABS/CL2_fpp.abs
+  Used for: how chlorine absorbs light.
+
 Sizes of rocky and icy worlds
 -----------------------------
 
