@@ -106,6 +106,15 @@ Lodders, K. and Fegley, B. (2002). "Atmospheric Chemistry in Giant
   doi:10.1006/icar.2001.6740
   Used for: methane and carbon monoxide on gas planets.
 
+Fray, N. and Schmitt, B. (2009). "Sublimation of ices of astrophysical
+  interest: A bibliographic review". Planetary and Space Science 57,
+  2053-2080. doi:10.1016/j.pss.2009.09.011
+  Used for: how much methane stays a gas on cold planets.
+
+Lisse, C. M. et al. (2020). "On the Origin and Thermal Stability of
+  Arrokoth's and Pluto's Ices". arXiv:2009.02277
+  Used for: Fray and Schmitt's numbers for methane, as listed there.
+
 Finlayson-Pitts, B. J. and Pitts, J. N. (1999). "Chemistry of the Upper
   and Lower Atmosphere". Academic Press. As given in the file
   CL2_fpp.abs of the TUV model, version 5.2, by NCAR/ACOM.
