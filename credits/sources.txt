@@ -115,6 +115,22 @@ Lisse, C. M. et al. (2020). "On the Origin and Thermal Stability of
   Arrokoth's and Pluto's Ices". arXiv:2009.02277
   Used for: Fray and Schmitt's numbers for methane, as listed there.
 
+Doose, L. R., Karkoschka, E., Tomasko, M. G. and Anderson, C. M.
+  (2016). "Vertical structure and optical properties of Titan's
+  aerosols from radiance measurements made inside and outside the
+  atmosphere". Icarus 270, 355-375. doi:10.1016/j.icarus.2015.09.039
+  Used for: how the haze of worlds like Titan thins out with height.
+
+Tomasko, M. G. et al. (2008). "A model of Titan's aerosols based on
+  measurements made inside the atmosphere". Planetary and Space Science
+  56, 669-707. doi:10.1016/j.pss.2007.11.019
+  Used for: how thick Titan's haze is.
+
+Bazzon, A., Schmid, H. M. and Buenzli, E. (2014). "HST observations of
+  the limb polarization of Titan". Astronomy & Astrophysics 572, A6.
+  doi:10.1051/0004-6361/201323139  arXiv:1409.3421
+  Used for: Tomasko et al.'s haze formulas, as listed there.
+
 Finlayson-Pitts, B. J. and Pitts, J. N. (1999). "Chemistry of the Upper
   and Lower Atmosphere". Academic Press. As given in the file
   CL2_fpp.abs of the TUV model, version 5.2, by NCAR/ACOM.

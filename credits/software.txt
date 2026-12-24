@@ -58,6 +58,10 @@ Anpilogov, Hleb Valoshka, SevenSpheres, Andrew Tribick, AstroChara,
 Pedro J. Garcia and LunaTheSilly.
 https://github.com/CelestiaProject/CelestiaContent
 
+Worlds like Titan use Celestia's picture titan-clouds by its file name.
+StarGen has no copy of it. It is by Gordan Ugarkovic, Kevin M. Gill,
+ShadowDragon777 and AstroChara. Creative Commons Attribution 4.0.
+
 Terms stated by earlier authors
 -------------------------------
 
