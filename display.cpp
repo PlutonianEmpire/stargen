@@ -2392,7 +2392,7 @@ void display_atmosphere(planet* the_planet)
   }
   else
   {
-    cout << "\t# Celestia's settings for " << air.based_on << endl;
+    cout << "\t# Celestia's settings for " << air.based_on << (air.has_opaque_haze ? ", with deeper blue haze on top" : "") << endl;
   }
   cout << "\tAtmosphere {" << endl;
   cout << "\t\tHeight " << atmosphere_number(air.height) << endl;
@@ -2423,6 +2423,14 @@ void display_clouds(planet* the_planet, const celestia_atmosphere& air)
 {
   int ranCtex = random_number(1.5,5.5);
   cout << "# Cloud cover percentage: " << (the_planet->getCloudCover() * 100.0) << "%" << endl;
+  if (air.has_opaque_haze)
+  {
+    // Celestia's own haze for Titan, which hides any clouds below it
+    cout << "\t\tCloudHeight " << atmosphere_number(air.cloud_height) << endl;
+    cout << "\t\tCloudSpeed 180" << endl;
+    cout << "\t\tCloudMap \"titan-clouds.*\"" << endl;
+    return;
+  }
   if (the_planet->getCloudCover() > 0.25)
   {
     cout << endl;

@@ -16,6 +16,7 @@ struct celestia_atmosphere
   long double mie_scale_height;
   long double absorption[3];	// red, green, blue
   long double cloud_height;
+  bool has_opaque_haze;		// draw a haze like Titan's at the cloud height
   long double cloud_shadow_depth;
 };
 

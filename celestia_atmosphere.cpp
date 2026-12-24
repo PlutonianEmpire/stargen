@@ -23,6 +23,9 @@
 /*  [8] CL2_fpp.abs from the TUV model 5.2, NCAR/ACOM (chlorine)          */
 /*  [9] Fray & Schmitt 2009, Planetary and Space Science 57, 2053         */
 /*      (methane ice)                                                     */
+/*  [10] Doose et al. 2016, Icarus 270, 355 (Titan's haze)                */
+/*  [11] Tomasko et al. 2008, Planetary and Space Science 56, 669         */
+/*      (Titan's haze)                                                    */
 /*------------------------------------------------------------------------*/
 #include "celestia_atmosphere.h"
 #include <cmath>
@@ -67,9 +70,14 @@ static const reference_world earth = {"Earth", 1013.25, 288.15, 100, {0.004847, 
 // Celestia picked Mars's Rayleigh colors by hand to look like its dust. The gas alone would give
 // 0.00011, 0.00025 and 0.00063, so the rest is dust.
 static const reference_world mars = {"Mars", 6.36, 210, 80, {0.005, 0.0038, 0.0025}, 0, 0.0012, 0.673, 8, {0, 0, 0}, 20, 0, {0.00489, 0.00355, 0.00187}, {0, 0, 0}};
-// Celestia draws Titan's haze as a cloud map at 250 km. That is left out, because StarGen has its own
-// cloud maps, which are for weather. Worlds with no cloud height here get DEFAULT_CLOUD_HEIGHT.
-static const reference_world titan = {"Titan", 1467, 93.7, 1000, {0.02180, 0.05159, 0.12872}, 0, 0, 0, 36, {0.00751, 0.00087, 0.00001}, 0, 0, {0, 0, 0}, {0, 0, 0}};
+// Celestia draws Titan's thick orange haze as a cloud map at 250 km, and its scale height of 36 km is
+// for the gas only. The haze above the cloud map thins out more slowly, with a scale height of 45 to
+// 65 km [10], so it is 50 here. This gives the blue layer that Titan has above the orange one.
+static const reference_world titan = {"Titan", 1467, 93.7, 1000, {0.02180, 0.05159, 0.12872}, 0, 0, 0, 50, {0.00751, 0.00087, 0.00001}, 250, 0, {0, 0, 0}, {0, 0, 0}};
+static const long double TITAN_GAS_SCALE_HEIGHT = 20.7; // km, at the surface
+// Titan's haze has an optical depth of about 8 in green light [11], and 1 is enough to look opaque.
+static const long double MIN_OPAQUE_HAZE = 1.0 / 8.0;
+// Worlds with no cloud height here get DEFAULT_CLOUD_HEIGHT.
 static const reference_world triton = {"Triton", 0.014, 38, 100, {0.0000052, 0.0000124, 0.0000309}, 16, 0.000003, 0.6, 11, {0, 0, 0}, 0, 0, {0, 0, 0}, {0, 0, 0}};
 // A gas planet has no surface, so its atmosphere starts at the top of its main cloud or haze layer.
 // StarGen leaves out a gas planet's internal heat, so these are the temperatures it gives these
@@ -334,6 +342,7 @@ celestia_atmosphere get_celestia_atmosphere(planet *the_planet)
   air.mie_scale_height = match->mie_scale_height;
   air.cloud_height = match->cloud_height > 0.0 ? match->cloud_height : DEFAULT_CLOUD_HEIGHT;
   air.cloud_shadow_depth = match->cloud_shadow_depth;
+  air.has_opaque_haze = match == &titan;
   for (int c = 0; c < 3; c++)
   {
     air.rayleigh[c] = match->rayleigh[c];
@@ -378,12 +387,23 @@ celestia_atmosphere get_celestia_atmosphere(planet *the_planet)
   {
     air.cloud_height = tropopause; // where the tops of Venus's clouds are
   }
+  else if (match == &titan && haze >= MIN_OPAQUE_HAZE)
+  {
+    // The haze is far above the troposphere, so it depends on the scale height without one. With less
+    // haze, the level where it becomes opaque is lower.
+    stretch = MOLAR_GAS_CONST * temp / (mix.weight * accel) / 1000.0 / TITAN_GAS_SCALE_HEIGHT;
+    air.mie_scale_height = match->mie_scale_height * stretch;
+    air.rayleigh_scale_height = air.mie_scale_height;
+    air.height = match->height * stretch;
+    air.cloud_height = (match->cloud_height * stretch) + (air.mie_scale_height * log(haze));
+  }
   else if (match == &mars)
   {
     air.cloud_height *= stretch;
   }
   else
   {
+    air.has_opaque_haze = false;
     air.cloud_height = earth.cloud_height * (scale_height / earth.rayleigh_scale_height);
   }
   return air;
