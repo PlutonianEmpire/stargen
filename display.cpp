@@ -1655,11 +1655,11 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
   
   if (is_moon)
   {
-    ss << "p" << counter << "-" << planet_num;
+    ss << "\"p" << counter << "-" << planet_num;
   }
   else
   {
-    ss << "p" << counter;
+    ss << "\"p" << counter;
   }
   name = ss.str();
   
@@ -1952,6 +1952,11 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << "\t\tUpper [ 0.0 0.0 0.9 ]" << endl;
       cout << "\t\tSky [ 0.8 0.4 0.1 ]" << endl;
       cout << "\t\tSunset [ 0.8 0.5 0.2 ]" << endl;
+      cout << "\t\tMie 0.001" << endl;
+      cout << "\t\tMieAsymmetry -0.25" << endl;
+      cout << "\t\tRayleigh [ 0.008 0.004 0.001 ]" << endl;
+      cout << "\t\tAbsorption [ 0.002 0.005 0.008 ]" << endl;
+      cout << "\t\tMieScaleHeight 9" << endl;
       display_clouds(the_planet);
       cout << "\t}" << endl;
       cout << endl;
@@ -1966,6 +1971,11 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << "\t\tUpper [ 0.0 0.0 0.9 ]" << endl;
       cout << "\t\tSky [ 0.8 0.4 0.1 ]" << endl;
       cout << "\t\tSunset [ 0.8 0.5 0.2 ]" << endl;
+      cout << "\t\tMie 0.001" << endl;
+      cout << "\t\tMieAsymmetry -0.25" << endl;
+      cout << "\t\tRayleigh [ 0.008 0.004 0.001 ]" << endl;
+      cout << "\t\tAbsorption [ 0.002 0.005 0.008 ]" << endl;
+      cout << "\t\tMieScaleHeight 12" << endl;
       display_clouds(the_planet);
       cout << "\t}" << endl;
       cout << endl;
@@ -1980,6 +1990,11 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << "\t\tUpper [ 0.7 0.3 0.3 ]" << endl;
       cout << "\t\tSky [ 0.83 0.75 0.65 ]" << endl;
       cout << "\t\tSunset [ 0.7 0.7 0.8 ]" << endl;
+      cout << "\t\tMie 0.0024" << endl;
+      cout << "\t\tMieAsymmetry -0.15" << endl;
+      cout << "\t\tRayleigh [ 0.0083 0.0075 0.0065 ]" << endl;
+      cout << "\t\tAbsorption [ 0.003 0.003 0.002 ]" << endl;
+      cout << "\t\tMieScaleHeight 20" << endl;
       display_clouds(the_planet);
       cout << "\t}" << endl;
       cout << endl;
@@ -1994,6 +2009,11 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << "\t\tUpper [ 0.3 0.3 0.6 ]" << endl;
       cout << "\t\tSky [ 0.3 0.6 0.9 ]" << endl;
       cout << "\t\tSunset [ 1.0 0.6 0.2 ]" << endl;
+      cout << "\t\tMie 0.001" << endl;
+      cout << "\t\tMieAsymmetry -0.25" << endl;
+      cout << "\t\tRayleigh [ 0.003 0.006 0.009 ]" << endl;
+      cout << "\t\tAbsorption [ 0.000 0.004 0.008 ]" << endl;
+      cout << "\t\tMieScaleHeight 12" << endl;
       display_clouds(the_planet);
       cout << "\t}" << endl;
       cout << endl;
@@ -2008,6 +2028,11 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << "\t\tUpper [ 0.2 0.2 0.6 ]" << endl;
       cout << "\t\tSky [ 0.4 0.7 0.9 ]" << endl;
       cout << "\t\tSunset [ 1.0 0.6 0.2 ]" << endl;
+      cout << "\t\tMie 0.001" << endl;
+      cout << "\t\tMieAsymmetry -0.25" << endl;
+      cout << "\t\tRayleigh [ 0.004 0.007 0.009 ]" << endl;
+      cout << "\t\tAbsorption [ 0.000 0.004 0.008 ]" << endl;
+      cout << "\t\tMieScaleHeight 15" << endl;
       display_clouds(the_planet);
       cout << "\t}" << endl;
       cout << endl;
@@ -2022,6 +2047,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << "\t\tLower [ 0.8 0.8 0.5 ]" << endl;
       cout << "\t\tUpper [ 0.6 0.6 0.6 ]" << endl;
       cout << "\t\tSky [ 0.8 0.8 0.5 ]" << endl;
+      cout << "\t\tMie 0.002" << endl;
+      cout << "\t\tMieAsymmetry -0.33" << endl;
+      cout << "\t\tRayleigh [ 0.008 0.008 0.005 ]" << endl;
+      cout << "\t\tMieScaleHeight 20" << endl;
       display_clouds(the_planet);
       cout << "\t}" << endl;
       cout << endl;
@@ -2031,11 +2060,29 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       cout << "\tOblateness " << toString(the_planet->getOblateness()) << endl;
       cout << "\tHazeColor [ 0.5 0.8 1.0 ]" << endl;
       cout << "\tHazeDensity 0.2" << endl;
+      cout << "\tAtmosphere {" << endl;
+      cout << "\t\tHeight 500" << endl;
+      cout << "\t\tMie 0.0001" << endl;
+      cout << "\t\tMieAsymmetry -0.1" << endl;
+      cout << "\t\tRayleigh [ 0.00104 0.00193 0.00400 ]" << endl;
+      cout << "\t\tAbsorption [ 0.00000 0.00050 0.00100 ]" << endl;
+      cout << "\t\tMieScaleHeight 20.3" << endl;
+      cout << "\t}" << endl;
+      cout << endl;
       break;
     case tGasGiant:
       cout << "\tOblateness " << toString(the_planet->getOblateness()) << endl;
       cout << "\tHazeColor [ 0.4 0.45 0.5 ]" << endl;
       cout << "\tHazeDensity 0.3" << endl;
+      cout << "\tAtmosphere {" << endl;
+      cout << "\t\tHeight 1000" << endl;
+      cout << "\t\tMie 0.0001" << endl;
+      cout << "\t\tMieAsymmetry -0.15" << endl;
+      cout << "\t\tRayleigh [ 0.00095 0.00145 0.00298 ]" << endl;
+      cout << "\t\tAbsorption [ 0.00033 0.00010 0.00001 ]" << endl;
+      cout << "\t\tMieScaleHeight 28" << endl;
+      cout << "\t}" << endl;
+      cout << endl;
       break;
     case tBrownDwarf:
       cout << "\tHazeColor [ 0.5 0.45 0.45 ]" << endl;
@@ -2074,7 +2121,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
   cout << "\t\tBodyFixed { " << endl;
   cout << "\t\t\tCenter \"" << parent << "\"" << endl;
   cout << "\t\t\tMeanEquator {" << endl;
-  cout << "\t\t\t\t\"" << parent << "\"" << endl;
+  cout << "\t\t\t\tCenter \"" << parent << "\"" << endl;
   cout << "\t\t\t}" << endl;
   cout << "\t\t}" << endl;
   cout << "\t}" << endl;
@@ -2110,7 +2157,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     cout << "\t\tPeriod\t\t" << toString(the_planet->getDay()) << " # Hours" << endl;
     cout << "\t\tInclination\t" << toString(local_inc + the_planet->getAxialTilt()) << endl;
   }
-  cout << "\t\tAscendingNode\t" << toString(an) << endl;
+  cout << "\t\tAscendingNode\t" << toString(the_planet->getAscendingNode()) << endl;
   cout << "\t\tMeridianAngle\t" << toString(the_planet->getMeanLongitude()) << endl;
   cout << "\t}" << endl;
   cout << endl;
