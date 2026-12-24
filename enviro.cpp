@@ -26,6 +26,7 @@ string breathability_phrase[4] =
 };
 
 map<map<long double, long double>, vector<long double> > polynomial_cache;
+const size_t MAX_POLYNOMIAL_CACHE_SIZE = 10000;
 
 // One value from the main sequence table, as a logarithm except for the type
 // and the bolometric correction (magnitudes are logarithms already).
@@ -3688,6 +3689,12 @@ long double planet_radius_helper(long double planet_mass, long double mass1, lon
       for (int i = 0; i < 3; i++)
       {
 	coeff_cache.push_back(coeff[i]);
+      }
+      // Some of the radii are worked out for one planet's own core, so new entries never stop coming.
+      // Start over now and then, or the cache keeps growing for as long as StarGen runs.
+      if (polynomial_cache.size() > MAX_POLYNOMIAL_CACHE_SIZE)
+      {
+	polynomial_cache.clear();
       }
       polynomial_cache[cache_name] = coeff_cache;
     }
