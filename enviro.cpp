@@ -3486,7 +3486,7 @@ long double planet_radius_helper3(long double temperature, long double temperatu
   long double adjusted_temperature1 = temperature1 / 1000.0;
   long double adjusted_temperature2 = temperature2 / 1000.0;
   e_fix(adjusted_temperature1, radius1, adjusted_temperature2, radius2, a, b);
-  radius = e_trend(a, b, temperature);
+  radius = e_trend(a, b, adjusted_temperature); // must be in the same units (1000 K) that e_fix was given
   return radius;
 }
 

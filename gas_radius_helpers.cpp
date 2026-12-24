@@ -1438,11 +1438,11 @@ long double gas_radius_300Myr_875K_50core_mass(long double total_earth_masses, p
     jupiter_radii2 = planet_radius_helper(total_earth_masses, 1292.0, mass_radii[1292], 2154.0, mass_radii[2154], 3594.0, mass_radii[3594]);
     jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 1292.0, 2154.0);
   }
-  else if (total_earth_masses < 3494.0)
+  else if (total_earth_masses < 3594.0)
   {
     jupiter_radii1 = planet_radius_helper(total_earth_masses, 1292.0, mass_radii[1292], 2154.0, mass_radii[2154], 3594.0, mass_radii[3594]);
     jupiter_radii2 = planet_radius_helper2(total_earth_masses, 2154.0, mass_radii[2154], 3594.0, mass_radii[3594]);
-    jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 2154.0, 3494.0);
+    jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 2154.0, 3594.0);
   }
   else
   {
@@ -2052,7 +2052,7 @@ long double gas_radius_300Myr_260K_100core_mass(long double total_earth_masses, 
   {
     jupiter_radii1 = planet_radius_helper(total_earth_masses, 1292.0, mass_radii[1292], 2154.0, mass_radii[2154], 3594.0, mass_radii[3594]);
     jupiter_radii2 = planet_radius_helper2(total_earth_masses, 2154.0, mass_radii[2154], 3594.0, mass_radii[3594]);
-    jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 2154.0, 3584.0);
+    jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 2154.0, 3594.0);
   }
   else
   {
@@ -2831,8 +2831,7 @@ long double gas_radius_1Gyr_1960K_0core_mass(long double total_earth_masses, pla
   }
   else
   {
-    //jupiter_radii = ln_trend(1.854679146, -0.0800876339, total_earth_masses);
-    jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 2154.0, 3594.0);
+    jupiter_radii = planet_radius_helper2(total_earth_masses, 2154.0, mass_radii[2154], 3594.0, mass_radii[3594]);
   }
   if (flag_verbose & 0x80000)
   {
@@ -3127,8 +3126,7 @@ long double gas_radius_1Gyr_1960K_50core_mass(long double total_earth_masses, pl
   }
   else
   {
-    //jupiter_radii = ln_trend(1.697749577, -0.0625074216, total_earth_masses);
-    jupiter_radii2 = planet_radius_helper2(total_earth_masses, 2154.0, mass_radii[2154], 3594.0, mass_radii[3594]);
+    jupiter_radii = planet_radius_helper2(total_earth_masses, 2154.0, mass_radii[2154], 3594.0, mass_radii[3594]);
   }
   if (flag_verbose & 0x80000)
   {
@@ -3645,8 +3643,7 @@ long double gas_radius_1Gyr_1300K_50core_mass(long double total_earth_masses, pl
   }
   else
   {
-    //jupiter_radii = ln_trend(1.6547261, -0.0683674924, total_earth_masses);
-    jupiter_radii1 = planet_radius_helper2(total_earth_masses, 2154.0, mass_radii[2154], 3594.0, mass_radii[3594]);
+    jupiter_radii = planet_radius_helper2(total_earth_masses, 2154.0, mass_radii[2154], 3594.0, mass_radii[3594]);
   }
   if (flag_verbose & 0x80000)
   {
@@ -4751,7 +4748,7 @@ long double gas_radius_1Gyr_260K_100core_mass(long double total_earth_masses, pl
     //jupiter_radii = quad_trend(-1.096651E-8, 4.3591061E-5, 1.041986351, total_earth_masses);
     jupiter_radii1 = planet_radius_helper(total_earth_masses, 774.0, mass_radii[774], 1292.0, mass_radii[1292], 2154.0, mass_radii[2154]);
     jupiter_radii2 = planet_radius_helper(total_earth_masses, 1292.0, mass_radii[1292], 2154.0, mass_radii[2154], 3594.0, mass_radii[3594]);
-    jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 774.0, 1292.0);
+    jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 1292.0, 2154.0);
   }
   else if (total_earth_masses < 3594.0)
   {
@@ -5241,14 +5238,14 @@ long double gas_radius_1Gyr_78K_100core_mass(long double total_earth_masses, pla
     //jupiter_radii = quad_trend(-1.92551E-6, 0.002026297, 0.4283528635, total_earth_masses);
     jupiter_radii1 = planet_radius_helper(total_earth_masses, 129.0, mass_radii[129], 215.0, mass_radii[215], 318.0, mass_radii[318]);
     jupiter_radii2 = planet_radius_helper(total_earth_masses, 215.0, mass_radii[215], 318.0, mass_radii[318], 464.0, mass_radii[464]);
-    jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 215.0, 315.0);
+    jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 215.0, 318.0);
   }
   else if (total_earth_masses < 464.0)
   {
     //jupiter_radii = quad_trend(-6.322147E-7, 0.0010149398, 0.6191812173, total_earth_masses);
     jupiter_radii1 = planet_radius_helper(total_earth_masses, 215.0, mass_radii[215], 318.0, mass_radii[318], 464.0, mass_radii[464]);
     jupiter_radii2 = planet_radius_helper(total_earth_masses, 318.0, mass_radii[318], 464.0, mass_radii[464], 774.0, mass_radii[774]);
-    jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 315.0, 464.0);
+    jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 318.0, 464.0);
   }
   else if (total_earth_masses < 774.0)
   {
@@ -6554,7 +6551,7 @@ long double gas_radius_4point5Gyr_875K_10core_mass(long double total_earth_masse
     //jupiter_radii = quad_trend(-1.735478E-5, 0.0048443152, 0.6718842118, total_earth_masses);
     jupiter_radii1 = planet_radius_helper(total_earth_masses, 28.0, mass_radii[28], 46.0, mass_radii[46], 77.0, mass_radii[77]);
     jupiter_radii2 = planet_radius_helper(total_earth_masses, 46.0, mass_radii[46], 77.0, mass_radii[77], 129.0, mass_radii[129]);
-    jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 28.0, 46.0);
+    jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 46.0, 77.0);
   }
   else if (total_earth_masses < 129.0)
   {
@@ -6575,7 +6572,7 @@ long double gas_radius_4point5Gyr_875K_10core_mass(long double total_earth_masse
     //jupiter_radii = quad_trend(-3.487817E-7, 3.4124048E-4, 0.9937557337, total_earth_masses);
     jupiter_radii1 = planet_radius_helper(total_earth_masses, 129.0, mass_radii[129], 215.0, mass_radii[215], 318.0, mass_radii[318]);
     jupiter_radii2 = planet_radius_helper(total_earth_masses, 215.0, mass_radii[215], 318.0, mass_radii[318], 464.0, mass_radii[464]);
-    jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 129.0, 318.0);
+    jupiter_radii = rangeAdjust(total_earth_masses, jupiter_radii1, jupiter_radii2, 215.0, 318.0);
   }
   else if (total_earth_masses < 464.0)
   {
