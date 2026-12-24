@@ -1483,7 +1483,9 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
       {
 	poisonous = true;
       }
-      if ((the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure()) > 0.001 || poisonous)
+      long double fraction = the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure();
+      // gases are sorted from most to least abundant; the check against 0 skips invalid (NaN) amounts
+      if ((i < HTML_MIN_GASES_LISTED && fraction > 0.0) || fraction > 0.001 || poisonous)
       {
 	the_file << "<tr><th align=left>" << gases[index].getName() << "&nbsp;</th>";
 	the_file << "<td align=right>" << (100.0 * (the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure())) << "%&nbsp;</td>";
@@ -1766,7 +1768,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     cout << "\tSpecularColor [ 0.1 0.1 0.13 ]" << endl;
     cout << "\tSpecularPower 25.0" << endl;
     cout << "\tBumpMap \"tice" << ranItex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 3.5" << endl;
+    cout << "\tBumpHeight 1.5" << endl;
     cout << "\tColor [ 1.0 0.9 0.75 ]" << endl;
   }
   else if (the_planet->getType() == tWater)
@@ -1791,7 +1793,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     int ranRtex = random_number(1.5, 5.5);
     cout << "\tTexture \"trock" << ranRtex << ".*\"" << endl;
     cout << "\tBumpMap \"trock" << ranRtex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 3.5" << endl;
+    cout << "\tBumpHeight 1.5" << endl;
     
     if (the_planet->getType() != tOil)
     {
@@ -1809,7 +1811,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     cout << "\tSpecularColor [ 0.1 0.1 0.13 ]" << endl;
     cout << "\tSpecularPower 25.0" << endl;
     cout << "\tBumpMap \"t1face" << ran1tex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 3.5" << endl;
+    cout << "\tBumpHeight 1.5" << endl;
     cout << "\tColor [ 0.52 0.47 0.42 ]" << endl;
   }
   else if (the_planet->getType() == tVenusian)
@@ -1817,7 +1819,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     int ranVtex = random_number(1.5, 5.5);
     cout << "\tTexture \"tvenus" << ranVtex << ".*\"" << endl;
     cout << "\tBumpMap \"tvenus" << ranVtex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 3.5" << endl;
+    cout << "\tBumpHeight 1.5" << endl;
   }
   else if (the_planet->getType() == tMartian)
   {
@@ -1826,7 +1828,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     int ranMtex = random_number(1.5, 5.5);
     cout << "\tTexture \"tmars" << ranMtex << ".*\"" << endl;
     cout << "\tBumpMap \"tmars" << ranMtex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 3.5" << endl;
+    cout << "\tBumpHeight 1.5" << endl;
     
     assignDistanceColors(the_planet, 1, 0.75, 0.7);
   }
@@ -1841,7 +1843,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     cout << "\tSpecularColor [ 0.8 0.8 0.85 ]" << endl;
     cout << "\tSpecularPower 25.0" << endl;
     cout << "\tBumpMap \"tearth" << ranEtex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 3.5" << endl;
+    cout << "\tBumpHeight 1.5" << endl;
     cout << "\tColor [ 0.9 0.9 0.95 ]" << endl;
   }
   else if (the_planet->getType() == tAsteroids)
@@ -1855,7 +1857,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     else
     {
       cout << "\tBumpMap \"tasteroid-bump.*\"" << endl;
-      cout << "\tBumpHeight 3.5" << endl;
+      cout << "\tBumpHeight 1.5" << endl;
     }
     if (ranAtex == 1)
     {
@@ -1930,7 +1932,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
 	poisonous = true;
       }
       
-      if ((the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure()) > .0005 || poisonous)
+      if ((the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure()) > CELESTIA_MIN_GAS_FRACTION || poisonous)
       {
 	cout << "#           " << gases[index].getName() << ": " << toString((the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure()) * 100.0) << "% " << toString(the_planet->getGas(i).getSurfPressure()) << " mb (ipp: " << toString(ipp) << ")";
 	if (poisonous)

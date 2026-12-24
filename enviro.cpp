@@ -285,7 +285,7 @@ string getStarType(string spec_type)
 					else
 					{
 					  strPtr = strstr(spec_type.c_str(), "I");
-					  if (strPtr != NULL)
+					  if (strPtr == spec_type.c_str()) // only as the first letter, so the luminosity class in types like C0III is not mistaken for it
 					  {
 					    return "I";
 					  }
@@ -2514,7 +2514,7 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
     long double totalamount = 0;
     long double pressure  = the_planet->getSurfPressure() / MILLIBARS_PER_BAR;
     amount = new long double[gases.count()];
-    int n;
+    int n = 0;
     //vector<gas> temp_vector; // just incase for what ever reason, it doesn't replace the gases in the atmosphere
     
     if (the_planet->getNumGases() > 0)
@@ -2631,7 +2631,7 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
 	      planet_id = ss.str();
 	      ss.str("");
 	    }
-	    if (the_planet->getSurfPressure() >= (1.2 * MIN_O2_IPP) && the_planet->getSurfPressure() <= MAX_HABITABLE_PRESSURE)
+	    if (the_planet->getSurfPressure() >= MIN_BREATHABLE_PRESSURE && the_planet->getSurfPressure() <= MAX_HABITABLE_PRESSURE)
 	    {
 	      //the_amount = the_planet->getSurfPressure() * amount[i] / original_total;
 	      the_amount = amount[i];
@@ -2687,7 +2687,7 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
 	{
 	  if (is_potentialy_habitable(the_planet))
 	  {
-	    if (the_planet->getSurfPressure() >= (1.2 * MIN_O2_IPP) && the_planet->getSurfPressure() <= MAX_HABITABLE_PRESSURE)
+	    if (the_planet->getSurfPressure() >= MIN_BREATHABLE_PRESSURE && the_planet->getSurfPressure() <= MAX_HABITABLE_PRESSURE)
 	    {
 	      //cout << "test2 " << planet_id << endl;
 	      if (new_values[i] > 0.0)
@@ -3192,7 +3192,7 @@ bool is_potentialy_habitable_optimistic(planet* the_planet)
   {
     return false;
   }
-  else if (star_type == "O" || star_type == "B" || star_type == "A") // Types O, B, and A don't live long enough to produce habitable worlds and are two bright for photosysisis to occure.
+  else if (star_type == "O") // Types O, B, and A don't live long enough to produce habitable worlds and are two bright for photosysisis to occure. (Deleted B & A to encourage science fantasy planets. ;) ) ~ PlutonianEmpire
   {
     return false;
   }
@@ -3568,7 +3568,7 @@ bool is_potentialy_habitable_extended(planet *the_planet)
     //cout << flag_seed << "-" << the_planet->getPlanetNo() << ": too small a star for extended" << endl;
     return false;
   }
-  else if (star_type == "O" || star_type == "B" || star_type == "A") // Types O, B, and A don't live long enough to produce habitable worlds and are two bright for photosysisis to occure.
+  else if (star_type == "O") // Types O, B, and A don't live long enough to produce habitable worlds and are two bright for photosysisis to occure. (Deleted B & A to encourage science fantasy planets. ;) ) ~ PlutonianEmpire
   {
     //cout << flag_seed << "-" << the_planet->getPlanetNo() << ": wrong star for extended" << endl;
     return false;
