@@ -1768,7 +1768,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     cout << "\tSpecularColor [ 0.1 0.1 0.13 ]" << endl;
     cout << "\tSpecularPower 25.0" << endl;
     cout << "\tBumpMap \"tice" << ranItex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 3.5" << endl;
+    cout << "\tBumpHeight 1.5" << endl;
     cout << "\tColor [ 1.0 0.9 0.75 ]" << endl;
   }
   else if (the_planet->getType() == tWater)
@@ -1793,7 +1793,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     int ranRtex = random_number(1.5, 5.5);
     cout << "\tTexture \"trock" << ranRtex << ".*\"" << endl;
     cout << "\tBumpMap \"trock" << ranRtex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 3.5" << endl;
+    cout << "\tBumpHeight 1.5" << endl;
     
     if (the_planet->getType() != tOil)
     {
@@ -1811,7 +1811,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     cout << "\tSpecularColor [ 0.1 0.1 0.13 ]" << endl;
     cout << "\tSpecularPower 25.0" << endl;
     cout << "\tBumpMap \"t1face" << ran1tex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 3.5" << endl;
+    cout << "\tBumpHeight 1.5" << endl;
     cout << "\tColor [ 0.52 0.47 0.42 ]" << endl;
   }
   else if (the_planet->getType() == tVenusian)
@@ -1819,7 +1819,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     int ranVtex = random_number(1.5, 5.5);
     cout << "\tTexture \"tvenus" << ranVtex << ".*\"" << endl;
     cout << "\tBumpMap \"tvenus" << ranVtex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 3.5" << endl;
+    cout << "\tBumpHeight 1.5" << endl;
   }
   else if (the_planet->getType() == tMartian)
   {
@@ -1828,7 +1828,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     int ranMtex = random_number(1.5, 5.5);
     cout << "\tTexture \"tmars" << ranMtex << ".*\"" << endl;
     cout << "\tBumpMap \"tmars" << ranMtex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 3.5" << endl;
+    cout << "\tBumpHeight 1.5" << endl;
     
     assignDistanceColors(the_planet, 1, 0.75, 0.7);
   }
@@ -1843,7 +1843,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     cout << "\tSpecularColor [ 0.8 0.8 0.85 ]" << endl;
     cout << "\tSpecularPower 25.0" << endl;
     cout << "\tBumpMap \"tearth" << ranEtex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 3.5" << endl;
+    cout << "\tBumpHeight 1.5" << endl;
     cout << "\tColor [ 0.9 0.9 0.95 ]" << endl;
   }
   else if (the_planet->getType() == tAsteroids)
@@ -1857,7 +1857,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     else
     {
       cout << "\tBumpMap \"tasteroid-bump.*\"" << endl;
-      cout << "\tBumpHeight 3.5" << endl;
+      cout << "\tBumpHeight 1.5" << endl;
     }
     if (ranAtex == 1)
     {
