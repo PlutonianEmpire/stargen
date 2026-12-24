@@ -599,10 +599,9 @@ void coalesce_planetesimals(long double a, long double e, long double mass, long
       prev_planet->next_planet = the_planet;
     }
   }
-  if (hist_head->planets == NULL)
-  {
-    hist_head->planets = planet_head;
-  }
+  // The start of the list changes when a planet forms or moves inside the innermost one,
+  // so keep this up to date or free_generations() will miss every planet before the old start.
+  hist_head->planets = planet_head;
 }
 
 planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double outer_dust, long double outer_planet_limit, long double dust_density_coeff, long double ecc_coef, long double nearest_planet_factor, planet* seed_system, bool do_moons)
@@ -930,6 +929,10 @@ void free_generations()
     delete node;
     //cout << "Deleted Generation" << endl;
   }
+  
+  hist_head = NULL;
+  planet_head = NULL;
+  dust_head = NULL;
 }
 
 bool is_predified_planet_helper(planet *the_planet, planet *predined_planet)
