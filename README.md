@@ -33,6 +33,11 @@ make -jx
 ```
 where x is number of threads +1 to compile faster
 
+## Credits
+Building StarGen also writes `credits.txt`, which lists the people behind StarGen and its scientific sources. `cmake --install` puts it next to the program.
+
+To change it, edit the files in the `credits` folder, not `credits.txt` itself. A new paper goes in `credits/sources.txt`, under the heading it belongs to.
+
 ## Command Line Usage
 ```
 Usage: stargen [options] [system name]

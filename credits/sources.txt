@@ -1,0 +1,306 @@
+================================================================
+2. SCIENTIFIC SOURCES
+================================================================
+
+Each entry says what StarGen uses the source for.
+
+How planets form
+----------------
+
+Dole, S. H. (1969). "Formation of Planetary Systems by Aggregation: A
+  Computer Simulation". RAND Corporation, paper P-4226.
+  https://www.rand.org/pubs/papers/P4226.html
+  Used for: growing planets from dust and gas.
+
+Dole, S. H. (1970). "Computer simulation of the formation of planetary
+  systems". Icarus 13, 494-508. doi:10.1016/0019-1035(70)90095-3
+  Used for: the same model, as published in a journal.
+
+Isaacman, R. and Sagan, C. (1977). "Computer simulations of planetary
+  accretion dynamics: Sensitivity to initial conditions". Icarus 31,
+  510-533. doi:10.1016/0019-1035(77)90153-1
+  Used for: background to the model; listed by earlier authors.
+
+Fogg, M. J. (1985). "Extra-Solar Planetary Systems: A Microcomputer
+  Simulation". Journal of the British Interplanetary Society 38,
+  501-514.
+  Used for: the program as a whole, including gases, oceans, clouds,
+  ice, temperature and length of day.
+
+Air, climate and rotation
+-------------------------
+
+Dole, S. H. (1964). "Habitable Planets for Man". Blaisdell Publishing
+  Company, New York.
+  Used for: which air people can breathe, gases lost to space,
+  molecular weights and rotation.
+
+Hart, M. H. (1978). "The evolution of the atmosphere of the earth".
+  Icarus 33, 23-39. doi:10.1016/0019-1035(78)90021-0
+  Used for: clouds, ice cover, albedo and the greenhouse effect.
+
+Glass, B. P. (1982). "Introduction to Planetary Geology". Cambridge
+  University Press.
+  Used for: constants in the cloud cover formula.
+
+Goldreich, P. and Soter, S. (1966). "Q in the solar system". Icarus 5,
+  375-389. doi:10.1016/0019-1035(66)90051-0
+  Used for: how tides slow a planet's rotation.
+
+Heller, R., Leconte, J. and Barnes, R. (2011). "Tidal obliquity
+  evolution of potentially habitable planets". Astronomy &
+  Astrophysics 528, A27. doi:10.1051/0004-6361/201015809
+  arXiv:1101.2156
+  Used for: small axial tilts for planets close to their star.
+
+Sizes of rocky and icy worlds
+-----------------------------
+
+Kothari, D. S. (1936). "The Internal Constitution of the Planets".
+  Monthly Notices of the Royal Astronomical Society 96, 833-842.
+  doi:10.1093/mnras/96.9.833
+  Used for: sizes of solid worlds in earlier versions. The tables
+  below have replaced it.
+
+Zeng, L. and Sasselov, D. (2013). "A Detailed Model Grid for Solid
+  Planets from 0.1 through 100 Earth Masses". Publications of the
+  Astronomical Society of the Pacific 125, 227-239.
+  doi:10.1086/669163  arXiv:1301.0818
+  Used for: water worlds, and mixtures of iron and water.
+
+Zeng, L., Sasselov, D. and Jacobsen, S. (2016). "Mass-Radius Relation
+  for Rocky Planets Based on PREM". The Astrophysical Journal 819,
+  127. doi:10.3847/0004-637X/819/2/127  arXiv:1512.08827
+  Used for: rock, iron and mixtures of them.
+
+Zeng, L. et al. (2019). "Growth model interpretation of planet size
+  distribution". Proceedings of the National Academy of Sciences 116,
+  9723-9728. doi:10.1073/pnas.1812905116
+  Used for: very light and very heavy worlds of pure rock or iron.
+
+Sizes and colors of gas worlds
+------------------------------
+
+Fortney, J. J., Marley, M. S. and Barnes, J. W. (2007). "Planetary
+  Radii across Five Orders of Magnitude in Mass and Stellar
+  Insolation: Application to Transits". The Astrophysical Journal
+  659, 1661-1672. doi:10.1086/512120  arXiv:astro-ph/0612671
+  Used for: sizes of gas giants, by mass, core, age and temperature.
+
+Lopez, E. D. and Fortney, J. J. (2014). "Understanding the Mass-Radius
+  Relation for Sub-Neptunes: Radius as a Proxy for Composition". The
+  Astrophysical Journal 792, 1. doi:10.1088/0004-637X/792/1/1
+  arXiv:1311.0329
+  Used for: sizes of planets with thinner layers of gas.
+
+Baraffe, I. et al. (2003). "Evolutionary models for cool brown dwarfs
+  and extrasolar giant planets. The case of HD 209458". Astronomy &
+  Astrophysics 402, 701-712. doi:10.1051/0004-6361:20030252
+  arXiv:astro-ph/0302293
+  Used for: checking the sizes of cold gas giants.
+
+Fortney, J. J., Baraffe, I. and Militzer, B. (2009). "Giant Planet
+  Interior Structure and Thermal Evolution". Chapter for the book
+  "Exoplanets", edited by S. Seager. arXiv:0911.3154
+  Used for: gas giant sizes in Selden Ball's version.
+
+Sudarsky, D., Burrows, A. and Pinto, P. (2000). "Albedo and Reflection
+  Spectra of Extrasolar Giant Planets". The Astrophysical Journal 538,
+  885-903. doi:10.1086/309160  arXiv:astro-ph/9910504
+  Used for: classes I to V of gas giants and how much light they
+  reflect.
+
+Habitable zones and habitability
+--------------------------------
+
+Kopparapu, R. K. et al. (2013). "Habitable Zones around Main-sequence
+  Stars: New Estimates". The Astrophysical Journal 765, 131.
+  doi:10.1088/0004-637X/765/2/131  arXiv:1301.6674
+  Used for: the moist greenhouse limit.
+
+Kopparapu, R. K. et al. (2014). "Habitable Zones around Main-sequence
+  Stars: Dependence on Planetary Mass". The Astrophysical Journal
+  Letters 787, L29. doi:10.1088/2041-8205/787/2/L29  arXiv:1404.5292
+  Used for: the other edges of the habitable zone.
+
+Schulze-Makuch, D. et al. (2011). "A Two-Tiered Approach to Assessing
+  the Habitability of Exoplanets". Astrobiology 11, 1041-1052.
+  doi:10.1089/ast.2010.0592
+  Used for: the Earth Similarity Index.
+
+Planetary Habitability Laboratory, University of Puerto Rico at
+  Arecibo. https://phl.upr.edu/
+  Used for: the other habitability scores (SPH, HZD, HZC and HZA), the
+  size limits of habitable worlds, and a catalog of stars.
+
+Orbits and moons
+----------------
+
+Holman, M. J. and Wiegert, P. A. (1999). "Long-Term Stability of
+  Planets in Binary Systems". The Astronomical Journal 117, 621-628.
+  doi:10.1086/300695  arXiv:astro-ph/9809315
+  Used for: the closest stable orbit around a pair of stars.
+
+Rosario-Franco, M. et al. (2020). "Orbital Stability of Exomoons and
+  Submoons with Applications to Kepler 1625b-I". The Astronomical
+  Journal 159, 260. doi:10.3847/1538-3881/ab89a7  arXiv:2005.06521
+  Used for: how far out a moon can orbit.
+
+Canup, R. M. and Ward, W. R. (2006). "A common mass scaling for
+  satellite systems of gaseous planets". Nature 441, 834-839.
+  doi:10.1038/nature04860
+  Used for: the mass of moons, in the separate moon_orbits program.
+
+Stern, S. A. and Levison, H. F. (2002). "Regarding the Criteria for
+  Planethood and Proposed Planetary Classification Schemes".
+  Highlights of Astronomy 12, 205-213. doi:10.1017/S1539299600013289
+  Used for: telling planets from dwarf planets.
+
+Stars
+-----
+
+Mamajek, E. "A Modern Mean Dwarf Stellar Color and Effective
+  Temperature Sequence", version 2022.04.16.
+  https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt
+  Used for: main sequence stars and brown dwarfs.
+
+Pecaut, M. J. and Mamajek, E. E. (2013). "Intrinsic Colors,
+  Temperatures, and Bolometric Corrections of Pre-main-sequence
+  Stars". The Astrophysical Journal Supplement Series 208, 9.
+  doi:10.1088/0067-0049/208/1/9  arXiv:1307.2657
+  Used for: the paper behind Mamajek's table.
+
+Lang, K. R. (1992). "Astrophysical Data: Planets and Stars". Springer.
+  doi:10.1007/978-1-4684-0640-5
+  Used for: temperatures of giants, Wolf-Rayet stars and others.
+
+SolStation. http://www.solstation.com/stars.htm
+  Used for: nearby stars, along with Wikipedia and research papers
+  that were not recorded.
+
+The Solar System
+----------------
+
+NASA/JPL Solar System Dynamics. https://ssd.jpl.nasa.gov/
+  Used for: masses of the planets and moons, and most orbits.
+
+NASA Planetary Fact Sheets.
+  https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+  Used for: axial tilts.
+
+Simon, J.-L. et al. (2013). "New analytical planetary theories
+  VSOP2013 and TOP2013". Astronomy & Astrophysics 557, A49.
+  doi:10.1051/0004-6361/201321843
+  Used for: Pluto's orbit.
+
+Hauck, S. A. et al. (2013). "The curious case of Mercury's internal
+  structure". Journal of Geophysical Research: Planets 118, 1204-1220.
+  doi:10.1002/jgre.20091
+  Used for: Mercury's core.
+
+Shah, O. et al. (2022). "Possible Chemical Composition And Interior
+  Structure Models Of Venus Inferred From Numerical Modelling". The
+  Astrophysical Journal 926, 217. doi:10.3847/1538-4357/ac410d
+  arXiv:2112.03225
+  Used for: the cores of Venus and Earth.
+
+Viswanathan, V. et al. (2019). "Observational Constraint on the Radius
+  and Oblateness of the Lunar Core-Mantle Boundary". Geophysical
+  Research Letters 46, 7295-7303. doi:10.1029/2019GL082677
+  Used for: the Moon's core.
+
+Khan, A. et al. (2023). "Evidence for a liquid silicate layer atop the
+  Martian core". Nature 622, 718-723. doi:10.1038/s41586-023-06586-4
+  Used for: the core of Mars.
+
+Park, R. S. et al. (2016). "A partially differentiated interior for
+  (1) Ceres deduced from its gravity field and shape". Nature 537,
+  515-517. doi:10.1038/nature18955
+  Used for: the mass of Ceres.
+
+Castillo-Rogez, J. C. et al. (2020). "Ceres: Astrobiological Target
+  and Possible Ocean World". Astrobiology 20, 269-291.
+  doi:10.1089/ast.2018.1999
+  Used for: the ice in Ceres. The paper takes that figure from McCord,
+  T. B. and Sotin, C. (2005), "Ceres: Evolution and current state",
+  doi:10.1029/2004JE002244.
+
+Schorghofer, N. et al. (2016). "The permanently shadowed regions of
+  dwarf planet Ceres". Geophysical Research Letters 43, 6783-6789.
+  doi:10.1002/2016GL069368
+  Used for: the axial tilt of Ceres.
+
+Ziv, M. et al. (2024). "Characterizing Jupiter's interior using
+  machine learning reveals four key structures". Astronomy &
+  Astrophysics 692, A251. doi:10.1051/0004-6361/202452383
+  arXiv:2412.01611
+  Used for: Jupiter's rock, metal and ice.
+
+Mankovich, C. R. and Fuller, J. (2021). "A diffuse core in Saturn
+  revealed by ring seismology". Nature Astronomy 5, 1103-1109.
+  doi:10.1038/s41550-021-01448-3  arXiv:2104.13385
+  Used for: Saturn's rock, metal and ice.
+
+Morf, L. and Helled, R. (2025). "Icy or rocky? Convective or stable?
+  New interior models of Uranus and Neptune". Astronomy &
+  Astrophysics 704, A183. doi:10.1051/0004-6361/202556911
+  arXiv:2510.00175
+  Used for: the gas in Uranus and Neptune.
+
+Anderson, J. D. et al. (2001). "Io's gravity field and interior
+  structure". Journal of Geophysical Research: Planets 106,
+  32963-32969. doi:10.1029/2000JE001367
+  Used for: Io's core.
+
+Kuskov, O. L. and Kronrod, V. A. (2005). "Internal structure of Europa
+  and Callisto". Icarus 177, 550-569.
+  doi:10.1016/j.icarus.2005.04.014
+  Used for: the ice in Callisto and Ganymede.
+
+Soderlund, K. M. et al. (2020). "Ice-Ocean Exchange Processes in the
+  Jovian and Saturnian Satellites". Space Science Reviews 216, 80.
+  doi:10.1007/s11214-020-00706-6
+  Used for: Europa, Titan and Ganymede's core.
+
+Kimura, J. "Icy Worlds: Moons and Dwarf Planets". Oxford Research
+  Encyclopedia of Planetary Science.
+  doi:10.1093/acrefore/9780190647926.013.87  arXiv:2511.18776
+  Used for: Rhea, Titania, Ariel and Triton.
+
+McKinnon, W. B. et al. (2017). "Origin of the Pluto-Charon system:
+  Constraints from the New Horizons flyby". Icarus 287, 2-11.
+  doi:10.1016/j.icarus.2016.11.019
+  Used for: Pluto and Charon.
+
+Nimmo, F. and Brown, M. E. (2023). "The internal structure of Eris
+  inferred from its spin and orbit evolution". Science Advances 9,
+  eadi9201. doi:10.1126/sciadv.adi9201
+  Used for: what Eris is made of.
+
+Brown, M. E. and Butler, B. J. (2023). "Masses and Densities of Dwarf
+  Planet Satellites Measured with ALMA". The Planetary Science
+  Journal 4, 193. doi:10.3847/PSJ/ace52a
+  Used for: the mass of Eris.
+
+Holler, B. J. et al. (2021). "The Eris/Dysnomia system I: The orbit of
+  Dysnomia". Icarus 355, 114130. doi:10.1016/j.icarus.2020.114130
+  Used for: the axial tilt of Eris.
+
+Mathematics
+-----------
+
+Park, S. K. and Miller, K. W. (1988). "Random number generators: good
+  ones are hard to find". Communications of the ACM 31, 1192-1201.
+  doi:10.1145/63039.63042
+  Used for: random numbers.
+
+Fiction
+-------
+
+C. J. Cherryh's Alliance-Union stories
+  Used for: the names in the -F star table.
+
+Star Trek
+  Used for: the -G star table.
+
+

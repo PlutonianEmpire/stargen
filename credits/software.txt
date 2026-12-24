@@ -1,0 +1,71 @@
+================================================================
+3. SOFTWARE AND OTHER MATERIAL
+================================================================
+
+Libraries
+---------
+
+GNU Scientific Library (GSL)
+  Curve fitting. GNU General Public License (GPL).
+  https://www.gnu.org/software/gsl/
+
+Boost
+  Text handling. Boost Software License 1.0.
+  https://www.boost.org/
+
+Cygwin
+  Lets the program run on Windows. Only in copies built with Cygwin.
+  GNU Lesser General Public License, version 3 or later, with an
+  exception for programs linked to it.
+  https://cygwin.com/licensing.html
+
+GCC runtime libraries
+  Only in copies built with GCC. GNU General Public License, version
+  3, with the GCC Runtime Library Exception.
+  https://gcc.gnu.org/
+
+Pieces of code from elsewhere
+-----------------------------
+
+my_itoa, in utils.cpp
+  By Lukas Chmela, version 0.4. GNU General Public License, version 3.
+
+Polynomial fitting, in utils.cpp
+  From Rosetta Code, "Polynomial regression".
+
+Normally distributed random numbers, in utils.cpp
+  From LiteratePrograms, "Box-Muller transform (C)".
+
+Sorting and searching, in utils.h
+  From "Data Structures with C++ Using STL", second edition, by
+  William Ford and William Topp. Prentice Hall, 2002.
+
+FindGSL.cmake
+  Based on a script by Felix Woelk and Jan Woetzel.
+
+moon_orbits.f
+  Copyright (c) Selden Ball 2012. In the source code only; it is not
+  part of the stargen program. It may be freely distributed for
+  educational purposes, but any commercial use requires written
+  permission from its author.
+
+Terms stated by earlier authors
+-------------------------------
+
+StarGen has no license file of its own. These are the terms that
+earlier authors wrote down.
+
+Jim Burrows, in the StarGen manual:
+  "StarGen is freely distributable on the conditions that you
+  distribute the whole package, that you give credit to at least
+  Stephen Dole, Martyn Fogg, Matt Burdick, Ian Burrell, Carl Burke
+  and Chris Croughton AKA Keris, and me in any derivative works, and
+  that you make a reasonable effort to inform me of any additions you
+  make to it or public distributions that you make of it."
+
+Carl Burke, on his own and Matt Burdick's code:
+  "As far as he and I are concerned, this software is free for your
+  use as long as you don't sell it."
+  The rest of this note is in section 4.
+
+
