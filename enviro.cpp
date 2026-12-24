@@ -2514,7 +2514,7 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
     long double totalamount = 0;
     long double pressure  = the_planet->getSurfPressure() / MILLIBARS_PER_BAR;
     amount = new long double[gases.count()];
-    int n;
+    int n = 0;
     //vector<gas> temp_vector; // just incase for what ever reason, it doesn't replace the gases in the atmosphere
     
     if (the_planet->getNumGases() > 0)
