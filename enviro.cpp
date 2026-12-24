@@ -2189,7 +2189,7 @@ long double gas_radius(long double temperature, long double core_mass, long doub
   {
     jupiter_radii = planet_radius_helper2(star_age, 1.0E9, age_radii[1.0E9], 4.5E9, age_radii[4.5E9]);
   }
-  radius = jupiter_radii * KM_JUPITER_RADIUS;
+  radius = jupiter_radii * KM_JUPITER_EQUATORIAL_RADIUS;
   
   if (total_earth_masses < 10)
   {
