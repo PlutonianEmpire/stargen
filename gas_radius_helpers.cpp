@@ -2667,7 +2667,6 @@ long double gas_radius_300Myr(long double temperature, long double core_earth_ma
   temperature_radii[875] = gas_radius_300Myr_875K(core_earth_masses, total_earth_masses, the_planet);
   temperature_radii[260] = gas_radius_300Myr_260K(core_earth_masses, total_earth_masses, the_planet);
   temperature_radii[78] = gas_radius_300Myr_78K(core_earth_masses, total_earth_masses, the_planet);
-  temperature_radii[0] = 0.0;
   /*if (temperature > 1960.0)
   {
     upper_fraction = temperature / 1960.0;
@@ -2710,9 +2709,9 @@ long double gas_radius_300Myr(long double temperature, long double core_earth_ma
   }*/
   if (temperature <= 78.0)
   {
-    jupiter_radii1 = planet_radius_helper(temperature, 0.0, temperature_radii[0], 78.0, temperature_radii[78], 260.0, temperature_radii[260], false);
-    jupiter_radii2 = planet_radius_helper2(temperature, 78.0, temperature_radii[78], 260.0, temperature_radii[260]);
-    jupiter_radii = rangeAdjust(temperature, jupiter_radii1, jupiter_radii2, 0.0, 78.0);
+    // The tables stop at 78 K. Starlight this weak barely slows a planet's cooling, so the radius
+    // levels off instead of shrinking to nothing (compare the isolated planets in Baraffe et al. 2003).
+    jupiter_radii = temperature_radii[78];
   }
   else if (temperature <= 260.0)
   {
@@ -5341,12 +5340,11 @@ long double gas_radius_1Gyr(long double temperature, long double core_earth_mass
   temperature_radii[875] = gas_radius_1Gyr_875K(core_earth_masses, total_earth_masses, the_planet);
   temperature_radii[260] = gas_radius_1Gyr_260K(core_earth_masses, total_earth_masses, the_planet);
   temperature_radii[78] = gas_radius_1Gyr_78K(core_earth_masses, total_earth_masses, the_planet);
-  temperature_radii[0] = 0.0;
   if (temperature <= 78.0)
   {
-    jupiter_radii1 = planet_radius_helper(temperature, 0.0, temperature_radii[0], 78.0, temperature_radii[78], 260.0, temperature_radii[260], false);
-    jupiter_radii2 = planet_radius_helper2(temperature, 78.0, temperature_radii[78], 260.0, temperature_radii[260]);
-    jupiter_radii = rangeAdjust(temperature, jupiter_radii1, jupiter_radii2, 78.0, 260.0);
+    // The tables stop at 78 K. Starlight this weak barely slows a planet's cooling, so the radius
+    // levels off instead of shrinking to nothing (compare the isolated planets in Baraffe et al. 2003).
+    jupiter_radii = temperature_radii[78];
   }
   else if (temperature <= 260.0)
   {
@@ -7979,12 +7977,11 @@ long double gas_radius_4point5Gyr(long double temperature, long double core_eart
   temperature_radii[875] = gas_radius_4point5Gyr_875K(core_earth_masses, total_earth_masses, the_planet);
   temperature_radii[260] = gas_radius_4point5Gyr_260K(core_earth_masses, total_earth_masses, the_planet);
   temperature_radii[78] = gas_radius_4point5Gyr_78K(core_earth_masses, total_earth_masses, the_planet);
-  temperature_radii[0] = 0.0;
   if (temperature <= 78.0)
   {
-    jupiter_radii1 = planet_radius_helper(temperature, 0.0, temperature_radii[0], 78.0, temperature_radii[78], 260.0, temperature_radii[260], false);
-    jupiter_radii2 = planet_radius_helper2(temperature, 78.0, temperature_radii[78], 260.0, temperature_radii[260]);
-    jupiter_radii = rangeAdjust(temperature, jupiter_radii1, jupiter_radii2, 78.0, 260.0);
+    // The tables stop at 78 K. Starlight this weak barely slows a planet's cooling, so the radius
+    // levels off instead of shrinking to nothing (compare the isolated planets in Baraffe et al. 2003).
+    jupiter_radii = temperature_radii[78];
   }
   else if (temperature <= 260.0)
   {
