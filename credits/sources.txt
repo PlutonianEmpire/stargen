@@ -174,6 +174,12 @@ Lang, K. R. (1992). "Astrophysical Data: Planets and Stars". Springer.
   doi:10.1007/978-1-4684-0640-5
   Used for: temperatures of giants, Wolf-Rayet stars and others.
 
+Planck Collaboration (2020). "Planck 2018 results. VI. Cosmological
+  parameters". Astronomy & Astrophysics 641, A6.
+  doi:10.1051/0004-6361/201833910  arXiv:1807.06209
+  Used for: the age of the universe (13.8 billion years), which is the
+  highest age a star can have.
+
 SolStation. http://www.solstation.com/stars.htm
   Used for: nearby stars, along with Wikipedia and research papers
   that were not recorded.
