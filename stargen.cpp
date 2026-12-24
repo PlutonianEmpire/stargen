@@ -361,11 +361,11 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     string designation;
     string cp;
     long double outer_limit;
-    long double inner_dust_limit;
-    int sys_no;
+    long double inner_dust_limit = 0;
+    int sys_no = 0;
     bool has_known_planets = false;
     planet *seed_planets = NULL;
-    bool use_seed_system;
+    bool use_seed_system = false;
     bool in_celestia;
     
     init();
