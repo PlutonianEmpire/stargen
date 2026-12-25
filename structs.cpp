@@ -1341,53 +1341,34 @@ long double sun::getMinStableDistance()
   }
 }
 
+// The temperature of a single star whose light peaks at the same wavelength as the light of
+// both stars together (Kane and Hinkel 2013). It is only shown, not used for the habitable zone.
 long double sun::getCombinedEffTemp()
 {
-  long double f1, f2, prev, curr, peak, temperature, a, m, b;
+  const long double wien = 2897768.5; // nanometers times Kelvin
   if (combinedEffTemp != 0)
   {
     return combinedEffTemp;
   }
-  if (!isCircumbinary) // This shouldn't happen but if it does, just return the temp of the star
+  combinedEffTemp = effTemp;
+  if (isCircumbinary && effTemp > 0 && secondaryEffTemp > 0) // without two temperatures, just return the temp of the star
   {
-    combinedEffTemp = effTemp;
-    return effTemp;
-  }
-  else
-  {
-    //effTemp = 5800;
-    //secondaryEffTemp = 4400;
-    f1 = f2 = prev = curr = peak = 0;
-    for (long double i = 0; i < 1500.0; i += ACCURACY_FOR_PEAK)
+    // A star's surface area goes by its luminosity over the fourth power of its temperature
+    long double area1 = luminosity / pow(effTemp, 4.0L);
+    long double area2 = secondaryLuminosity / pow(secondaryEffTemp, 4.0L);
+    long double brightest = 0;
+    // The peak is always between the peaks of the two stars
+    for (long double i = wien / max(effTemp, secondaryEffTemp); i <= (wien / min(effTemp, secondaryEffTemp)) + ACCURACY_FOR_PEAK; i += ACCURACY_FOR_PEAK)
     {
-      prev = curr;
-      f1 = calcFlux(effTemp, i);
-      f2 = calcFlux(secondaryEffTemp, i);
-      curr = f1 + f2;
-      //cout << i << ": " << f1 << " " << f2 << " " << curr << endl;
-      if (prev > curr)
+      long double brightness = (area1 * calcFlux(effTemp, i)) + (area2 * calcFlux(secondaryEffTemp, i));
+      if (brightness > brightest)
       {
-	peak = i - ACCURACY_FOR_PEAK;
-	break;
+	brightest = brightness;
+	combinedEffTemp = wien / i;
       }
     }
-    //cout << "Primary Temp: " << toString(effTemp) << endl;
-    //cout << "Secondary Temp: " << toString(secondaryEffTemp) << endl;
-    //cout << "Peak: " << toString(peak) << endl;;
-    a = 0.0;
-    m = 1000000000.0;
-    b = 1.0;
-    peak = pow((peak - a) / m, 1 / b);
-    temperature = (0.0028977685 / peak) - 273.15;
-    a = 273.15;
-    m = 1.0;
-    b = 1.0;
-    temperature = (pow(temperature, b) * m) + a;
-    //cout << "Combined temp: " << toString(temperature) << endl;
-    //exit(EXIT_FAILURE);
-    combinedEffTemp = temperature;
-    return temperature;
   }
+  return combinedEffTemp;
 }
 
 planet::planet()
