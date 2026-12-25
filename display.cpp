@@ -1056,7 +1056,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
     info = ss.str();
     
     the_file << "\t<td bgcolor='" << BGSPACE << "' align=center><a href='" << (int_link ? "" : system_url) << "#" << counter << "' title='#" << counter << " - " << info << "'>";
-    html_planet_image(the_planet, ppixels, ptype, url_path, the_file);
+    html_planet_image(the_planet, ppixels, false, ptype, url_path, the_file);
     the_file << "</a>";
     
     if (is_terrestrial(the_planet))
@@ -1237,32 +1237,43 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
 
 /*------------------------------------------------------------------------*/
 /* The picture of a planet. Rings are a picture of their own: its upper   */
-/* half goes behind the planet, and its lower half in front.              */
+/* half goes behind the planet, and its lower half in front. If they have */
+/* to fit, the planet is drawn smaller, otherwise they reach out of it.   */
 /*------------------------------------------------------------------------*/
-void html_planet_image(planet* the_planet, int pixels, string alt, string url_path, fstream& the_file)
+void html_planet_image(planet* the_planet, int pixels, bool fit_rings, string alt, string url_path, fstream& the_file)
 {
-  stringstream image;
-  image << "<img alt='" << alt << "' src='" << url_path << "ref/" << image_type_string(the_planet) << "Planet.gif' width=" << pixels << " height=" << pixels << " border=0";
+  string planet_url = url_path + "ref/" + image_type_string(the_planet) + "Planet.gif";
   if (!has_rings(the_planet))
   {
-    the_file << image.str() << ">";
+    the_file << "<img alt='" << alt << "' src='" << planet_url << "' width=" << pixels << " height=" << pixels << " border=0>";
     return;
   }
   
+  // Everything is placed around the middle of a box as big as the picture of
+  // a planet without rings, so that rings don't move anything else on the page.
+  // Where planets are drawn in proportion to the square root of their radius,
+  // rings are too.
+  long double scale = ring_picture_scale(the_planet, !fit_rings);
+  int planet_pixels = pixels;
+  if (fit_rings)
+  {
+    planet_pixels = (int)((pixels / scale) + 0.5);
+  }
   // even numbers, so that the halves are whole pixels
-  int ring_width = 2 * (int)((pixels * ring_picture_scale(the_planet) / 2.0) + 0.5);
+  int ring_width = 2 * (int)((planet_pixels * scale / 2.0) + 0.5);
   int ring_height = 2 * (int)((ring_width * RING_PICTURE_HEIGHT / 2.0) + 0.5);
-  int height = max(ring_height, pixels + (pixels % 2));
-  int ring_top = (height - ring_height) / 2;
+  int middle = pixels / 2;
+  int ring_left = middle - (ring_width / 2);
+  int planet_corner = middle - (planet_pixels / 2);
   stringstream rings;
   rings << "<img alt='' src='" << url_path << "ref/" << ring_picture(the_planet) << "' width=" << ring_width << " height=" << ring_height << " border=0 style='position:absolute;left:0;top:";
   stringstream half;
-  half << "px;width:" << ring_width << "px;height:" << (ring_height / 2) << "px'>";
+  half << "<span style='position:absolute;overflow:hidden;left:" << ring_left << "px;width:" << ring_width << "px;height:" << (ring_height / 2) << "px;top:";
   
-  the_file << "<span style='position:relative;display:inline-block;vertical-align:middle;width:" << ring_width << "px;height:" << height << "px'>";
-  the_file << "<span style='position:absolute;overflow:hidden;left:0;top:" << ring_top << half.str() << rings.str() << "0'></span>";
-  the_file << image.str() << " style='position:absolute;left:" << ((ring_width - pixels) / 2) << "px;top:" << ((height - pixels) / 2) << "px;border-radius:50%'>";
-  the_file << "<span style='position:absolute;overflow:hidden;left:0;top:" << (height / 2) << half.str() << rings.str() << "-" << (ring_height / 2) << "px'></span></span>";
+  the_file << "<span style='position:relative;display:inline-block;width:" << pixels << "px;height:" << pixels << "px'>";
+  the_file << half.str() << (middle - (ring_height / 2)) << "px'>" << rings.str() << "0'></span>";
+  the_file << "<img alt='" << alt << "' src='" << planet_url << "' width=" << planet_pixels << " height=" << planet_pixels << " border=0 style='position:absolute;left:" << planet_corner << "px;top:" << planet_corner << "px;border-radius:50%'>";
+  the_file << half.str() << middle << "px'>" << rings.str() << "-" << (ring_height / 2) << "px'></span></span>";
 }
 
 void html_thumbnail_totals(fstream& the_file)
@@ -1562,7 +1573,7 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
   if (has_rings(the_planet))
   {
     the_file << "<tr><th>Rings</th><td align=center bgcolor='" << BGSPACE << "'>";
-    html_planet_image(the_planet, 100, typeString, url_path, the_file);
+    html_planet_image(the_planet, 100, true, typeString, url_path, the_file);
     the_file << "</td><td>" << ring_description(the_planet);
     if (!ring_parts(the_planet).empty())
     {

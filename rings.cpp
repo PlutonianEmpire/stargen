@@ -466,7 +466,12 @@ bool rings_are_exaggerated(planet *the_planet)
 /* the real one, unless the rings in the picture would touch the planet.    */
 /*--------------------------------------------------------------------------*/
 
-long double ring_picture_scale(planet *the_planet)
+long double ring_picture_scale(planet *the_planet, bool square_root)
 {
-  return max(the_planet->getRingOuter() / the_planet->getEquatrorialRadius(), 1.08 / ring_looks[the_planet->getRingLook()].inner_to_outer);
+  long double scale = the_planet->getRingOuter() / the_planet->getEquatrorialRadius();
+  if (square_root)
+  {
+    scale = sqrt(scale);
+  }
+  return max(scale, 1.08 / ring_looks[the_planet->getRingLook()].inner_to_outer);
 }

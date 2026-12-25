@@ -15,7 +15,7 @@ string ring_opacity(planet *);
 string ring_parts(planet *);
 string ring_picture(planet *);
 string ring_texture(planet *);
-long double ring_picture_scale(planet *);
+long double ring_picture_scale(planet *, bool);
 bool rings_are_exaggerated(planet *);
 
 #endif
