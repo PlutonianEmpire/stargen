@@ -441,6 +441,7 @@ void initPlanets()
   neptune->first_moon = triton;
   neptune->next_planet = pluto;
   neptune->first_moon_backup = triton;
+  neptune->setKnownRings("neptune");
   
   uranus = new planet();
   uranus->setPlanetNo(8);
@@ -453,6 +454,7 @@ void initPlanets()
   uranus->first_moon = miranda;
   uranus->next_planet = neptune;
   uranus->first_moon_backup = miranda;
+  uranus->setKnownRings("uranus");
   
   saturn = new planet();
   saturn->setPlanetNo(7);
@@ -465,6 +467,7 @@ void initPlanets()
   saturn->first_moon = tethys;
   saturn->next_planet = uranus;
   saturn->first_moon_backup = tethys;
+  saturn->setKnownRings("saturn");
   
   jupiter = new planet();
   jupiter->setPlanetNo(6);
@@ -477,6 +480,7 @@ void initPlanets()
   jupiter->first_moon = io;
   jupiter->next_planet = saturn;
   jupiter->first_moon_backup = io;
+  jupiter->setKnownRings("jupiter");
   
   ceres = new planet();
   ceres->setPlanetNo(5);
@@ -530,7 +534,7 @@ void initPlanets()
   mercury->setKnownComposition(0, 0.73, 2439.4);
   mercury->next_planet = venus;
   
-  // we know which big moons these planets have, so don't make any up
+  // we know which big moons and rings these planets have, so don't make any up
   for (planet *ptr = mercury; ptr != NULL; ptr = ptr->next_planet)
   {
     ptr->setOnlyKnownMoons(true);

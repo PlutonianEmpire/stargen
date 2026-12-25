@@ -135,9 +135,16 @@ Other:
     -cores# Use # processor cores [default: 1]. The systems are the same for any number
     -M   Generate moons (highly experimental and incomplete)
     -r   Allow planet migration after forming. (highly experimental)
+    -norings  Leave out the rings of planets
     -ak  Acknowledgement
     -ex  Examples
 ```
+
+## Rings in Celestia
+
+The .ssc files name ring textures that come with StarGen. Copy the files in celestia/textures/medres
+(in the source, or beside the installed program) into the textures/medres folder of Celestia once.
+Without them Celestia draws the rings as solid discs.
 
 ## HTML Output
 
