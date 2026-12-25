@@ -1346,9 +1346,11 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
   planet_id = ss.str();
   
   the_file << "<p>\n<a name='" << planet_id << "'></a><table border=3 cellspacing=2 cellpadding=2 align=center ";
-  the_file << "bgcolor='" << BGTABLE << "' width='" << ((moons == 0) ? 95 : 90) << "%'>\n";
-  the_file << "<colgroup span=1 align=left valign=middle>\n";
-  the_file << "<colgroup span=2 align=left valign=middle>\n";
+  // fixed columns, so that the tables of all planets line up
+  the_file << "bgcolor='" << BGTABLE << "' width='" << ((moons == 0) ? 95 : 90) << "%' style='table-layout:fixed;min-width:1080px'>\n";
+  the_file << "<colgroup span=1 width='17%' align=left valign=middle>\n";
+  the_file << "<colgroup span=1 width='38%' align=left valign=middle>\n";
+  the_file << "<colgroup span=1 width='45%' align=left valign=middle>\n";
   the_file << "<tr><th colspan=3 bgcolor='" << BGHEADER << "' align=center>\n";
   the_file << "<font size='+2' color='" << TXHEADER << "'>" << ((moons == 0) ? "Planet" : "Moon") << " #" << planet_id << " Statistics</font></th></tr>\n";
   
