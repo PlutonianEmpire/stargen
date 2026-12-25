@@ -2345,12 +2345,108 @@ long double calc_stellar_flux(long double a, long double b, long double c, long 
   return (seff) + (a * t) + (b * pow(t, 2.0)) + (c * pow(t, 3.0)) + (d * pow(t, 4.0));
 }
 
+// The runaway greenhouse limit depends on the mass of the planet (in Earth masses)
+static long double runaway_greenhouse_flux(long double effTemp, long double luminosity, long double mass)
+{
+  long double a, b, c, d, seff;
+  if (mass < 1.0)
+  {
+    a = planet_radius_helper(mass, 0.1, 1.209E-4, 1.0, 1.332E-4, 5.0, 1.433E-4);
+    b = planet_radius_helper(mass, 0.1, 1.404E-8, 1.0, 1.58E-8, 5.0, 1.707E-8);
+    c = planet_radius_helper(mass, 0.1, -7.418E-12, 1.0, -8.308E-12, 5.0, -8.968E-12);
+    d = planet_radius_helper(mass, 0.1, -1.713E-15, 1.0, -1.931E-15, 5.0, -2.084E-15);
+    seff = planet_radius_helper(mass, 0.1, 0.99, 1.0, 1.107, 5.0, 1.188);
+  }
+  else
+  {
+    a = planet_radius_helper2(mass, 1.0, 1.332E-4, 5.0, 1.433E-4);
+    b = planet_radius_helper2(mass, 1.0, 1.58E-8, 5.0, 1.707E-8);
+    c = planet_radius_helper2(mass, 1.0, -8.308E-12, 5.0, -8.968E-12);
+    d = planet_radius_helper2(mass, 1.0, -1.931E-15, 5.0, -2.084E-15);
+    seff = planet_radius_helper2(mass, 1.0, 1.107, 5.0, 1.188);
+  }
+  return calc_stellar_flux(a, b, c, d, seff, effTemp, luminosity);
+}
+
+static long double maximum_greenhouse_flux(long double effTemp, long double luminosity)
+{
+  return calc_stellar_flux(6.171E-5, 1.698E-9, -3.198E-12, -5.575E-16, 0.356, effTemp, luminosity);
+}
+
+// Moves a limit given for one Earth mass to another mass, by keeping its place between
+// the runaway and the maximum greenhouse limits
+static long double adjust_flux_for_mass(long double flux, long double effTemp, long double luminosity, long double mass)
+{
+  long double runaway = calc_stellar_flux(1.332E-4, 1.58E-8, -8.308E-12, -1.931E-15, 1.107, effTemp, luminosity);
+  long double maximum = calc_stellar_flux(5.8942E-5, 1.6558E-9, -3.0045E-12, -5.2983E-16, 0.3438, effTemp, luminosity);
+  long double percent = (runaway - flux) / (runaway - maximum);
+  long double runaway_for_mass = runaway_greenhouse_flux(effTemp, luminosity, mass);
+  return runaway_for_mass - ((runaway_for_mass - maximum_greenhouse_flux(effTemp, luminosity)) * percent);
+}
+
+// Light at a limit of the habitable zone, where Earth gets 1. Only for stars from 2600 K to 7200 K.
+// Mostly from Kopparapu et al. 2014, "Habitable Zones around Main-sequence Stars: Dependence on Planetary Mass".
+static long double habitable_zone_flux_in_range(long double effTemp, long double luminosity, int mode, long double mass)
+{
+  if (mode == RECENT_VENUS)
+  {
+    return calc_stellar_flux(2.136E-4, 2.533E-8, -1.332E-11, -3.097E-15, 1.776, effTemp, luminosity);
+  }
+  else if (mode == RUNAWAY_GREENHOUSE)
+  {
+    return runaway_greenhouse_flux(effTemp, luminosity, mass);
+  }
+  else if (mode == MOIST_GREENHOUSE)
+  {
+    return adjust_flux_for_mass(calc_stellar_flux(8.1774E-5, 1.7063E-9, -4.3241E-12, -6.6462E-16, 1.0140, effTemp, luminosity), effTemp, luminosity, mass);
+  }
+  else if (mode == EARTH_LIKE)
+  {
+    return adjust_flux_for_mass(calc_stellar_flux(8.3104E-5, 1.7677E-9, -4.39E-12, -6.79E-16, 1.0, effTemp, luminosity), effTemp, luminosity, mass);
+  }
+  else if (mode == FIRST_CO2_CONDENSATION_LIMIT)
+  {
+    // Underwood, Jones and Sleep 2003, a fit to Kasting et al. 1993
+    return (5.238E-9 * pow2(effTemp)) - (1.424E-5 * effTemp) + 0.4410;
+  }
+  else if (mode == MAXIMUM_GREENHOUSE)
+  {
+    return maximum_greenhouse_flux(effTemp, luminosity);
+  }
+  else if (mode == EARLY_MARS)
+  {
+    return calc_stellar_flux(5.547E-5, 1.526E-9, -2.874E-12, -5.011E-16, 0.32, effTemp, luminosity);
+  }
+  // TWO_AU_CLOUD_LIMIT
+  return calc_stellar_flux(4.2588e-5, 1.1963e-9, -2.1709e-12, -3.8282e-16, 0.2484, effTemp, luminosity);
+}
+
+// How much a limit rises from 7200 K to a hotter star, by Ramirez 2018, "A More Comprehensive
+// Habitable Zone for Finding Life on Other Planets", which covers stars up to 10,000 K
+static long double hot_star_factor(long double effTemp, long double luminosity, int mode)
+{
+  long double a, b, c, d, seff;
+  if (mode == RECENT_VENUS)
+  {
+    a = 1.3151E-4; b = 5.8695E-10; c = -2.8895E-12; d = 3.2174E-16; seff = 1.768;
+  }
+  else if (mode == RUNAWAY_GREENHOUSE)
+  {
+    a = 1.1921E-4; b = 9.5932E-9; c = -2.6189E-12; d = 1.3710E-16; seff = 1.1105;
+  }
+  else if (mode == EARLY_MARS)
+  {
+    a = 5.213E-5; b = 4.5245E-10; c = -1.0223E-12; d = 9.6376E-17; seff = 0.3246;
+  }
+  else // the maximum greenhouse, also used for the outer limits that Ramirez leaves out
+  {
+    a = 5.8087E-5; b = 1.5393E-9; c = -8.3547E-13; d = 1.0319E-16; seff = 0.3587;
+  }
+  return calc_stellar_flux(a, b, c, d, seff, effTemp, luminosity) / calc_stellar_flux(a, b, c, d, seff, HZ_MAX_TEMP, luminosity);
+}
+
 long double habitable_zone_distance_helper(long double effTemp, long double luminosity, int mode, long double mass)
 {
-  long double stellar_flux = 0;
-  long double a, b, c, d, seff;
-  long double stellar_flux_green1, stellar_flux_green2, stellar_flux_moist1, stellar_flux_earth1, stellar_flux_max1, stellar_flux_max2, diff, percent, temp;
-  
   if (mass < 0.1)
   {
     mass = 0.1;
@@ -2360,222 +2456,45 @@ long double habitable_zone_distance_helper(long double effTemp, long double lumi
     mass = 10.0;
   }
   
-  a = b = c = d = seff = 0.0;
-  if (mode == RECENT_VENUS)
+  if (effTemp >= HZ_MIN_TEMP && effTemp <= HZ_MAX_TEMP)
   {
-    //stellar_flux = calc_stellar_flux(1.4316E-4, 2.9875E-9, -7.5702E-12, -1.1635E-15, 1.7753, effTemp, luminosity);
-    stellar_flux = calc_stellar_flux(2.136E-4, 2.533E-8, -1.332E-11, -3.097E-15, 1.776, effTemp, luminosity);
-  }
-  else if (mode == RUNAWAY_GREENHOUSE)
-  {
-    //stellar_flux = calc_stellar_flux(1.3242E-4, 1.5418E-8, -7.9895E-12, -1.8328E-15, 1.0512, effTemp, luminosity);
-    if (mass < 1.0)
-    {
-      a = planet_radius_helper(mass, 0.1, 1.209E-4, 1.0, 1.332E-4, 5.0, 1.433E-4);
-      b = planet_radius_helper(mass, 0.1, 1.404E-8, 1.0, 1.58E-8, 5.0, 1.707E-8);
-      c = planet_radius_helper(mass, 0.1, -7.418E-12, 1.0, -8.308E-12, 5.0, -8.968E-12);
-      d = planet_radius_helper(mass, 0.1, -1.713E-15, 1.0, -1.931E-15, 5.0, -2.084E-15);
-      seff = planet_radius_helper(mass, 0.1, 0.99, 1.0, 1.107, 5.0, 1.188);
-    }
-    else
-    {
-      a = planet_radius_helper2(mass, 1.0, 1.332E-4, 5.0, 1.433E-4);
-      b = planet_radius_helper2(mass, 1.0, 1.58E-8, 5.0, 1.707E-8);
-      c = planet_radius_helper2(mass, 1.0, -8.308E-12, 5.0, -8.968E-12);
-      d = planet_radius_helper2(mass, 1.0, -1.931E-15, 5.0, -2.084E-15);
-      seff = planet_radius_helper2(mass, 1.0, 1.107, 5.0, 1.188);
-    }
-    stellar_flux = calc_stellar_flux(a, b, c, d, seff, effTemp, luminosity);
-  }
-  else if (mode == MOIST_GREENHOUSE)
-  {
-    //stellar_flux = calc_stellar_flux(8.1774E-5, 1.7063E-9, -4.3241E-12, -6.6462E-16, 1.0140, effTemp, luminosity);
-    stellar_flux_green1 = calc_stellar_flux(1.332E-4, 1.58E-8, -8.308E-12, -1.931E-15, 1.107, effTemp, luminosity);
-    stellar_flux_moist1 = calc_stellar_flux(8.1774E-5, 1.7063E-9, -4.3241E-12, -6.6462E-16, 1.0140, effTemp, luminosity);
-    stellar_flux_max1 = calc_stellar_flux(5.8942E-5, 1.6558E-9, -3.0045E-12, -5.2983E-16, 0.3438, effTemp, luminosity);
-    diff = stellar_flux_green1 - stellar_flux_max1;
-    percent = (stellar_flux_green1 - stellar_flux_moist1) / diff;
-    if (mass < 1.0)
-    {
-      a = planet_radius_helper(mass, 0.1, 1.209E-4, 1.0, 1.332E-4, 5.0, 1.433E-4);
-      b = planet_radius_helper(mass, 0.1, 1.404E-8, 1.0, 1.58E-8, 5.0, 1.707E-8);
-      c = planet_radius_helper(mass, 0.1, -7.418E-12, 1.0, -8.308E-12, 5.0, -8.968E-12);
-      d = planet_radius_helper(mass, 0.1, -1.713E-15, 1.0, -1.931E-15, 5.0, -2.084E-15);
-      seff = planet_radius_helper(mass, 0.1, 0.99, 1.0, 1.107, 5.0, 1.188);
-    }
-    else
-    {
-      a = planet_radius_helper2(mass, 1.0, 1.332E-4, 5.0, 1.433E-4);
-      b = planet_radius_helper2(mass, 1.0, 1.58E-8, 5.0, 1.707E-8);
-      c = planet_radius_helper2(mass, 1.0, -8.308E-12, 5.0, -8.968E-12);
-      d = planet_radius_helper2(mass, 1.0, -1.931E-15, 5.0, -2.084E-15);
-      seff = planet_radius_helper2(mass, 1.0, 1.107, 5.0, 1.188);
-    }
-    stellar_flux_green2 = calc_stellar_flux(a, b, c, d, seff, effTemp, luminosity);
-    stellar_flux_max2 = calc_stellar_flux(6.171E-5, 1.698E-9, -3.198E-12, -5.575E-16, 0.356, effTemp, luminosity);
-    diff = stellar_flux_green2 - stellar_flux_max2;
-    temp = diff * percent;
-    stellar_flux = stellar_flux_green2 - (temp * diff);
+    return habitable_zone_flux_in_range(effTemp, luminosity, mode, mass);
   }
   else if (mode == EARTH_LIKE)
   {
-    //stellar_flux = calc_stellar_flux(8.3104E-5, 1.7677E-9, -4.39E-12, -6.79E-16, 1.0, effTemp, luminosity);
-    stellar_flux_green1 = calc_stellar_flux(1.332E-4, 1.58E-8, -8.308E-12, -1.931E-15, 1.107, effTemp, luminosity);
-    stellar_flux_earth1 = calc_stellar_flux(8.3104E-5, 1.7677E-9, -4.39E-12, -6.79E-16, 1.0, effTemp, luminosity);
-    stellar_flux_max1 = calc_stellar_flux(5.8942E-5, 1.6558E-9, -3.0045E-12, -5.2983E-16, 0.3438, effTemp, luminosity);
-    diff = stellar_flux_green1 - stellar_flux_max1;
-    percent = (stellar_flux_green1 - stellar_flux_earth1) / diff;
-    if (mass < 1.0)
-    {
-      a = planet_radius_helper(mass, 0.1, 1.209E-4, 1.0, 1.332E-4, 5.0, 1.433E-4);
-      b = planet_radius_helper(mass, 0.1, 1.404E-8, 1.0, 1.58E-8, 5.0, 1.707E-8);
-      c = planet_radius_helper(mass, 0.1, -7.418E-12, 1.0, -8.308E-12, 5.0, -8.968E-12);
-      d = planet_radius_helper(mass, 0.1, -1.713E-15, 1.0, -1.931E-15, 5.0, -2.084E-15);
-      seff = planet_radius_helper(mass, 0.1, 0.99, 1.0, 1.107, 5.0, 1.188);
-    }
-    else
-    {
-      a = planet_radius_helper2(mass, 1.0, 1.332E-4, 5.0, 1.433E-4);
-      b = planet_radius_helper2(mass, 1.0, 1.58E-8, 5.0, 1.707E-8);
-      c = planet_radius_helper2(mass, 1.0, -8.308E-12, 5.0, -8.968E-12);
-      d = planet_radius_helper2(mass, 1.0, -1.931E-15, 5.0, -2.084E-15);
-      seff = planet_radius_helper2(mass, 1.0, 1.107, 5.0, 1.188);
-    }
-    stellar_flux_green2 = calc_stellar_flux(a, b, c, d, seff, effTemp, luminosity);
-    stellar_flux_max2 = calc_stellar_flux(6.171E-5, 1.698E-9, -3.198E-12, -5.575E-16, 0.356, effTemp, luminosity);
-    diff = stellar_flux_green2 - stellar_flux_max2;
-    temp = diff * percent;
-    stellar_flux = stellar_flux_green2 - (temp * diff);
+    // This limit sets the temperature of every world, so here it only goes by the light received
+    return 1.0;
   }
-  else if (mode == FIRST_CO2_CONDENSATION_LIMIT)
+  else if (effTemp < HZ_MIN_TEMP)
   {
-    stellar_flux = calc_stellar_flux(4.4499e-5, 1.4065e-10, 2.2750e-12, -3.3509e-16, 0.5408, effTemp, luminosity);
+    // No published limits were found for stars this cool, so use those of the coolest star that has them
+    return habitable_zone_flux_in_range(HZ_MIN_TEMP, luminosity, mode, mass);
   }
-  else if (mode == MAXIMUM_GREENHOUSE)
+  
+  effTemp = min(effTemp, (long double)HZ_MAX_HOT_TEMP);
+  long double flux = habitable_zone_flux_in_range(HZ_MAX_TEMP, luminosity, mode, mass);
+  if (mode == MOIST_GREENHOUSE)
   {
-    //stellar_flux = calc_stellar_flux(5.8942E-5, 1.6558E-9, -3.0045E-12, -5.2983E-16, 0.3438, effTemp, luminosity);
-    stellar_flux = calc_stellar_flux(6.171E-5, 1.698E-9, -3.198E-12, -5.575E-16, 0.356, effTemp, luminosity);
+    // Keep its place between the runaway and the maximum greenhouse limits
+    long double runaway = habitable_zone_flux_in_range(HZ_MAX_TEMP, luminosity, RUNAWAY_GREENHOUSE, mass);
+    long double maximum = habitable_zone_flux_in_range(HZ_MAX_TEMP, luminosity, MAXIMUM_GREENHOUSE, mass);
+    long double percent = (runaway - flux) / (runaway - maximum);
+    runaway *= hot_star_factor(effTemp, luminosity, RUNAWAY_GREENHOUSE);
+    maximum *= hot_star_factor(effTemp, luminosity, MAXIMUM_GREENHOUSE);
+    return runaway - ((runaway - maximum) * percent);
   }
-  else if (mode == EARLY_MARS)
-  {
-    //stellar_flux = calc_stellar_flux(5.4513E-5, 1.5313E-9, -2.7786E-12, -4.8997E-16, 0.3179, effTemp, luminosity);
-    stellar_flux = calc_stellar_flux(5.547E-5, 1.526E-9, -2.874E-12, -5.011E-16, 0.32, effTemp, luminosity);
-  }
-  else if (mode == TWO_AU_CLOUD_LIMIT)
-  {
-    stellar_flux = calc_stellar_flux(4.2588e-5, 1.1963e-9, -2.1709e-12, -3.8282e-16, 0.2484, effTemp, luminosity);
-  }
-  return stellar_flux;
+  return flux * hot_star_factor(effTemp, luminosity, mode);
 }
 
 long double habitable_zone_distance(sun &the_sun, int mode, long double mass)
 {
-  long double stellar_flux = 0;
-  //long double stellar_flux2 = 0;
-  //long double combined_stellar_flux = 0;
-  if (the_sun.getEffTemp() >= 2600 && the_sun.getEffTemp() <= 7200)
+  long double light = the_sun.getLuminosity() / habitable_zone_distance_helper(the_sun.getEffTemp(), the_sun.getLuminosity(), mode, mass);
+  if (the_sun.getIsCircumbinary())
   {
-    if (!the_sun.getIsCircumbinary())
-    {
-      stellar_flux = habitable_zone_distance_helper(the_sun.getEffTemp(), the_sun.getLuminosity(), mode, mass);
-    }
-    else
-    {
-      stellar_flux = habitable_zone_distance_helper(the_sun.getCombinedEffTemp(), the_sun.getLuminosity(), mode, mass);
-    }
-    
-    if (stellar_flux <= 0)
-    {
-      cerr << "Error! Program caluclated an invalid stellar flux!" << endl;
-      cerr << "Star Name: " << the_sun.getName() << endl;
-      cerr << "Star Mass: " << toString(the_sun.getMass()) << endl;
-      cerr << "Star Luminosity: " << toString(the_sun.getLuminosity()) << endl;
-      cerr << "Star Temperature: " << toString(the_sun.getEffTemp()) << endl;
-      cerr << "Star Type: " << the_sun.getSpecType() << endl;
-      cerr << "Zone: ";
-      if (mode == RECENT_VENUS)
-      {
-	cerr << "Recent Venus";
-      }
-      else if (mode == RUNAWAY_GREENHOUSE)
-      {
-	cerr << "Runaway Greenhouse";
-      }
-      else if (mode == MOIST_GREENHOUSE)
-      {
-	cerr << "Moist Greenhouse";
-      }
-      else if (mode == EARTH_LIKE)
-      {
-	cerr << "Earth-like";
-      }
-      else if (mode == FIRST_CO2_CONDENSATION_LIMIT)
-      {
-	cerr << "First CO2 Condensation";
-      }
-      else if (mode == MAXIMUM_GREENHOUSE)
-      {
-	cerr << "Maximum Greenhouse";
-      }
-      else if (mode == EARLY_MARS)
-      {
-	cerr << "Early Mars";
-      }
-      else if (mode == TWO_AU_CLOUD_LIMIT)
-      {
-	cerr << "Two AU Cloud Limit" << endl;
-      }
-      cerr << endl;
-      cerr << "Stellar Flux: " << toString(stellar_flux) << endl;
-      exit(EXIT_FAILURE);
-      return 0;
-    }
-    
-    if (!the_sun.getIsCircumbinary())
-    {
-      return sqrt(the_sun.getLuminosity() / stellar_flux);
-    }
-    else
-    {
-      //stellar_flux2 = habitable_zone_distance_helper(the_sun.getSecondaryEffTemp(), the_sun.getSecondaryLuminosity(), mode);
-      //combined_stellar_flux = stellar_flux + stellar_flux2;
-      return sqrt(the_sun.getCombinedLuminosity() / stellar_flux);
-    }
+    // Each star counts by its own temperature, so a faint hot star can't change the kind of light much
+    light += the_sun.getSecondaryLuminosity() / habitable_zone_distance_helper(the_sun.getSecondaryEffTemp(), the_sun.getSecondaryLuminosity(), mode, mass);
   }
-  else
-  {
-    if (!the_sun.getIsCircumbinary())
-    {
-      if (mode == RECENT_VENUS || mode == RUNAWAY_GREENHOUSE || mode == MOIST_GREENHOUSE)
-      {
-	return sqrt(the_sun.getLuminosity() / 1.51);
-      }
-      else if (mode == EARTH_LIKE)
-      {
-	return sqrt(the_sun.getLuminosity());
-      }
-      else if (mode == FIRST_CO2_CONDENSATION_LIMIT || mode == MAXIMUM_GREENHOUSE || mode == EARLY_MARS || mode == TWO_AU_CLOUD_LIMIT)
-      {
-	return sqrt(the_sun.getLuminosity() / 0.48);
-      }
-    }
-    else
-    {
-      if (mode == RECENT_VENUS || mode == RUNAWAY_GREENHOUSE || mode == MOIST_GREENHOUSE)
-      {
-	return sqrt(the_sun.getCombinedLuminosity() / 1.51);
-      }
-      else if (mode == EARTH_LIKE)
-      {
-	return sqrt(the_sun.getCombinedLuminosity());
-      }
-      else if (mode == FIRST_CO2_CONDENSATION_LIMIT || mode == MAXIMUM_GREENHOUSE || mode == EARLY_MARS || mode == TWO_AU_CLOUD_LIMIT)
-      {
-	return sqrt(the_sun.getCombinedLuminosity() / 0.48);
-      }
-    }
-  }
-  return 0;
+  return sqrt(light);
 }
 
 long double calcLambda(long double distance, long double mass)
@@ -3797,7 +3716,7 @@ bool is_potentialy_habitable_extended_size(planet *the_planet)
 bool is_potentialy_habitable_extended(planet *the_planet)
 {
   sun the_sun = the_planet->getTheSun();
-  string star_type = the_sun.getSpecType();
+  string star_type = getStarType(the_sun.getSpecType());
   if (!is_potentialy_habitable_extended_size(the_planet))
   {
     //cout << flag_seed << "-" << the_planet->getPlanetNo() << ": not extended size" << endl;

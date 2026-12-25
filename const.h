@@ -258,6 +258,10 @@
 #define FIRST_CO2_CONDENSATION_LIMIT 7
 #define EARTH_LIKE 8
 
+#define HZ_MIN_TEMP 2600.0L	/* Coolest and hottest stars covered by	*/
+#define HZ_MAX_TEMP 7200.0L	/* Kopparapu et al. 2014 (Kelvin)	*/
+#define HZ_MAX_HOT_TEMP 10000.0L	/* Hottest star covered by Ramirez 2018	*/
+
 #define NONE 0
 #define BREATHABLE 1
 #define UNBREATHABLE 2

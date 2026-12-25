@@ -30,10 +30,13 @@ void text_describe_system(planet* innermost_planet, bool do_gases, long int seed
     cout << "Mass of Primary: " << toString(the_sun.getMass()) << " solar masses" << endl;
     cout << "Luminosity of Primary: " << toString(the_sun.getLuminosity()) << endl;
     cout << "Mass of Secondary: " << toString(the_sun.getSecondaryMass()) << " solar masses" << endl;
-    cout << "Luminosity of Primary: " << toString(the_sun.getSecondaryLuminosity()) << endl;
+    cout << "Luminosity of Secondary: " << toString(the_sun.getSecondaryLuminosity()) << endl;
   }
   cout << "Age: " << toString(the_sun.getAge() / 1.0E9) << " billion years	(" << toString((the_sun.getAge() - the_sun.getLife()) / 1.0E9) << " billion left on main sequence)" << endl;
-  cout << "Habitable ecosphere radius: " << toString(AVE(habitable_zone_distance(the_sun, RECENT_VENUS, 1.0), habitable_zone_distance(the_sun, EARLY_MARS, 1.0))) << " AU" << endl;
+  long double min_r_ecosphere = habitable_zone_distance(the_sun, RECENT_VENUS, 1.0);
+  long double max_r_ecosphere = habitable_zone_distance(the_sun, EARLY_MARS, 1.0);
+  cout << "Habitable zone: " << toString(min_r_ecosphere) << " AU to " << toString(max_r_ecosphere) << " AU (middle at " << toString(AVE(min_r_ecosphere, max_r_ecosphere)) << " AU)" << endl;
+  cout << "Earth-like distance: " << toString(habitable_zone_distance(the_sun, EARTH_LIKE, 1.0)) << " AU" << endl;
   cout << endl;
   cout << "Planets present at:" << endl;
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
@@ -1185,7 +1188,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
     }
     the_file << "<tr><td>Range</td>\n";
     the_file << "\t<td>" << toString(min_r_ecosphere) << " AU to " << toString(max_r_ecosphere) << " AU</td></tr>\n";
-    the_file << "<tr><td>Radius</td>\n";
+    the_file << "<tr><td>Middle of Range</td>\n";
     the_file << "\t<td>" << toString(AVE(min_r_ecosphere, max_r_ecosphere)) << " AU</td></tr>\n";
     the_file << "<tr><td>Recent Venus Distance</td>\n";
     the_file << "\t<td>" << toString(min_r_ecosphere) << " AU</td></tr>\n";
