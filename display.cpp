@@ -6,10 +6,13 @@
 #include "const.h"
 #include "elements.h"
 #include "enviro.h"
+#include "rings.h"
 #include "stargen.h"
 #include "utils.h"
 
 using namespace std;
+
+#define RING_PICTURE_HEIGHT 0.3	// of its width, in ref/Rings-*.png
 
 void text_describe_system(planet* innermost_planet, bool do_gases, long int seed, bool do_moons)
 {
@@ -84,6 +87,13 @@ void text_describe_system(planet* innermost_planet, bool do_gases, long int seed
     cout << "   Surface acceleration:\t" << toString(the_planet->getSurfAccel()) << "cm/sec2" << endl;
     cout << "   Axial tilt:\t\t\t" << toString(the_planet->getAxialTilt()) << " degrees" << endl;
     cout << "   Planetary albedo:\t\t" << toString(the_planet->getAlbedo()) << endl;
+    if (has_rings(the_planet))
+    {
+      cout << "   Rings:\t\t\t" << ring_description(the_planet) << endl;
+      cout << "   Inner edge of rings:\t\t" << toString(the_planet->getRingInner()) << " Km" << endl;
+      cout << "   Outer edge of rings:\t\t" << toString(the_planet->getRingOuter()) << " Km" << endl;
+      cout << "   Optical depth of rings:\t" << ring_opacity(the_planet) << endl;
+    }
     cout << endl << endl;
   }
 }
@@ -109,7 +119,7 @@ void csv_describe_system(fstream& the_file, planet* innermost_planet, bool do_ga
     the_file << "'Seed', 'Star Name', 'Luminosity of Primary', 'Mass of Primary', 'Temperature of Primary', 'Spectral Type of Primary', 'Luminosity of Secondary', 'Mass of Secondary', 'Temperature of Secondary', 'Spectral Type of Secondary', 'Seperation', 'Eccentricity', 'Combined Temperature', 'Primary's Total Time on Main Sequence', 'Age', 'Earth-like Distance'\n";
     the_file << seed << ", '" << the_sun.getName() << "', " << toString(the_sun.getLuminosity()) << ", " << toString(the_sun.getMass()) << ", " << toString(the_sun.getEffTemp()) << ", '" << the_sun.getSpecType() << "', " << toString(the_sun.getSecondaryLuminosity()) << ", " << toString(the_sun.getSecondaryMass()) << ", " << toString(the_sun.getSecondaryEffTemp()) << ", '" << the_sun.getSecondarySpecType() << "', " << toString(the_sun.getSeperation()) << ", " << toString(the_sun.getEccentricity()) << ", " << toString(the_sun.getCombinedEffTemp()) << ", " << toString(the_sun.getLife()) << ", " << toString(the_sun.getAge()) << ", " << toString(the_sun.getREcosphere(1.0)) << "\n";
   }
-  the_file << "'Planet #', 'Distance', 'Eccentricity', 'Inclination', 'Longitude of the Ascending Node', 'Longitude of the Pericenter', 'Mean Longitude', 'Axial Tilt', 'Ice Mass Fraction', 'Rock Mass Fraction', 'Carbon Mass Fraction', 'Total Mass', 'Is Gas Giant', 'Dust Mass', 'Gas Mass', 'Radius of Core', 'Total Radius', 'Orbit Zone', 'Density', 'Orbit Period', 'Rotation Period', 'Has Spin Orbit Resonance', 'Escape Velocity', 'Surface Acceleration', 'Surface Gravity', 'RMS Velocity', 'Minimum Molecular Weight', 'Volatile Gas Inventory', 'Surface Pressure', 'Greenhouse Effect', 'Boiling Point', 'Albedo', 'Exospheric Temperature', 'Estimated Temperature', 'Estimated Terran Temperature', 'Surface Temperature', 'Greenhouse Rise', 'High Temperature', 'Low Temperature', 'Maximum Temperature', 'Minimum Temperature', 'Hydrosphere', 'Cloud Cover', 'Ice Cover', 'Atmosphere', 'Type', 'Minor Moons'\n";
+  the_file << "'Planet #', 'Distance', 'Eccentricity', 'Inclination', 'Longitude of the Ascending Node', 'Longitude of the Pericenter', 'Mean Longitude', 'Axial Tilt', 'Ice Mass Fraction', 'Rock Mass Fraction', 'Carbon Mass Fraction', 'Total Mass', 'Is Gas Giant', 'Dust Mass', 'Gas Mass', 'Radius of Core', 'Total Radius', 'Orbit Zone', 'Density', 'Orbit Period', 'Rotation Period', 'Has Spin Orbit Resonance', 'Escape Velocity', 'Surface Acceleration', 'Surface Gravity', 'RMS Velocity', 'Minimum Molecular Weight', 'Volatile Gas Inventory', 'Surface Pressure', 'Greenhouse Effect', 'Boiling Point', 'Albedo', 'Exospheric Temperature', 'Estimated Temperature', 'Estimated Terran Temperature', 'Surface Temperature', 'Greenhouse Rise', 'High Temperature', 'Low Temperature', 'Maximum Temperature', 'Minimum Temperature', 'Hydrosphere', 'Cloud Cover', 'Ice Cover', 'Atmosphere', 'Type', 'Minor Moons', 'Rings', 'Inner Edge of Rings', 'Outer Edge of Rings', 'Optical Depth of Rings'\n";
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
   {
     ss << the_sun.getName() << " " << counter;
@@ -183,7 +193,7 @@ void csv_row(fstream& the_file, planet* the_planet, bool do_gases, bool is_moon,
   {
     the_file << toString(the_planet->getMoonA()) << ", " << toString(the_planet->getMoonE());
   }
-  the_file << ", " << toString(the_planet->getInclination()) << ", " << toString(the_planet->getAscendingNode()) << ", " << toString(the_planet->getLongitudeOfPericenter()) << ", " << toString(the_planet->getMeanLongitude()) << ", " << toString(the_planet->getAxialTilt()) << ", " << toString(the_planet->getImf()) << ", " << toString(the_planet->getRmf()) << ", " << toString(the_planet->getCmf()) << ", " << toString(the_planet->getMass()) << ", " << the_planet->getGasGiant() << ", " << toString(the_planet->getDustMass()) << ", " << toString(the_planet->getGasMass()) << ", " << toString(the_planet->getCoreRadius()) << ", " << toString(the_planet->getRadius()) << ", " << the_planet->getOrbitZone() << ", " << toString(the_planet->getDensity()) << ", " << toString(the_planet->getOrbPeriod()) << ", " << toString(the_planet->getDay()) << ", " << the_planet->getResonantPeriod() << ", " << toString(the_planet->getEscVelocity()) << ", " << toString(the_planet->getSurfAccel()) << ", " << toString(the_planet->getSurfGrav()) << ", " << toString(the_planet->getRmsVelocity()) << ", " << toString(the_planet->getMolecWeight()) << ", " << toString(the_planet->getVolatileGasInventory()) << ", " << toString(the_planet->getSurfPressure()) << ", " << toString(the_planet->getGreenhouseEffect()) << ", " << toString(the_planet->getBoilPoint()) << ", " << toString(the_planet->getAlbedo()) << ", " << toString(the_planet->getExosphericTemp()) << ", " << toString(the_planet->getEstimatedTemp()) << ", " << toString(the_planet->getEstimatedTerrTemp()) << ", " << toString(the_planet->getSurfTemp()) << ", " << toString(the_planet->getGreenhsRise()) << ", " << toString(the_planet->getHighTemp()) << ", " << toString(the_planet->getLowTemp()) << ", " << toString(the_planet->getMaxTemp()) << ", " << toString(the_planet->getMinTemp()) << ", " << toString(the_planet->getHydrosphere()) << ", " << toString(the_planet->getCloudCover()) << ", " << toString(the_planet->getIceCover()) << ", '" << atmosphere << "', '" << type_string(the_planet) << "', " << the_planet->getMinorMoons() << "\n";
+  the_file << ", " << toString(the_planet->getInclination()) << ", " << toString(the_planet->getAscendingNode()) << ", " << toString(the_planet->getLongitudeOfPericenter()) << ", " << toString(the_planet->getMeanLongitude()) << ", " << toString(the_planet->getAxialTilt()) << ", " << toString(the_planet->getImf()) << ", " << toString(the_planet->getRmf()) << ", " << toString(the_planet->getCmf()) << ", " << toString(the_planet->getMass()) << ", " << the_planet->getGasGiant() << ", " << toString(the_planet->getDustMass()) << ", " << toString(the_planet->getGasMass()) << ", " << toString(the_planet->getCoreRadius()) << ", " << toString(the_planet->getRadius()) << ", " << the_planet->getOrbitZone() << ", " << toString(the_planet->getDensity()) << ", " << toString(the_planet->getOrbPeriod()) << ", " << toString(the_planet->getDay()) << ", " << the_planet->getResonantPeriod() << ", " << toString(the_planet->getEscVelocity()) << ", " << toString(the_planet->getSurfAccel()) << ", " << toString(the_planet->getSurfGrav()) << ", " << toString(the_planet->getRmsVelocity()) << ", " << toString(the_planet->getMolecWeight()) << ", " << toString(the_planet->getVolatileGasInventory()) << ", " << toString(the_planet->getSurfPressure()) << ", " << toString(the_planet->getGreenhouseEffect()) << ", " << toString(the_planet->getBoilPoint()) << ", " << toString(the_planet->getAlbedo()) << ", " << toString(the_planet->getExosphericTemp()) << ", " << toString(the_planet->getEstimatedTemp()) << ", " << toString(the_planet->getEstimatedTerrTemp()) << ", " << toString(the_planet->getSurfTemp()) << ", " << toString(the_planet->getGreenhsRise()) << ", " << toString(the_planet->getHighTemp()) << ", " << toString(the_planet->getLowTemp()) << ", " << toString(the_planet->getMaxTemp()) << ", " << toString(the_planet->getMinTemp()) << ", " << toString(the_planet->getHydrosphere()) << ", " << toString(the_planet->getCloudCover()) << ", " << toString(the_planet->getIceCover()) << ", '" << atmosphere << "', '" << type_string(the_planet) << "', " << the_planet->getMinorMoons() << ", '" << (has_rings(the_planet) ? ring_description(the_planet) : "None") << "', " << toString(the_planet->getRingInner()) << ", " << toString(the_planet->getRingOuter()) << ", '" << (has_rings(the_planet) ? ring_opacity(the_planet) : "0") << "'\n";
 }
 
 string type_string(planet *the_planet)
@@ -428,6 +438,13 @@ void create_svg_file(planet* innermost_planet, string path, string file_name, st
       long double x2 = (offset + mult) + (log10(a_planet->getA() * (1.0 + a_planet->getE())) * mult);
       
       output << "    <circle cx='" << x << "' cy='30' r='" << r << "' fill='none' stroke='black' stroke-width='1' />\n";
+      if (has_rings(a_planet))
+      {
+	long double inner = r * (a_planet->getRingInner() / a_planet->getEquatrorialRadius());
+	long double outer = r * (a_planet->getRingOuter() / a_planet->getEquatrorialRadius());
+	output << "    <ellipse cx='" << x << "' cy='30' rx='" << inner << "' ry='" << (inner * 0.3) << "' fill='none' stroke='black' stroke-width='0.5' />\n";
+	output << "    <ellipse cx='" << x << "' cy='30' rx='" << outer << "' ry='" << (outer * 0.3) << "' fill='none' stroke='black' stroke-width='0.5' />\n";
+      }
       output << "    <line x1='" << x1 << "' y1='" << ((max_y - margin) - 15.0) << "' x2='" << x2 << "' y2='" << ((max_y - margin) - 15.0) << "' stroke='black' stroke-width='8' stroke-opacity='0.3'/>\n";
       output << "    <text x='" << x << "' y='" << (max_y - (margin * 2.0)) << "'>";
       output << (a_planet->getMass() * SUN_MASS_IN_EARTH_MASSES);
@@ -556,6 +573,11 @@ void print_description(fstream& the_file, string opening, planet* the_planet, st
   if (the_planet->getMoonA() == 0 && calcLambda(the_planet->getA(), the_planet->getMass()) < 1.0 && the_planet->getType() != tAsteroids)
   {
     lprint(the_file, first, "Dwarf planet");
+  }
+  
+  if (has_rings(the_planet))
+  {
+    lprint(the_file, first, ring_description(the_planet));
   }
   
   if (is_gas_planet(the_planet))
@@ -1027,10 +1049,14 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
       ss << " " << the_planet->getSurfGrav() <<" g, " << (the_planet->getSurfTemp() - FREEZING_POINT_OF_WATER) << "&deg;";
     }
     ss << " Zone = " << the_planet->getOrbitZone();
+    if (has_rings(the_planet))
+    {
+      ss << ", " << ring_description(the_planet);
+    }
     info = ss.str();
     
     the_file << "\t<td bgcolor='" << BGSPACE << "' align=center><a href='" << (int_link ? "" : system_url) << "#" << counter << "' title='#" << counter << " - " << info << "'>";
-    the_file << "<img alt='" << ptype << "' src='" << url_path << "ref/" << image_type_string(the_planet) << "Planet.gif' width=" << ppixels << " height=" << ppixels << " border=0>";
+    html_planet_image(the_planet, ppixels, ptype, url_path, the_file);
     the_file << "</a>";
     
     if (is_terrestrial(the_planet))
@@ -1207,6 +1233,36 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   
   the_file << "</table>\n<br clear='all'>\n";
   the_file << "</p>\n";
+}
+
+/*------------------------------------------------------------------------*/
+/* The picture of a planet. Rings are a picture of their own: its upper   */
+/* half goes behind the planet, and its lower half in front.              */
+/*------------------------------------------------------------------------*/
+void html_planet_image(planet* the_planet, int pixels, string alt, string url_path, fstream& the_file)
+{
+  stringstream image;
+  image << "<img alt='" << alt << "' src='" << url_path << "ref/" << image_type_string(the_planet) << "Planet.gif' width=" << pixels << " height=" << pixels << " border=0";
+  if (!has_rings(the_planet))
+  {
+    the_file << image.str() << ">";
+    return;
+  }
+  
+  // even numbers, so that the halves are whole pixels
+  int ring_width = 2 * (int)((pixels * ring_picture_scale(the_planet) / 2.0) + 0.5);
+  int ring_height = 2 * (int)((ring_width * RING_PICTURE_HEIGHT / 2.0) + 0.5);
+  int height = max(ring_height, pixels + (pixels % 2));
+  int ring_top = (height - ring_height) / 2;
+  stringstream rings;
+  rings << "<img alt='' src='" << url_path << "ref/" << ring_picture(the_planet) << "' width=" << ring_width << " height=" << ring_height << " border=0 style='position:absolute;left:0;top:";
+  stringstream half;
+  half << "px;width:" << ring_width << "px;height:" << (ring_height / 2) << "px'>";
+  
+  the_file << "<span style='position:relative;display:inline-block;vertical-align:middle;width:" << ring_width << "px;height:" << height << "px'>";
+  the_file << "<span style='position:absolute;overflow:hidden;left:0;top:" << ring_top << half.str() << rings.str() << "0'></span>";
+  the_file << image.str() << " style='position:absolute;left:" << ((ring_width - pixels) / 2) << "px;top:" << ((height - pixels) / 2) << "px;border-radius:50%'>";
+  the_file << "<span style='position:absolute;overflow:hidden;left:0;top:" << (height / 2) << half.str() << rings.str() << "-" << (ring_height / 2) << "px'></span></span>";
 }
 
 void html_thumbnail_totals(fstream& the_file)
@@ -1503,6 +1559,25 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
   the_file << "<tr><th>Axial tilt</th><td>" << toString(the_planet->getAxialTilt()) << "&deg;</td>";
   the_file << "<td></td></tr>\n";
   
+  if (has_rings(the_planet))
+  {
+    the_file << "<tr><th>Rings</th><td align=center bgcolor='" << BGSPACE << "'>";
+    html_planet_image(the_planet, 100, typeString, url_path, the_file);
+    the_file << "</td><td>" << ring_description(the_planet);
+    if (!ring_parts(the_planet).empty())
+    {
+      the_file << ": " << ring_parts(the_planet);
+    }
+    the_file << "<br>From " << toString(the_planet->getRingInner()) << " to " << toString(the_planet->getRingOuter()) << " Km";
+    the_file << "<br>From " << toString(the_planet->getRingInner() / the_planet->getEquatrorialRadius()) << " to " << toString(the_planet->getRingOuter() / the_planet->getEquatrorialRadius()) << " planet radii";
+    the_file << "<br>Optical depth: " << ring_opacity(the_planet);
+    if (rings_are_exaggerated(the_planet))
+    {
+      the_file << "<br>(the picture makes them easier to see than they really are)";
+    }
+    the_file << "</td></tr>\n";
+  }
+  
   the_file << "<tr><th>Planetary albedo</th><td>" << toString(the_planet->getAlbedo()) << "</td>";
   the_file << "<td></td></tr>\n";
   
@@ -1631,6 +1706,14 @@ void celestia_describe_system(planet* innermost_planet, string designation, stri
   cout << "# Stellar temperature: " << toString(the_sun.getEffTemp()) << " Kelvin" << endl;
   cout << "# Age: " << toString(the_sun.getAge() / 1.0E9) << "  billion years\t(" << toString((the_sun.getLife() - the_sun.getAge()) / 1.0E9) << " billion left on main sequence)" << endl;
   cout << "# Habitable ecosphere: " << toString(min_r_ecosphere) << " AU to " << toString(max_r_ecosphere) << " AU" << endl;
+  for (the_planet = innermost_planet; the_planet != NULL; the_planet = the_planet->next_planet)
+  {
+    if (has_rings(the_planet))
+    {
+      cout << "# Copy the stargen-rings files from StarGen's celestia folder to Celestia's textures/medres folder. Rings are solid discs without them." << endl;
+      break;
+    }
+  }
   cout << endl;
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
   {
@@ -1699,6 +1782,26 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
   }
   cout << "\tRadius " << toString(the_planet->getEquatrorialRadius()) << endl;
   cout << "\tMass " << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) << endl;
+  if (has_rings(the_planet))
+  {
+    cout << "# " << ring_description(the_planet);
+    if (!ring_parts(the_planet).empty())
+    {
+      cout << ": " << ring_parts(the_planet);
+    }
+    cout << endl;
+    cout << "# Optical depth: " << ring_opacity(the_planet);
+    if (rings_are_exaggerated(the_planet))
+    {
+      cout << " (the texture makes them easier to see than they really are)";
+    }
+    cout << endl;
+    cout << "\tRings {" << endl;
+    cout << "\t\tInner " << toString(the_planet->getRingInner()) << endl;
+    cout << "\t\tOuter " << toString(the_planet->getRingOuter()) << endl;
+    cout << "\t\tTexture \"" << ring_texture(the_planet) << "\"" << endl;
+    cout << "\t}" << endl;
+  }
   cout << endl;
   
   if (is_gas_planet(the_planet) && the_planet->getType() != tBrownDwarf)

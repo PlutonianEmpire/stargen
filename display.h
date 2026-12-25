@@ -21,6 +21,7 @@ void print_description(fstream&, string, planet *, string);
 void list_molecules(fstream&, long double);
 void html_thumbnails(planet *, fstream&, string, string, string, string, string, bool, bool, bool, bool, int, bool);
 void html_thumbnail_totals(fstream&);
+void html_planet_image(planet *, int, string, string, fstream&);
 void html_decribe_planet(planet *, int, int, bool, string, fstream&);
 void html_describe_system(planet *, bool, bool, string, fstream&);
 void celestia_describe_system(planet *, string, string, long, long double, long double, bool);

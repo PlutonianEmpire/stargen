@@ -12,6 +12,7 @@
 #include "Planetary_Habitability_Laboratory.h"
 #include "planets.h"
 #include "radius_tables.h"
+#include "rings.h"
 #include "ring_universe.h"
 #include "solstation.h"
 #include "stargen.h"
@@ -106,6 +107,10 @@ int main(int argc, char **argv)
 	  return EXIT_FAILURE;
 	}
 	cores_arg = atoi(number.c_str());
+      }
+      else if (temp_string == "-norings")
+      {
+	do_rings = false;
       }
       else if (compare_string_char(temp_string, 1, "PHL", 3))
       {
@@ -627,6 +632,7 @@ void usage(string program)
   cout << "    -cores# Use # processor cores [default: 1]. The systems are the same for any number" << endl;
   cout << "    -M   Generate moons (highly experimental and incomplete)" << endl;
   cout << "    -r   Allow planet migration after forming. (highly experimental)" << endl;
+  cout << "    -norings  Leave out planetary rings. The planets and moons are the same with and without them" << endl;
   cout << endl;
   cout << "Examples:" << endl;
   cout << "10000 systems with 1 as the seed for the first system around a custom star with moons and migrated planets and only save ones with an earthlike planet:" << endl;

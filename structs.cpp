@@ -1448,6 +1448,7 @@ planet::planet()
   first_moon_backup = NULL;
   type = tUnknown;
   minorMoons = 0;
+  setRings(-1, 0, 0);
   deleteable = true;
   onlyKnownMoons = false;
 }
@@ -1510,6 +1511,7 @@ planet::planet(int n, long double a2, long double e2, long double t, bool gg, lo
   first_moon_backup = moon;
   type = tUnknown;
   minorMoons = 0;
+  setRings(-1, 0, 0);
   deleteable = true;
   onlyKnownMoons = false;
 }
@@ -2259,6 +2261,38 @@ void planet::setMoonA(long double m)
 void planet::setMoonE(long double m)
 {
   moonE = m;
+}
+
+void planet::setRings(int look, long double inner, long double outer)
+{
+  ringLook = look;
+  ringInner = inner;
+  ringOuter = outer;
+}
+
+int planet::getRingLook()
+{
+  return ringLook;
+}
+
+long double planet::getRingInner()
+{
+  return ringInner;
+}
+
+long double planet::getRingOuter()
+{
+  return ringOuter;
+}
+
+void planet::setKnownRings(string k)
+{
+  knownRings = k;
+}
+
+string planet::getKnownRings()
+{
+  return knownRings;
 }
 
 void planet::setOnlyKnownMoons(bool k)

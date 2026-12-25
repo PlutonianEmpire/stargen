@@ -173,6 +173,10 @@ private:
   long double knownImf;		/* real ice mass fraction, varied by assign_composition() */
   long double knownRmf;		/* real rock mass fraction, 0 if the real composition is unknown */
   long double radiusScale;	/* real radius / radius from the solid tables, 1 if unknown */
+  int ringLook;		/* which of ring_looks in rings.cpp, -1 if there are no rings */
+  long double ringInner;	/* inner edge of the rings (in km) */
+  long double ringOuter;	/* outer edge of the rings (in km) */
+  string knownRings;	/* the real rings of a predefined planet, empty if it has none */
   void estimateMass();
   //vector<planet *> temp_moon;
 public:
@@ -311,6 +315,12 @@ public:
   long double getKnownImf();
   long double getKnownRmf();
   long double getRadiusScale();
+  void setRings(int, long double, long double);
+  int getRingLook();
+  long double getRingInner();
+  long double getRingOuter();
+  void setKnownRings(string);
+  string getKnownRings();
   void sortMoons();
   bool operator<(planet &);
   bool operator==(planet &);
