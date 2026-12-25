@@ -12,5 +12,16 @@ add_executable(stargen accrete.cpp andromeda.cpp andromeda2.c cham.cpp cham_m31.
 
 target_link_libraries(stargen ${LIBS})
 
+# credits.txt is put together from the files in the credits folder
+set(CREDITS_PARTS credits/people.txt credits/sources.txt credits/software.txt credits/history.txt)
+add_custom_command(
+  OUTPUT ${CMAKE_BINARY_DIR}/credits.txt
+  COMMAND ${CMAKE_COMMAND} -DPARTS_DIR=${CMAKE_SOURCE_DIR}/credits -DOUTPUT=${CMAKE_BINARY_DIR}/credits.txt -P ${CMAKE_SOURCE_DIR}/credits/make_credits.cmake
+  DEPENDS ${CREDITS_PARTS} credits/make_credits.cmake
+  COMMENT "Writing credits.txt"
+  VERBATIM)
+add_custom_target(credits_file ALL DEPENDS ${CMAKE_BINARY_DIR}/credits.txt)
+
 install(TARGETS stargen RUNTIME DESTINATION bin)
 install(DIRECTORY html ref DESTINATION bin)
+install(FILES ${CMAKE_BINARY_DIR}/credits.txt DESTINATION bin)

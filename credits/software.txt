@@ -1,0 +1,80 @@
+================================================================
+3. SOFTWARE AND OTHER MATERIAL
+================================================================
+
+Libraries
+---------
+
+Boost
+  Text handling. Boost Software License 1.0.
+  https://www.boost.org/
+
+Cygwin
+  Lets the program run on Windows. Only in copies built with Cygwin.
+  GNU Lesser General Public License, version 3 or later, with an
+  exception for programs linked to it.
+  https://cygwin.com/licensing.html
+
+GCC runtime libraries
+  Only in copies built with GCC. GNU General Public License, version
+  3, with the GCC Runtime Library Exception.
+  https://gcc.gnu.org/
+
+Pieces of code from elsewhere
+-----------------------------
+
+Normally distributed random numbers, in utils.cpp
+  From LiteratePrograms, "Box-Muller transform (C)".
+
+poisson and exponential random numbers, in utils.cpp
+  Match rvgs.c by Steve Park and Dave Geyer, 1998. That file states no
+  license.
+  https://www.cs.wm.edu/~vjtorc/software/park/rvgs.c
+
+randf, in utils.cpp
+  Matches RANDf in moon_orbits.f (below), which is based on the article
+  by Park and Miller listed in section 2.
+
+splitmix64, in rings.cpp
+  By Sebastiano Vigna, 2015. Public domain.
+  https://prng.di.unimi.it/splitmix64.c
+
+Sorting and searching, in utils.h
+  From "Data Structures with C++ Using STL", second edition, by
+  William Ford and William Topp. Prentice Hall, 2002.
+
+moon_orbits.f
+  Copyright (c) Selden Ball 2012. A separate program, in the source
+  code only, but stargen uses its way of picking the masses of moons
+  (in stargen.cpp) and its random numbers (randf, above). It may be
+  freely distributed for educational purposes, but any commercial use
+  requires written permission from its author.
+
+A picture from Celestia
+-----------------------
+
+Worlds like Titan use Celestia's picture titan-clouds by its file name.
+StarGen has no copy of it. It is by Gordan Ugarkovic, Kevin M. Gill,
+ShadowDragon777 and AstroChara. Creative Commons Attribution 4.0.
+https://github.com/CelestiaProject/CelestiaContent
+
+Terms stated by earlier authors
+-------------------------------
+
+StarGen has no license file of its own. These are the terms that
+earlier authors wrote down.
+
+Jim Burrows, in the StarGen manual:
+  "StarGen is freely distributable on the conditions that you
+  distribute the whole package, that you give credit to at least
+  Stephen Dole, Martyn Fogg, Matt Burdick, Ian Burrell, Carl Burke
+  and Chris Croughton AKA Keris, and me in any derivative works, and
+  that you make a reasonable effort to inform me of any additions you
+  make to it or public distributions that you make of it."
+
+Carl Burke, on his own and Matt Burdick's code:
+  "As far as he and I are concerned, this software is free for your
+  use as long as you don't sell it."
+  The rest of this note is in section 4.
+
+

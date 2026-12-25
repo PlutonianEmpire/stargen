@@ -1,0 +1,115 @@
+================================================================
+                      STARGEN CREDITS
+================================================================
+
+StarGen makes up planetary systems. It descends from a line of
+programs that began at the RAND Corporation in the late 1960s. This file
+names the people who made them, and the science they are based on.
+
+  1. People
+  2. Scientific sources
+  3. Software and other material
+  4. History, in the authors' own words
+
+
+================================================================
+1. PEOPLE
+================================================================
+
+The programs StarGen comes from
+-------------------------------
+
+Stephen H. Dole
+  The original model of planets growing from a cloud of dust and gas
+  (RAND Corporation), and the book "Habitable Planets for Man".
+
+Richard Isaacman and Carl Sagan
+  Refined and tested Dole's model in 1977.
+
+Martyn J. Fogg
+  His own microcomputer version, published in 1985. Most of the
+  formulas for the planets' surroundings follow his paper.
+
+Matt Burdick
+  "starform", about 1988, first in Pascal and then in C.
+
+Sean Malloy
+  Helped Matt Burdick with the random number routines.
+
+Marty Shannon
+  Lisp-style output, command-line flags and other parts of starform.
+
+Ian Burrell
+  His own version of starform.
+
+Carl Burke
+  His own version, a web applet.
+
+Andrew Folkins
+  "accretion" for the Amiga, parts of which Carl Burke used for his
+  displays.
+
+Ed Taychert (Irony Games)
+  The way of classifying terrestrial planets that Carl Burke used.
+
+Paul Schlyter
+  Gave Carl Burke information on computing planetary positions.
+
+Chris Croughton, also known as Keris
+  Reorganized starform into modules, and added the materials and
+  gases on each planet and the first moons.
+
+Jim Burrows, also known as JimB and Brons (Eldacur Technologies)
+  StarGen itself, with its web page output.
+
+Versions of StarGen
+-------------------
+
+Selden Ball
+  In 2011 and 2012: the detailed Celestia export, axial tilts, more
+  options, the Alliance-Union star table and the moon_orbits program.
+  His changes are marked "seb" in the source code.
+
+Grant Hutchison
+  The example that the flattening of gas giants was adapted from.
+
+Jenab6 (Wikipedia)
+  The values that the mass and luminosity formulas were adapted from.
+
+Omega13a
+  The version that this one was forked from (2014): worlds made of
+  iron, rock and ice, new sizes for gas giants and solid worlds,
+  fixes for moons, habitable zones, more stars, and building with CMake.
+
+sirus20x6
+  Most of the text and the pictures in README.md come from this
+  person's version. None of its program code is used here.
+
+Eugene, also known as PlutonianEmpire
+  This version (2023 and 2026): improvements to the Celestia export,
+  habitable worlds around A and B stars, a corrected star table, and
+  the direction of all the work since.
+
+Claude (Anthropic)
+  An AI that wrote fixes and updates for Eugene in 2026.
+
+Stars and pictures
+------------------
+
+Cham
+  The Celestia star collections behind the Andromeda, IC 3094, Ring
+  Universe, M33, M81, NGC 300 and NGC 404 catalogs.
+
+Andrew Tribick
+  The pictures of ammonia, water, alkali and silicate gas giants
+  (2005).
+
+Jet Propulsion Laboratory / California Institute of Technology
+  Carl Burke credited JPL for the planet pictures in his version, and
+  noted that they are copyrighted by Caltech.
+
+Is somebody missing? The records are incomplete, and any gap is an
+accident. Please report it at
+https://github.com/PlutonianEmpire/stargen
+
+
