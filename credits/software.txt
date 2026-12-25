@@ -35,6 +35,10 @@ randf, in utils.cpp
   Matches RANDf in moon_orbits.f (below), which is based on the article
   by Park and Miller listed in section 2.
 
+splitmix64, in rings.cpp
+  By Sebastiano Vigna, 2015. Public domain.
+  https://prng.di.unimi.it/splitmix64.c
+
 Sorting and searching, in utils.h
   From "Data Structures with C++ Using STL", second edition, by
   William Ford and William Topp. Prentice Hall, 2002.

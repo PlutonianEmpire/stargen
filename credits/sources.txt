@@ -362,6 +362,65 @@ Stern, S. A. and Levison, H. F. (2002). "Regarding the Criteria for
   Highlights of Astronomy 12, 205-213. doi:10.1017/S1539299600013289
   Used for: telling planets from dwarf planets.
 
+Planetary rings
+---------------
+
+Tiscareno, M. S. et al. (2013). "Compositions and Origins of Outer
+  Planet Systems: Insights from the Roche Critical Density". The
+  Astrophysical Journal Letters 765, L28.
+  doi:10.1088/2041-8205/765/2/L28
+  Used for: how far out rings can reach.
+
+Hedman, M. M. (2015). "Why Are Dense Planetary Rings Only Found between
+  8 and 20 AU?". The Astrophysical Journal Letters 801, L33.
+  doi:10.1088/2041-8205/801/2/L33
+  Used for: where dense rings are likely.
+
+Murphy, D. M. and Koop, T. (2005). "Review of the vapour pressures of
+  ice and supercooled water for atmospheric applications". Quarterly
+  Journal of the Royal Meteorological Society 131, 1539-1565.
+  doi:10.1256/qj.04.94
+  Used for: whether rings are made of ice or rock.
+
+Schlichting, H. E. and Chang, P. (2011). "Warm Saturns: On the Nature
+  of Rings around Extrasolar Planets That Reside inside the Ice Line".
+  The Astrophysical Journal 734, 117. doi:10.1088/0004-637X/734/2/117
+  Used for: rocky rings on planets close to their star.
+
+Umetani, T., Aizawa, M., Ezoe, Y. and Ishisaki, Y. (2024). "Search for
+  exoplanetary ring systems with TESS". Publications of the
+  Astronomical Society of Japan 77, 86-104. doi:10.1093/pasj/psae101
+  Used for: how rare big rings are close to a star.
+
+Sicardy, B. et al. (2024). "Stellar occultations by trans-Neptunian
+  objects". The Astronomy and Astrophysics Review 32, 6.
+  doi:10.1007/s00159-024-00156-x  arXiv:2411.07026
+  Used for: the rings of small worlds.
+
+Morgado, B. E. et al. (2023). "A dense ring of the trans-Neptunian
+  object Quaoar outside its Roche limit". Nature 614, 239-243.
+  doi:10.1038/s41586-022-05629-6
+  Used for: the rings of small worlds.
+
+Wisdom, J. (1980). "The resonance overlap criterion and the onset of
+  stochastic behavior in the restricted three-body problem". The
+  Astronomical Journal 85, 1122. doi:10.1086/112778
+  Used for: the gaps that moons clear in rings.
+
+NASA Planetary Data System, Ring-Moon Systems Node.
+  https://pds-rings.seti.org
+  Used for: the real rings of Saturn, Uranus, Neptune and Jupiter.
+
+de Pater, I. et al. (2018). "The Rings of Jupiter". In "Planetary Ring
+  Systems", edited by M. S. Tiscareno and C. D. Murray. Cambridge
+  University Press. doi:10.1017/9781316286791.006  arXiv:1707.00806
+  Used for: Jupiter's rings.
+
+Filacchione, G. et al. (2013). "The Radial Distribution of Water Ice
+  and Chromophores across Saturn's System". The Astrophysical Journal
+  766, 76. doi:10.1088/0004-637X/766/2/76  arXiv:1301.6611
+  Used for: the color of Saturn's rings.
+
 Stars
 -----
 
