@@ -1325,6 +1325,20 @@ void generate_planets(sun &the_sun, bool random_tilt, string star_arg, string sy
     {
       generate_planet(the_planet, planet_no, the_sun, random_tilt, planet_id, do_gases, do_moons, false, the_sun.getCombinedMass());
     }
+  }
+  
+  for (the_planet = innermost_planet, planet_no = 1; the_planet != NULL; the_planet = the_planet->next_planet, planet_no++)
+  {
+    string planet_id;
+    stringstream ss;
+    ss << system_name <<" (-s" << toString(flag_seed) << " -" << star_arg << ") " << the_planet->getName();
+    planet_id = ss.str();
+    
+    // Made-up moons come after all planets, so that a change to them leaves the planets alone
+    if (do_moons && !the_planet->getOnlyKnownMoons())
+    {
+      generate_moons(the_planet, the_sun, planet_no, random_tilt, planet_id, do_gases, do_moons);
+    }
     
     generate_rings(the_planet, the_sun, planet_no, do_moons);
     name_moons(the_planet);
@@ -1577,7 +1591,8 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
   the_planet->setEsi(calcEsi(the_planet));
   the_planet->setSph(calcSph(the_planet));
   
-  if (do_moons && !is_moon)
+  // See generate_planets() for the others
+  if (do_moons && !is_moon && the_planet->getOnlyKnownMoons())
   {
     generate_moons(the_planet, the_sun, planet_no, random_tilt, planet_id, do_gases, do_moons);
   }
