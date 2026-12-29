@@ -170,12 +170,14 @@ string world_title(planet *the_planet)
 static const char *const other_names_in_celestia[][2] =
 {
   {"EPS Ind", "b"},
+  {"HD 10647", "b"},
   {"HD 10697", "b"},
   {"HD 39091", "bcd"},
   {"HD 196067", "b"},
   {"HIP 108296", "b"},
   {"HIP 109388", "bc"},
-  {"IL Aqr", "bcde"}
+  {"IL Aqr", "bcde"},
+  {"Kepler-283", "bc"}
 };
 
 // What to call a world in an .ssc file, without its star or planet in front of the slash. Celestia 1.7 uses
@@ -193,4 +195,63 @@ string celestia_name(planet *the_planet, sun &the_sun)
     }
   }
   return the_planet->getDesignation();
+}
+
+// Stars that Celestia 1.7 knows by another name than StarGen. For most of these, StarGen's name for the first
+// star of a pair is Celestia's name for the point that both stars go around, and planets would go around that.
+static const char *const star_names_in_celestia[][2] =
+{
+  {"36 Oph", "36 Oph A"},
+  {"40 Eri", "40 Eri A"},
+  {"70 Oph", "70 Oph A"},
+  {"ALF CMa", "ALF CMa A"},
+  {"ALF CMi", "ALF CMi A"},
+  {"ALF Sco A", "ALF Sco"},
+  {"EPS Ind", "EPS Ind A"},
+  {"ETA Cas", "ETA Cas A"},
+  {"GAM Lep B", "AK Lep"},
+  {"HD 10647", "q1 Eri A"},
+  {"HD 16160", "Gliese 105 A"},
+  {"HD 191408", "Gliese 783 A"},
+  {"HD 191408 B", "Gliese 783 B"},
+  {"IOT Leo", "IOT Leo A"},
+  {"Kepler-283", "Kepler-283 A"},
+  {"RHO1 Eri", "HD 10360"},	// p Eridani. Celestia's Rho Eridani are other stars, much farther away.
+  {"RHO2 Eri", "HD 10361"},
+  {"XI UMa A", "XI UMa Aa"},
+  {"XI UMa B", "XI UMa Ba"},
+  {"ZET Ret", "ZET2 Ret"}
+};
+
+// What to call a star in an .ssc file
+string celestia_star_name(sun &the_sun, string designation)
+{
+  if (the_sun.hasDesignation())
+  {
+    for (const char *const (&entry)[2] : star_names_in_celestia)
+    {
+      if (designation == entry[0])
+      {
+	return entry[1];
+      }
+    }
+  }
+  return designation;
+}
+
+// Whether Celestia only has this star with celestia/extras/stargen-stars.stc
+bool is_in_star_file(sun &the_sun)
+{
+  static const char *const stars[] = {"41 Ara B", "ALF Sco B", "CHI1 Ori B", "GJ 1243", "GJ 2005 A", "GJ 2005 B", "GJ 2005 C", "HD 102365 B", "HD 50281 B"};
+  if (the_sun.hasDesignation())
+  {
+    for (const char *name : stars)
+    {
+      if (the_sun.getDesignation() == name)
+      {
+	return true;
+      }
+    }
+  }
+  return false;
 }

@@ -10,5 +10,7 @@ void name_planets(planet *, sun &);
 void name_moons(planet *);
 std::string world_title(planet *);
 std::string celestia_name(planet *, sun &);
+std::string celestia_star_name(sun &, std::string);
+bool is_in_star_file(sun &);
 
 #endif

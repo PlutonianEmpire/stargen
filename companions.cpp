@@ -86,7 +86,8 @@ static catalog &other_companions()
     star XIBooB(	abs2luminosity(7.84),	0.66,	0,		"K4V",		0.90,			0.5117,	33.6,	0,		0,		NULL,	"XI Boo B",	true,	"Xi Bootis B");
     star Ari41B(	abs2luminosity(9.29),	.6,	0,		"M0V",		0.81,			0.901,	210,	0,		0,		NULL,	"41 Ara B",	true,	"41 Arae B");
     // The 0.07 in the entry of HD 102365 is too little for its brightness, so the mass comes from that instead
-    star HD102365B(	abs2luminosity(15.00),	0,	0,		"M4V",		0.889,			0.6,	235.,	0,		0,		NULL,	"HD 102365 B",	false,	"HR 4523 B");
+    // The 15.00 of Gliese and Jahreiss is too faint. This is from Gaia DR3 (G 11.72, BP-RP 2.91, 107.42 mas).
+    star HD102365B(	abs2luminosity(13.26),	0,	0,		"M4V",		0.889,			0.6,	235.,	0,		0,		NULL,	"HD 102365 B",	false,	"HR 4523 B");
     star Gliese667B(	abs2luminosity(7.90),	0.69,	0,		"K5V",		0.73,			0.58,	12.6,	0,		0,		NULL,	"Gliese 667 B",	false,	"MLO 4 (HR 6426) B");
     star HD50281B(	abs2luminosity(10.28),	0.50,	0,		"M2V",		0.80,			0.5,	500.,	0,		0,		NULL,	"HD 50281 B",	false,	"BD-05 1844 B");
     others.addStar(Cyg61B);
