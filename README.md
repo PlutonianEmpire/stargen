@@ -182,6 +182,12 @@ The .ssc files name ring textures that come with StarGen. Copy the files in cele
 (in the source, or beside the installed program) into the textures/medres folder of Celestia once.
 Without them Celestia draws the rings as solid discs.
 
+## Stars that Celestia doesn't have
+
+Celestia 1.7 doesn't have nine of the stars in StarGen's tables: 41 Arae B, Antares B, Chi1 Orionis B,
+GJ 1243, GJ 2005 A, B and C, HD 102365 B and HD 50281 B. Copy celestia/extras/stargen-stars.stc into the
+extras folder of Celestia once. Without it their planets don't show up.
+
 ## Asteroid and Kuiper Belts
 
 `-belts` adds belts where planets leave room for them: asteroid belts just inside a gas planet, belts

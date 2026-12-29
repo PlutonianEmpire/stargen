@@ -1,0 +1,106 @@
+# Stars that StarGen makes planets for and that Celestia 1.7 doesn't have.
+# Copy this file into Celestia's extras folder, or the planets of these stars won't show up.
+#
+# Companions are placed at their measured separation and direction from the first star, and at the distance
+# that Celestia has for the first star. How far in front of or behind it they are isn't known. They don't
+# move, because most of these orbits are uncertain or take centuries.
+#
+# Sources:
+#   Gaia Data Release 3 (Gaia Collaboration, Vallenari et al. 2023), VizieR I/355
+#   Washington Double Star Catalog (Mason et al.), VizieR B/wds, read in December 2026
+#   Nearby Stars, 3rd version (Gliese and Jahreiss 1991), VizieR V/70A
+#   Colors, temperatures and absolute magnitudes of dwarfs (Pecaut and Mamajek 2013), version 2022.04.16
+# and the ones named at each star.
+
+# Koenig et al. 2002 (arXiv astro-ph/0209404) saw it 0.4976 arcseconds away at 123.22 degrees in February
+# 2002, at 4.3 AU. The type and visual magnitude are those of a dwarf with its infrared (H) magnitude, 8.01.
+"CHI1 Ori B:HD 39587 B"
+{
+    RA           88.594947
+    Dec          20.275776
+    Distance     28.2564
+    SpectralType "M4.5V"
+    AbsMag       13.2
+}
+
+# 10.4 arcseconds away (92 AU), from Gaia. A close pair of red dwarfs, shown here as one star.
+"41 Ara B:HD 156274 B:Gliese 666 B"
+{
+    RA           259.768532
+    Dec          -46.636360
+    Distance     28.6642
+    SpectralType "M0V"
+    AppMag       8.69
+}
+
+# 22.7 arcseconds away (212 AU), from Gaia. The visual magnitude is Gaia's 11.72, corrected for its color.
+"HD 102365 B:Gliese 442 B"
+{
+    RA           176.627238
+    Dec          -40.494862
+    Distance     30.3900
+    SpectralType "M4V"
+    AppMag       13.1
+}
+
+# 58.8 arcseconds away (514 AU), from Gaia. A close pair of red dwarfs, shown here as one star.
+"HD 50281 B:Gliese 250 B"
+{
+    RA           103.072601
+    Dec          -5.190070
+    Distance     28.5158
+    SpectralType "M2.5V"
+    AppMag       10.09
+}
+
+# Position and distance from Gaia
+"GJ 1243:G 208-42"
+{
+    RA           297.790019
+    Dec          46.484574
+    Distance     39.0634
+    SpectralType "M4V"
+    AppMag       12.83
+}
+
+# Three stars. The distance of 7.72 parsecs and the types are from Koehler et al. 2012 (arXiv 1203.6270), the
+# position of A is from 2MASS, and B and C are where they were in 2025: B 0.8 arcseconds from A at 101
+# degrees (6 AU), and C 0.3 arcseconds from B at 227 degrees (2.3 AU).
+"GJ 2005 A:LHS 1070 A"
+{
+    RA           6.184143
+    Dec          -27.140068
+    Distance     25.1792
+    SpectralType "M5.5V"
+    AppMag       15.40
+}
+
+"GJ 2005 B:LHS 1070 B"
+{
+    RA           6.184388
+    Dec          -27.140110
+    Distance     25.1792
+    SpectralType "M8.5V"
+    AppMag       18.69
+}
+
+"GJ 2005 C:LHS 1070 C"
+{
+    RA           6.184320
+    Dec          -27.140167
+    Distance     25.1792
+    SpectralType "M9V"
+    AppMag       19.07
+}
+
+# 2.7 arcseconds from Antares at 277 degrees in 2019 (505 AU at Celestia's distance). The type and magnitude
+# are from Baade and Reimers 2007, and the temperature is from Kudritzki and Reimers 1978.
+"ALF Sco B:Antares B:HD 148479"
+{
+    RA           247.351026
+    Dec          -26.432011
+    Distance     610.6396
+    SpectralType "B2.5V"
+    Temperature  18500
+    AppMag       5.5
+}
