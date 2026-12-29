@@ -209,7 +209,6 @@ private:
   string knownLetter;	/* the letter of a real planet of another star, such as "b" */
   string properName;	/* the name of a real world, such as "Earth" or "Dimidium" */
   string name;		/* without its star or planet, such as "b" or "II" */
-  string label;		/* without its star, such as "b" or "b II" */
   string designation;	/* the whole name, such as "51 Peg b" or "51 Peg b II" */
   void estimateMass();
   //vector<planet *> temp_moon;
@@ -360,9 +359,8 @@ public:
   void setKnownName(string, string);
   string getKnownLetter();
   string getProperName();
-  void setNames(string, string, string);
+  void setNames(string, string);
   string getName();
-  string getLabel();
   string getDesignation();
   void sortMoons();
   bool operator<(planet &);

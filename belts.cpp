@@ -683,7 +683,7 @@ void generate_belts(planet *innermost_planet, sun &the_sun, bool made_disk, long
 	ss << the_sun.getWidePair().letter << number;
 	belt_member member;
 	member.anchor = ss.str();
-	member.name = the_planet->getLabel();
+	member.name = the_planet->getDesignation();
 	belts[i].members.push_back(member);
       }
     }
@@ -764,9 +764,14 @@ string belt_composition(const belt &a_belt, sun &the_sun)
   return ss.str();
 }
 
-string belt_body_name(const belt &a_belt, const belt_body &body)
+// With the star in front, like the names of planets, such as "Hadeus Asteroid 1"
+string belt_body_name(const belt &a_belt, const belt_body &body, sun &the_sun)
 {
   stringstream ss;
+  if (!the_sun.getDesignation().empty())
+  {
+    ss << the_sun.getDesignation() << " ";
+  }
   ss << (a_belt.kind == beltKuiper ? "KBO " : "Asteroid ") << body.number;
   return ss.str();
 }
@@ -871,12 +876,12 @@ void html_describe_belt(const belt &a_belt, sun &the_sun, string url_path, fstre
     the_file << "</td></tr>\n";
   }
   the_file << "<tr><th>Largest" << (a_belt.members.empty() ? "" : " other") << " bodies</th><td colspan=2><table width='100%' style='table-layout:fixed'>\n";
-  the_file << "\t<tr align=right><th align=left width='13%'>Name</th><th align=left width='21%'>Type</th><th>Diameter</th><th>Mass</th><th>Distance</th><th>Eccentricity</th><th>Inclination</th><th>Length of day</th></tr>\n";
+  the_file << "\t<tr align=right><th align=left width='22%'>Name</th><th align=left width='19%'>Type</th><th>Diameter</th><th>Mass</th><th>Distance</th><th>Eccentricity</th><th>Inclination</th><th>Day</th></tr>\n";
   for (size_t i = 0; i < a_belt.bodies.size() && i < BELT_BODIES_ON_PAGE; i++)
   {
     const belt_body &body = a_belt.bodies[i];
     stringstream ss;
-    ss << fixed << "\t<tr align=right><td align=left>" << belt_body_name(a_belt, body) << "</td><td align=left>" << belt_material_name(body.material) << (is_dwarf_planet(body) ? " dwarf planet" : "") << "</td>";
+    ss << fixed << "\t<tr align=right><td align=left>" << belt_body_name(a_belt, body, the_sun) << "</td><td align=left>" << belt_material_name(body.material) << (is_dwarf_planet(body) ? " dwarf planet" : "") << "</td>";
     ss << setprecision(body.diameter < 10.0 ? 1 : 0) << "<td>" << body.diameter << " Km</td><td>" << scientific << setprecision(2) << body.mass << fixed << " EM</td>";
     ss << setprecision(2) << "<td>" << body.a << " AU</td><td>" << body.e << "</td>";
     ss << setprecision(1) << "<td>" << body.inclination << "&deg;</td><td>" << body.day << " hours</td></tr>\n";
@@ -920,7 +925,7 @@ void text_describe_belts(planet *innermost_planet)
     for (size_t j = 0; j < a_belt.bodies.size() && j < BELT_BODIES_ON_PAGE; j++)
     {
       const belt_body &body = a_belt.bodies[j];
-      cout << "      " << belt_body_name(a_belt, body) << "\t" << digits(body.diameter, 4) << " Km\t" << digits(body.a, 4) << " AU\t" << belt_material_name(body.material) << (is_dwarf_planet(body) ? " dwarf planet" : "") << endl;
+      cout << "      " << belt_body_name(a_belt, body, the_sun) << "\t" << digits(body.diameter, 4) << " Km\t" << digits(body.a, 4) << " AU\t" << belt_material_name(body.material) << (is_dwarf_planet(body) ? " dwarf planet" : "") << endl;
     }
     cout << endl << endl;
   }
@@ -939,7 +944,7 @@ void csv_describe_belts(fstream &the_file, planet *innermost_planet)
   {
     const belt &a_belt = belts[i];
     // Like the planets, this has its mass in solar masses
-    the_file << "'" << the_sun.getName() << " Belt " << a_belt.number << "', '" << belt_name(a_belt) << "', " << toString(a_belt.inner) << ", " << toString(a_belt.outer) << ", " << toString(a_belt.mass / SUN_MASS_IN_EARTH_MASSES) << ", '" << belt_composition(a_belt, the_sun) << "', " << toString(a_belt.bodies_100km) << ", " << toString(a_belt.tilt) << ", '" << belt_body_name(a_belt, a_belt.bodies[0]) << "', " << toString(a_belt.bodies[0].diameter) << ", '" << gap_list(a_belt) << "'\n";
+    the_file << "'" << the_sun.getName() << " Belt " << a_belt.number << "', '" << belt_name(a_belt) << "', " << toString(a_belt.inner) << ", " << toString(a_belt.outer) << ", " << toString(a_belt.mass / SUN_MASS_IN_EARTH_MASSES) << ", '" << belt_composition(a_belt, the_sun) << "', " << toString(a_belt.bodies_100km) << ", " << toString(a_belt.tilt) << ", '" << belt_body_name(a_belt, a_belt.bodies[0], the_sun) << "', " << toString(a_belt.bodies[0].diameter) << ", '" << gap_list(a_belt) << "'\n";
   }
 }
 
@@ -948,7 +953,7 @@ void csv_describe_belts(fstream &the_file, planet *innermost_planet)
 /* bodies. The texture and the shapes come with Celestia.                   */
 /*--------------------------------------------------------------------------*/
 
-static void celestia_describe_body(const belt &a_belt, const belt_body &body, string parent)
+static void celestia_describe_body(const belt &a_belt, const belt_body &body, sun &the_sun, string parent)
 {
   long double red = 0.75;
   long double green = 0.65;
@@ -969,7 +974,7 @@ static void celestia_describe_body(const belt &a_belt, const belt_body &body, st
   }
   stringstream ss;
   ss << setprecision(10);
-  ss << "\"" << belt_body_name(a_belt, body) << "\" \"" << parent << "\" {\n";
+  ss << "\"" << belt_body_name(a_belt, body, the_sun) << "\" \"" << parent << "\" {\n";
   ss << "    Class \"" << (is_dwarf_planet(body) ? "dwarfplanet" : "asteroid") << "\"\n";
   ss << "    Radius<km> " << (body.diameter / 2.0) << "\n";
   ss << "    Mass<mE> " << body.mass << "\n";
@@ -1052,7 +1057,7 @@ void celestia_describe_belts(planet *innermost_planet, string designation)
     cout << endl;
     for (size_t j = 0; j < count; j++)
     {
-      celestia_describe_body(a_belt, a_belt.bodies[j], designation);
+      celestia_describe_body(a_belt, a_belt.bodies[j], the_sun, designation);
     }
   }
 }

@@ -70,7 +70,7 @@ long double belt_middle(const belt &a_belt);
 string belt_name(const belt &a_belt);
 string belt_composition(const belt &a_belt, sun &the_sun);
 string belt_material_name(belt_material material);
-string belt_body_name(const belt &a_belt, const belt_body &body);
+string belt_body_name(const belt &a_belt, const belt_body &body, sun &the_sun);
 bool is_dwarf_planet(const belt_body &body);
 
 void html_belt_thumbnail(const belt &a_belt, string url_path, string page, fstream &the_file);
