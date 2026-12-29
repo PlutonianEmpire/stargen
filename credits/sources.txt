@@ -140,13 +140,56 @@ Heller, R., Leconte, J. and Barnes, R. (2011). "Tidal obliquity
   arXiv:1101.2156
   Used for: small axial tilts for planets close to their star.
 
+Water vapor and humidity
+------------------------
+
+Wagner, W. and Pruss, A. (1993). "International Equations for the
+  Saturation Properties of Ordinary Water Substance. Revised According to
+  the International Temperature Scale of 1990". Journal of Physical and
+  Chemical Reference Data 22, 783-787. doi:10.1063/1.555926
+  Used for: how much water vapor air can hold.
+
+Dai, A. (2006). "Recent Climatology, Variability, and Trends in Global
+  Surface Humidity". Journal of Climate 19, 3589-3606.
+  doi:10.1175/JCLI3816.1
+  Used for: humidity over oceans.
+
+Manabe, S. and Wetherald, R. T. (1967). "Thermal Equilibrium of the
+  Atmosphere with a Given Distribution of Relative Humidity". Journal of
+  the Atmospheric Sciences 24, 241-259.
+  doi:10.1175/1520-0469(1967)024<0241:TEOTAW>2.0.CO;2
+  Used for: the average humidity of Earth.
+
+Byrne, M. P. and O'Gorman, P. A. (2016). "Understanding Decreases in Land
+  Relative Humidity with Global Warming: Conceptual Model and GCM
+  Simulations". Journal of Climate 29, 9045-9061.
+  doi:10.1175/JCLI-D-16-0351.1 arXiv:1605.00380
+  Used for: humidity on worlds with little ocean.
+
+Schmidt, G. A. et al. (2010). "Attribution of the present-day total
+  greenhouse effect". Journal of Geophysical Research 115, D20106.
+  doi:10.1029/2010JD014287
+  Used for: water vapor's share of the greenhouse effect.
+
+Sherwood, S. C. et al. (2020). "An Assessment of Earth's Climate
+  Sensitivity Using Multiple Lines of Evidence". Reviews of Geophysics 58,
+  e2019RG000678. doi:10.1029/2019RG000678
+  Used for: how water vapor strengthens warming.
+
+Titos, G. et al. (2021). "A global study of hygroscopicity-driven
+  light-scattering enhancement in the context of other in situ aerosol
+  optical properties". Atmospheric Chemistry and Physics 21, 13031-13050.
+  doi:10.5194/acp-21-13031-2021
+  Used for: haze in humid air.
+
 Atmospheres in the Celestia output
 ----------------------------------
 
 NASA Planetary Fact Sheets.
   https://nssdc.gsfc.nasa.gov/planetary/planetfact.html
   Used for: air, pressure, temperature and gravity of the planets that
-  each planet's atmosphere is based on.
+  each planet's atmosphere is based on, the water vapor in the air of
+  Venus, and how much light Earth and Mars reflect.
 
 Bucholtz, A. (1995). "Rayleigh-scattering calculations for the
   terrestrial atmosphere". Applied Optics 34, 2765-2773.
@@ -382,13 +425,90 @@ Sudarsky, D., Burrows, A. and Pinto, P. (2000). "Albedo and Reflection
   Used for: classes I to V of gas giants and how much light they
   reflect.
 
+Brightness of worlds
+--------------------
+
+Mallama, A., Krobusek, B. and Pavlov, H. (2017). "Comprehensive wide-band
+  magnitudes and albedos for the planets, with applications to exo-planets
+  and Planet Nine". Icarus 282, 19-33. doi:10.1016/j.icarus.2016.09.023
+  arXiv:1609.05048
+  Used for: how bright planets look (geometric albedo).
+
+Robinson, T. D. (2026). "Inferring and Interpreting the Visual Geometric
+  Albedo and Phase Function of Earth". The Planetary Science Journal 7,
+  12. doi:10.3847/PSJ/ae2ec6 arXiv:2507.22258
+  Used for: how bright worlds like Earth and Titan look.
+
+Haus, R. et al. (2016). "Radiative energy balance of Venus based on
+  improved models of the middle and lower atmosphere". Icarus 272,
+  178-205. doi:10.1016/j.icarus.2016.02.048
+  Used for: how much light worlds like Venus reflect (Bond albedo).
+
+Creecy, E. C. et al. (2021). "Titan's Global Radiant Energy Budget During
+  the Cassini Epoch (2004-2017)". Geophysical Research Letters 48,
+  e2021GL095356. doi:10.1029/2021GL095356
+  Used for: how much light worlds like Titan reflect.
+
+Li, L. et al. (2018). "Less absorbed solar energy and more internal heat
+  for Jupiter". Nature Communications 9, 3709.
+  doi:10.1038/s41467-018-06107-2
+  Used for: how much light planets like Jupiter reflect.
+
+Wang, X. et al. (2024). "Cassini spacecraft reveals global energy
+  imbalance of Saturn". Nature Communications 15, 5045.
+  doi:10.1038/s41467-024-48969-9
+  Used for: how much light planets like Saturn reflect.
+
+Irwin, P. G. J. et al. (2025). "The bolometric Bond albedo and energy
+  balance of Uranus". Monthly Notices of the Royal Astronomical Society
+  540, 1719-1729. doi:10.1093/mnras/staf800 arXiv:2502.18971
+  Used for: how much light planets like Uranus reflect.
+
+Pearl, J. C. and Conrath, B. J. (1991). "The albedo, effective
+  temperature, and energy balance of Neptune, as determined from Voyager
+  data". Journal of Geophysical Research 96, 18921-18930.
+  doi:10.1029/91JA01087
+  Used for: how much light planets like Neptune reflect.
+
+Heng, K., Edwards, B. and Cowan, N. B. (2025). "The Albedo Problem and
+  Cloud Cover on Hot Jupiters". The Astrophysical Journal Letters 996,
+  L11. doi:10.3847/2041-8213/ae2a1f arXiv:2511.18497
+  Used for: how the brightness of gas planets changes with their phase.
+
+Mallama, A. (2017). "The Spherical Bolometric Albedo of Planet Mercury".
+  arXiv:1703.02670
+  Used for: how much light rocky worlds without air reflect.
+
+Brucker, M. J. et al. (2009). "High albedos of low inclination Classical
+  Kuiper belt objects". Icarus 201, 284-294.
+  doi:10.1016/j.icarus.2008.12.040 arXiv:0812.4290
+  Used for: how the brightness of icy and large rocky worlds without air
+  changes with their phase.
+
+Shevchenko, V. G. et al. (2019). "Phase integral of asteroids". Astronomy
+  & Astrophysics 626, A87. doi:10.1051/0004-6361/201935588
+  arXiv:1905.09827
+  Used for: how bright asteroids are, and how that changes with their
+  phase.
+
+Howett, C. J. A. et al. (2010). "Thermal inertia and bolometric Bond
+  albedo values for Mimas, Enceladus, Tethys, Dione, Rhea and Iapetus as
+  derived from Cassini/CIRS measurements". Icarus 206, 573-593.
+  doi:10.1016/j.icarus.2009.07.016
+  Used for: the brightest that icy worlds without air can be.
+
+Verbiscer, A. J. et al. (2022). "The Diverse Shapes of Dwarf Planet and
+  Large KBO Phase Curves Observed from New Horizons". The Planetary
+  Science Journal 3, 95. doi:10.3847/PSJ/ac63a6
+  Used for: the albedo of icy worlds with a trace of air.
+
 Habitable zones and habitability
 --------------------------------
 
 Kopparapu, R. K. et al. (2013). "Habitable Zones around Main-sequence
   Stars: New Estimates". The Astrophysical Journal 765, 131.
   doi:10.1088/0004-637X/765/2/131  arXiv:1301.6674
-  Used for: the moist greenhouse limit.
+  Used for: the moist greenhouse limit, and where oceans are lost to space.
 
 Kopparapu, R. K. et al. (2014). "Habitable Zones around Main-sequence
   Stars: Dependence on Planetary Mass". The Astrophysical Journal
@@ -447,10 +567,103 @@ Canup, R. M. and Ward, W. R. (2006). "A common mass scaling for
   doi:10.1038/nature04860
   Used for: the mass of moons, in the separate moon_orbits program.
 
+Dwarf planets
+-------------
+
 Stern, S. A. and Levison, H. F. (2002). "Regarding the Criteria for
   Planethood and Proposed Planetary Classification Schemes".
   Highlights of Astronomy 12, 205-213. doi:10.1017/S1539299600013289
+  Used for: an earlier test that told planets from dwarf planets, still
+  used when choosing what a world is made of.
+
+Margot, J.-L., Gladman, B. and Yang, T. (2024). "Quantitative Criteria for
+  Defining Planets". The Planetary Science Journal 5, 159.
+  doi:10.3847/PSJ/ad55f3 arXiv:2407.07590
   Used for: telling planets from dwarf planets.
+
+Grundy, W. M. et al. (2019). "The mutual orbit, mass, and density of
+  transneptunian binary G!kun||'homdima (229762 2007 UK126)". Icarus 334,
+  30-38. doi:10.1016/j.icarus.2018.12.037
+  Used for: how large a dwarf planet has to be.
+
+Asteroid and Kuiper belts
+-------------------------
+
+Morrison, S. and Malhotra, R. (2015). "Planetary Chaotic Zone Clearing:
+  Destinations and Timescales". The Astrophysical Journal 799, 41.
+  doi:10.1088/0004-637X/799/1/41 arXiv:1411.1378
+  Used for: how wide a planet clears its orbit.
+
+Martin, R. G. and Livio, M. (2013). "On the formation and evolution of
+  asteroid belts and their potential significance for life". Monthly
+  Notices of the Royal Astronomical Society: Letters 428, L11-L15.
+  doi:10.1093/mnrasl/sls003 arXiv:1211.0023
+  Used for: where asteroid belts form.
+
+Malhotra, R., Duncan, M. and Levison, H. (2000). "Dynamics of the Kuiper
+  Belt". arXiv:astro-ph/9901155
+  Used for: why there are no belts between gas planets.
+
+Sibthorpe, B. et al. (2018). "Analysis of the Herschel DEBRIS Sun-like
+  star sample". Monthly Notices of the Royal Astronomical Society 475,
+  3046-3064. doi:10.1093/mnras/stx3188 arXiv:1803.00072
+  Used for: the distances and masses of Kuiper belts.
+
+Matra, L. et al. (2025). "REsolved ALMA and SMA Observations of Nearby
+  Stars (REASONS): A population of 74 resolved planetesimal belts at
+  millimetre wavelengths". Astronomy & Astrophysics 693, A151.
+  doi:10.1051/0004-6361/202451397 arXiv:2501.09058
+  Used for: the widths and tilts of belts.
+
+Wyatt, M. C. et al. (2007). "Steady State Evolution of Debris Disks around
+  A Stars". The Astrophysical Journal 663, 365-382. doi:10.1086/518404
+  arXiv:astro-ph/0703608
+  Used for: how belts grind themselves down.
+
+Benz, W. and Asphaug, E. (1999). "Catastrophic Disruptions Revisited".
+  Icarus 142, 5-20. doi:10.1006/icar.1999.6204 arXiv:astro-ph/9907117
+  Used for: the strength of rock and ice.
+
+Krivov, A. V. and Wyatt, M. C. (2021). "Solution to the debris disc mass
+  problem: planetesimals are born small?". Monthly Notices of the Royal
+  Astronomical Society 500, 718-735. doi:10.1093/mnras/staa2385
+  arXiv:2008.07406
+  Used for: the largest mass a belt can have.
+
+Raymond, S. N. and Nesvorny, D. (2022). "Origin and Dynamical Evolution of
+  the Asteroid Belt". In "Vesta and Ceres", pages 227-249. Cambridge
+  University Press. doi:10.1017/9781108856324.019 arXiv:2012.07932
+  Used for: how little is left of asteroid belts.
+
+Bottke, W. F. et al. (2005). "The fossilized size distribution of the main
+  asteroid belt". Icarus 175, 111-140. doi:10.1016/j.icarus.2004.10.026
+  Used for: the number of asteroids of each size.
+
+Petit, J.-M. et al. (2023). "The Hot Main Kuiper Belt Size Distribution
+  from OSSOS". The Astrophysical Journal Letters 947, L4.
+  doi:10.3847/2041-8213/acc525 arXiv:2309.01530
+  Used for: the number of Kuiper belt objects of each size.
+
+DeMeo, F. E. and Carry, B. (2013). "The taxonomic distribution of
+  asteroids from multi-filter all-sky photometric surveys". Icarus 226,
+  723-741. doi:10.1016/j.icarus.2013.06.027 arXiv:1307.2424
+  Used for: the types, densities and albedos of asteroids.
+
+Pitjeva, E. V. and Pitjev, N. P. (2018). "Masses of the Main Asteroid Belt
+  and the Kuiper Belt from the Motions of Planets and Spacecraft".
+  Astronomy Letters 44, 554-566. doi:10.1134/S1063773718090050
+  arXiv:1811.05191
+  Used for: the masses of the belts of the Solar System.
+
+Malhotra, R. and Wang, X. (2017). "Eccentricity distribution in the main
+  asteroid belt". Monthly Notices of the Royal Astronomical Society 465,
+  4381-4389. doi:10.1093/mnras/stw3009 arXiv:1611.05826
+  Used for: the orbits of asteroids.
+
+Pravec, P., Harris, A. W. and Michalowski, T. (2002). "Asteroid
+  Rotations". In "Asteroids III", pages 113-122. University of Arizona
+  Press. doi:10.2307/j.ctv1v7zdn4.15
+  Used for: how fast asteroids rotate.
 
 Planetary rings
 ---------------

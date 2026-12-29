@@ -104,6 +104,10 @@ Andrew Tribick
   The pictures of ammonia, water, alkali and silicate gas giants
   (2005).
 
+Bruce Mills
+  The spreadsheet Asteroid Maker (2005), which gave the idea of writing
+  the largest bodies of a belt for Celestia. Nothing was copied from it.
+
 Jet Propulsion Laboratory / California Institute of Technology
   Carl Burke credited JPL for the planet pictures in his version, and
   noted that they are copyrighted by Caltech.
