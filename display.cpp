@@ -1574,9 +1574,12 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
   
   if (has_rings(the_planet))
   {
-    the_file << "<tr><th>Rings</th><td align=center>";
+    // The columns of the table are much wider than the picture, so this row has
+    // two boxes of its own that look like cells, the first as big as the picture.
+    the_file << "<tr><th>Rings</th><td colspan=2 style='border:0;padding:0'><div style='display:flex'>";
+    the_file << "<div style='display:flex;flex:none;align-self:center;border:1px inset;margin-right:2px'>";
     html_planet_image(the_planet, 100, true, typeString, url_path, the_file);
-    the_file << "</td><td>" << ring_description(the_planet);
+    the_file << "</div><div style='flex:1;display:flex;align-items:center;border:1px inset;padding:0 2px'><div>" << ring_description(the_planet);
     if (!ring_parts(the_planet).empty())
     {
       the_file << ": " << ring_parts(the_planet);
@@ -1588,7 +1591,7 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
     {
       the_file << "<br>(the picture makes them easier to see than they really are)";
     }
-    the_file << "</td></tr>\n";
+    the_file << "</div></div></div></td></tr>\n";
   }
   
   the_file << "<tr><th>Planetary albedo</th><td>" << toString(the_planet->getAlbedo()) << "</td>";
@@ -1645,18 +1648,20 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
   int moons;
   string typeString;
   
+  // Planets and moons each have a column for their icons, as narrow as the icons.
+  const string icon_cell = "<td width=1 style='padding:0'>";
   the_file << "\n<table border=3 cellspacing=2 cellpadding=2 align=center bgcolor='" << BGTABLE << "' width='90%'>\n";
-  the_file << "<tr><th colspan=7 bgcolor='" << BGHEADER << "' align=center>\n";
+  the_file << "<tr><th colspan=8 bgcolor='" << BGHEADER << "' align=center>\n";
   the_file << "<font size='+2' color='" << TXHEADER << "'>Planetary Overview</font></th></tr>\n\n";
   the_file << "<tr align=center>\n";
-  the_file << "\t<th>#</th><th colspan=3>Type</th><th>Dist.</th><th>Mass</th><th>Radius</th>\n";
+  the_file << "\t<th>#</th><th colspan=4>Type</th><th>Dist.</th><th>Mass</th><th>Radius</th>\n";
   the_file << "</tr>\n";
   
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
   {
     typeString = type_string(the_planet);
     
-    the_file << "<tr align=right>\n\t<td><a href='#" << counter << "'>" << counter << "</a></td>\n\t<td align=center><img alt='" << typeString << "' src='" << url_path << "ref/" << image_type_string(the_planet) << ".gif'></td>\n\t<td colspan=2>" << typeString << "</td>\n\t<td>" << toString(the_planet->getA(), 4) << "  AU</td>\n\t<td>" << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES, 4) << " EM</td>\n\t<td>" << toString(convert_km_to_eu(the_planet->getRadius()), 4) << " ER";
+    the_file << "<tr align=right>\n\t<td><a href='#" << counter << "'>" << counter << "</a></td>\n\t" << icon_cell << "<img alt='" << typeString << "' src='" << url_path << "ref/" << image_type_string(the_planet) << ".gif' width=20 height=20 style='display:block'></td>\n\t<td colspan=3>" << typeString << "</td>\n\t<td>" << toString(the_planet->getA(), 4) << "  AU</td>\n\t<td>" << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES, 4) << " EM</td>\n\t<td>" << toString(convert_km_to_eu(the_planet->getRadius()), 4) << " ER";
     if (is_gas_planet(the_planet))
     {
       the_file << " (" << toString(the_planet->getRadius() / KM_JUPITER_RADIUS, 4) << " JR)";
@@ -1670,9 +1675,9 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
 	typeString = type_string(moon);
 	
 	the_file << "<tr align=right>\n";
-	the_file << "\t<td></td>\n";
-	the_file << "\t<td align=center><a href='#" << counter << "." << moons << "'>" << counter << "." << moons << "</a></td>\n";
-	the_file << "\t<td align=center><img alt='" << typeString << "' src='" << url_path << "ref/" << image_type_string(moon) << ".gif'></td>\n";
+	the_file << "\t<td colspan=2></td>\n";
+	the_file << "\t<td align=center width=1><a href='#" << counter << "." << moons << "'>" << counter << "." << moons << "</a></td>\n";
+	the_file << "\t" << icon_cell << "<img alt='" << typeString << "' src='" << url_path << "ref/" << image_type_string(moon) << ".gif' width=20 height=20 style='display:block'></td>\n";
 	the_file << "\t<td>" << typeString << "</td>\n";
 	the_file << "\t<td>" << toString(moon->getMoonA() * KM_PER_AU, 4) << " km</td>\n";
 	the_file << "\t<td>" << toString(moon->getMass() * SUN_MASS_IN_EARTH_MASSES, 4) << " EM</td>\n";
