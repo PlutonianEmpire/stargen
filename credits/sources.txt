@@ -1,0 +1,1487 @@
+================================================================
+2. SCIENTIFIC SOURCES
+================================================================
+
+Each entry says what StarGen uses the source for.
+
+How planets form
+----------------
+
+Dole, S. H. (1969). "Formation of Planetary Systems by Aggregation: A
+  Computer Simulation". RAND Corporation, paper P-4226.
+  https://www.rand.org/pubs/papers/P4226.html
+  Used for: growing planets from dust and gas.
+
+Dole, S. H. (1970). "Computer simulation of the formation of planetary
+  systems". Icarus 13, 494-508. doi:10.1016/0019-1035(70)90095-3
+  Used for: the same model, as published in a journal.
+
+Isaacman, R. and Sagan, C. (1977). "Computer simulations of planetary
+  accretion dynamics: Sensitivity to initial conditions". Icarus 31,
+  510-533. doi:10.1016/0019-1035(77)90153-1
+  Used for: background to the model; listed by earlier authors.
+
+Fogg, M. J. (1985). "Extra-Solar Planetary Systems: A Microcomputer
+  Simulation". Journal of the British Interplanetary Society 38,
+  501-514.
+  Used for: the program as a whole, including gases, oceans, clouds,
+  ice, temperature and length of day.
+
+Burn, R. et al. (2021). "The New Generation Planetary Population
+  Synthesis (NGPPS). IV. Planetary systems around low-mass stars".
+  Astronomy & Astrophysics 656, A72. doi:10.1051/0004-6361/202140390
+  arXiv:2105.04596
+  Used for: giant planets being rare around small stars.
+
+Mignon, L. et al. (2025). "Radial velocity homogeneous analysis of M
+  dwarfs observed with HARPS. II. Detection limits and planetary
+  occurrence statistics". Astronomy & Astrophysics 700, A146.
+  doi:10.1051/0004-6361/202451142  arXiv:2502.06553
+  Used for: how many large planets red dwarfs have.
+
+Ida, S. and Lin, D. N. C. (2004). "Toward a Deterministic Model of
+  Planetary Formation. I. A Desert in the Mass and Semimajor Axis
+  Distributions of Extrasolar Planets". The Astrophysical Journal 604,
+  388-413. doi:10.1086/381724  arXiv:astro-ph/0312144
+  Used for: how long the core of a planet takes to grow.
+
+Mamajek, E. E. (2009). "Initial Conditions of Planet Formation:
+  Lifetimes of Primordial Disks". AIP Conference Proceedings, 3-10.
+  doi:10.1063/1.3215910  arXiv:0906.5011
+  Used for: how long a young star keeps its disk of gas.
+
+Allende Prieto, C., Barklem, P. S., Lambert, D. L. and Cunha, K.
+  (2004). "S4N: A spectroscopic survey of stars in the solar
+  neighborhood". Astronomy & Astrophysics 420, 183-205.
+  doi:10.1051/0004-6361:20035801  arXiv:astro-ph/0403108
+  Used for: how much the metal content of nearby stars varies.
+
+Cumming, A. et al. (2008). "The Keck Planet Search: Detectability and
+  the Minimum Mass and Orbital Period Distribution of Extrasolar
+  Planets". Publications of the Astronomical Society of the Pacific
+  120, 531-554. doi:10.1086/588487  arXiv:0803.3357
+  Used for: checking how many stars like the Sun have giant planets.
+
+Fulton, B. J. et al. (2021). "California Legacy Survey. II. Occurrence
+  of Giant Planets beyond the Ice Line". The Astrophysical Journal
+  Supplement Series 255, 14. doi:10.3847/1538-4365/abfcc1
+  arXiv:2105.11584
+  Used for: checking how many giant planets are 2 to 8 AU out.
+
+Pierens, A., Nelson, R. P. and McNally, C. P. (2021). "Vertical settling
+  of pebbles in turbulent circumbinary discs and the in situ formation
+  of circumbinary planets". Monthly Notices of the Royal Astronomical
+  Society 508, 4806-4815. doi:10.1093/mnras/stab2853  arXiv:2109.14466
+  Used for: how close to a pair of stars planets can form.
+
+Pierens, A. and Nelson, R. P. (2024). "Thermal structure of circumbinary
+  discs: Circumbinary planets should be icy, not rocky". Astronomy &
+  Astrophysics 686, A103. doi:10.1051/0004-6361/202449237
+  arXiv:2403.04535
+  Used for: how close to a pair of stars planets can form.
+
+Coleman, G. A. L., Nelson, R. P. and Triaud, A. H. M. J. (2023). "Global
+  N-body simulations of circumbinary planet formation around Kepler-16
+  and -34 analogues I: Exploring the pebble accretion scenario". Monthly
+  Notices of the Royal Astronomical Society 522, 4352-4373.
+  doi:10.1093/mnras/stad833  arXiv:2303.09899
+  Used for: planets that move in closer to a pair of stars.
+
+Pierens, A. and Nelson, R. P. (2008). "On the formation and migration of
+  giant planets in circumbinary discs". Astronomy & Astrophysics 483,
+  633-642. doi:10.1051/0004-6361:200809453  arXiv:0803.2000
+  Used for: the heaviest planet that can move in without being thrown
+  out by the stars.
+
+Armstrong, D. J. et al. (2014). "On the abundance of circumbinary
+  planets". Monthly Notices of the Royal Astronomical Society 444,
+  1873-1883. doi:10.1093/mnras/stu1570  arXiv:1404.5617
+  Used for: checking how many pairs of stars have such planets.
+
+Kraus, A. L. et al. (2012). "The Role of Multiplicity in Disk Evolution
+  and Planet Formation". The Astrophysical Journal 745, 19.
+  doi:10.1088/0004-637X/745/1/19 arXiv:1109.4141
+  Used for: why many stars with a close companion have no planets.
+
+Moe, M. and Kratter, K. M. (2021). "Impact of binary stars on planet
+  statistics - I. Planet occurrence rates and trends with stellar mass".
+  Monthly Notices of the Royal Astronomical Society 507, 3593-3611.
+  doi:10.1093/mnras/stab2328 arXiv:1912.01699
+  Used for: how often a star with a companion has planets.
+
+Air, climate and rotation
+-------------------------
+
+Dole, S. H. (1964). "Habitable Planets for Man". Blaisdell Publishing
+  Company, New York.
+  Used for: which air people can breathe, gases lost to space,
+  molecular weights and rotation.
+
+Hart, M. H. (1978). "The evolution of the atmosphere of the earth".
+  Icarus 33, 23-39. doi:10.1016/0019-1035(78)90021-0
+  Used for: clouds, ice cover, albedo and the greenhouse effect.
+
+Spiegel, D. S., Menou, K. and Scharf, C. A. (2008). "Habitable
+  Climates". The Astrophysical Journal 681, 1609-1623.
+  doi:10.1086/588089  arXiv:0711.4856
+  Used for: how much heat land and oceans hold, for the seasons.
+
+Guendelman, I. and Kaspi, Y. (2020). "Atmospheric Dynamics on
+  Terrestrial Planets with Eccentric Orbits". The Astrophysical Journal
+  901, 46. doi:10.3847/1538-4357/abaef8  arXiv:2004.14673
+  Used for: how fast air warms and cools, for the seasons.
+
+de Kleer, K. et al. (2023). "The Optical Aurorae of Europa, Ganymede,
+  and Callisto". The Planetary Science Journal 4, 37.
+  doi:10.3847/PSJ/acb53c  arXiv:2302.08487
+  Used for: the most free oxygen that cold worlds can have, which is
+  what Callisto has.
+
+Glass, B. P. (1982). "Introduction to Planetary Geology". Cambridge
+  University Press.
+  Used for: constants in the cloud cover formula.
+
+Goldreich, P. and Soter, S. (1966). "Q in the solar system". Icarus 5,
+  375-389. doi:10.1016/0019-1035(66)90051-0
+  Used for: how tides slow a planet's rotation, and make the orbits of
+  moons round.
+
+Heller, R., Leconte, J. and Barnes, R. (2011). "Tidal obliquity
+  evolution of potentially habitable planets". Astronomy &
+  Astrophysics 528, A27. doi:10.1051/0004-6361/201015809
+  arXiv:1101.2156
+  Used for: small axial tilts for planets close to their star.
+
+Water vapor and humidity
+------------------------
+
+Wagner, W. and Pruss, A. (1993). "International Equations for the
+  Saturation Properties of Ordinary Water Substance. Revised According to
+  the International Temperature Scale of 1990". Journal of Physical and
+  Chemical Reference Data 22, 783-787. doi:10.1063/1.555926
+  Used for: how much water vapor air can hold.
+
+Dai, A. (2006). "Recent Climatology, Variability, and Trends in Global
+  Surface Humidity". Journal of Climate 19, 3589-3606.
+  doi:10.1175/JCLI3816.1
+  Used for: humidity over oceans.
+
+Manabe, S. and Wetherald, R. T. (1967). "Thermal Equilibrium of the
+  Atmosphere with a Given Distribution of Relative Humidity". Journal of
+  the Atmospheric Sciences 24, 241-259.
+  doi:10.1175/1520-0469(1967)024<0241:TEOTAW>2.0.CO;2
+  Used for: the average humidity of Earth.
+
+Byrne, M. P. and O'Gorman, P. A. (2016). "Understanding Decreases in Land
+  Relative Humidity with Global Warming: Conceptual Model and GCM
+  Simulations". Journal of Climate 29, 9045-9061.
+  doi:10.1175/JCLI-D-16-0351.1 arXiv:1605.00380
+  Used for: humidity on worlds with little ocean.
+
+Schmidt, G. A. et al. (2010). "Attribution of the present-day total
+  greenhouse effect". Journal of Geophysical Research 115, D20106.
+  doi:10.1029/2010JD014287
+  Used for: water vapor's share of the greenhouse effect.
+
+Sherwood, S. C. et al. (2020). "An Assessment of Earth's Climate
+  Sensitivity Using Multiple Lines of Evidence". Reviews of Geophysics 58,
+  e2019RG000678. doi:10.1029/2019RG000678
+  Used for: how water vapor strengthens warming.
+
+Titos, G. et al. (2021). "A global study of hygroscopicity-driven
+  light-scattering enhancement in the context of other in situ aerosol
+  optical properties". Atmospheric Chemistry and Physics 21, 13031-13050.
+  doi:10.5194/acp-21-13031-2021
+  Used for: haze in humid air.
+
+Atmospheres in the Celestia output
+----------------------------------
+
+NASA Planetary Fact Sheets.
+  https://nssdc.gsfc.nasa.gov/planetary/planetfact.html
+  Used for: air, pressure, temperature and gravity of the planets that
+  each planet's atmosphere is based on, the water vapor in the air of
+  Venus, and how much light Earth and Mars reflect.
+
+Bucholtz, A. (1995). "Rayleigh-scattering calculations for the
+  terrestrial atmosphere". Applied Optics 34, 2765-2773.
+  doi:10.1364/AO.34.002765
+  Used for: how strongly air scatters light.
+
+Allen, C. W. "Astrophysical Quantities", page 92, as tabulated by the
+  NASA Planetary Data System, Atmospheres Node.
+  https://pds-atmospheres.nmsu.edu/education_and_outreach/encyclopedia/rayleigh_optical.htm
+  Used for: how strongly common gases scatter light.
+
+NIST Computational Chemistry Comparison and Benchmark Database, NIST
+  Standard Reference Database 101, Release 22 (May 2022).
+  https://cccbdb.nist.gov/pollistx.asp
+  Used for: how strongly fluorine, ozone and ethanol scatter light. It
+  takes these from the next two sources.
+
+Gussoni, M., Rui, M. and Zerbi, G. (1998). "Electronic and relaxation
+  contribution to linear molecular polarizability. An analysis of the
+  experimental values". Journal of Molecular Structure 447, 163-215.
+  doi:10.1016/S0022-2860(97)00292-5
+  Used for: fluorine and ozone.
+
+Gray, C. G. and Gubbins, K. E. (1984). "Theory of Molecular Fluids.
+  Volume 1: Fundamentals". Clarendon Press, Oxford.
+  Used for: ethanol.
+
+Gould, T. and Bucko, T. (2016). "C6 Coefficients and Dipole
+  Polarizabilities for All Atoms and Many Ions in Rows 1-6 of the
+  Periodic Table". Journal of Chemical Theory and Computation 12,
+  3603-3613. doi:10.1021/acs.jctc.6b00361  arXiv:1604.02751
+  Used for: how strongly single atoms, such as sodium, scatter light.
+
+Robinson, T. D. and Catling, D. C. (2014). "Common 0.1 bar tropopause
+  in thick atmospheres set by pressure-dependent infrared
+  transparency". Nature Geoscience 7, 12-15. doi:10.1038/ngeo2020
+  arXiv:1312.6859
+  Used for: how temperature changes with height, and how high clouds get
+  in SpaceEngine.
+
+Lodders, K. and Fegley, B. (2002). "Atmospheric Chemistry in Giant
+  Planets, Brown Dwarfs, and Low-Mass Dwarf Stars. I. Carbon,
+  Nitrogen, and Oxygen". Icarus 155, 393-424.
+  doi:10.1006/icar.2001.6740
+  Used for: methane and carbon monoxide on gas planets.
+
+Fray, N. and Schmitt, B. (2009). "Sublimation of ices of astrophysical
+  interest: A bibliographic review". Planetary and Space Science 57,
+  2053-2080. doi:10.1016/j.pss.2009.09.011
+  Used for: which gases freeze on cold worlds, and how much of each
+  stays in the air.
+
+Lisse, C. M. et al. (2020). "On the Origin and Thermal Stability of
+  Arrokoth's and Pluto's Ices". arXiv:2009.02277
+  Used for: Fray and Schmitt's numbers, as listed there.
+
+Refractive Index common Liquids, Solids and Gases. The Engineering
+  ToolBox. https://engineeringtoolbox.com/refractive-index-d_1264.html
+  Used for: how strongly chlorine scatters light.
+
+Bird, R. and Riordan, C. (1984). "Simple Solar Spectral Model for
+  Direct and Diffuse Irradiance on Horizontal and Tilted Planes at the
+  Earth's Surface for Cloudless Atmospheres". Solar Energy Research
+  Institute, report SERI/TR-215-2436.
+  Used for: how ozone absorbs light.
+
+Karkoschka, E. (1994). "Spectrophotometry of the Jovian Planets and
+  Titan at 300- to 1000-nm Wavelength: The Methane Spectrum". Icarus
+  111, 174-192. doi:10.1006/icar.1994.1139
+  Used for: how methane absorbs light.
+
+Keller-Rudek, H., Moortgat, G. K., Sander, R. and Sorensen, R. (2013).
+  "The MPI-Mainz UV/VIS Spectral Atlas of Gaseous Molecules of
+  Atmospheric Interest". Earth System Science Data 5, 365-373.
+  doi:10.5194/essd-5-365-2013
+  Used for: Karkoschka's methane values, as listed there.
+
+Joseph, J. H., Wiscombe, W. J. and Weinman, J. A. (1976). "The
+  Delta-Eddington Approximation for Radiative Flux Transfer". Journal
+  of the Atmospheric Sciences 33, 2452-2459.
+  doi:10.1175/1520-0469(1976)033<2452:TDEAFR>2.0.CO;2
+  Used for: light that haze scatters nearly straight on.
+
+Wilquet, V. et al. (2012). "Optical extinction due to aerosols in the
+  upper haze of Venus: Four years of SOIR/VEX observations from 2006 to
+  2010". Icarus 217, 875-881. doi:10.1016/j.icarus.2011.11.002
+  Used for: the haze of worlds like Venus.
+
+Ignatiev, N. I. et al. (2009). "Altimetry of the Venus cloud tops from
+  the Venus Express observations". Journal of Geophysical Research 114.
+  doi:10.1029/2008JE003320
+  Used for: cloud heights on worlds like Venus.
+
+Kinne, S. (2019). "The MACv2 aerosol climatology". Tellus B 71,
+  1623639. doi:10.1080/16000889.2019.1623639
+  Used for: the haze of worlds like Earth.
+
+Chen-Chen, H., Perez-Hoyos, S. and Sanchez-Lavega, A. (2019). "Dust
+  particle size and optical depth on Mars retrieved by the MSL
+  navigation cameras". Icarus 319, 43-57.
+  doi:10.1016/j.icarus.2018.09.010  arXiv:1905.01073
+  Used for: the dust of worlds like Mars.
+
+Chen-Chen, H., Perez-Hoyos, S. and Sanchez-Lavega, A. (2019).
+  "Characterisation of Martian dust aerosol phase function from sky
+  radiance measurements by MSL engineering cameras". Icarus 330, 16-29.
+  doi:10.1016/j.icarus.2019.04.004  arXiv:1905.01074
+  Used for: the dust of worlds like Mars.
+
+Schneegans, S., Meyran, T., Ginkel, I., Zachmann, G. and Gerndt, A.
+  (2024). "Physically Based Real-Time Rendering of Atmospheres using
+  Mie Theory". Computer Graphics Forum 43, e15010.
+  doi:10.1111/cgf.15010
+  Used for: the color of dust on worlds like Mars.
+
+Fulchignoni, M. et al. (2005). "In situ measurements of the physical
+  characteristics of Titan's environment". Nature 438, 785-791.
+  doi:10.1038/nature04314
+  Used for: pressure and temperature on Titan.
+
+Niemann, H. B. et al. (2010). "Composition of Titan's lower atmosphere
+  and simple surface volatiles as measured by the Cassini-Huygens probe
+  gas chromatograph mass spectrometer experiment". Journal of
+  Geophysical Research 115, E12006. doi:10.1029/2010JE003659
+  Used for: the gases of Titan, and the methane of icy worlds.
+
+Bird, M. K. et al. (2005). "The vertical profile of winds on Titan".
+  Nature 438, 800-802. doi:10.1038/nature04060
+  Used for: how fast the haze of worlds like Titan moves.
+
+Doose, L. R., Karkoschka, E., Tomasko, M. G. and Anderson, C. M.
+  (2016). "Vertical structure and optical properties of Titan's
+  aerosols from radiance measurements made inside and outside the
+  atmosphere". Icarus 270, 355-375. doi:10.1016/j.icarus.2015.09.039
+  Used for: how the haze of worlds like Titan thins out with height.
+
+Tomasko, M. G. et al. (2008). "A model of Titan's aerosols based on
+  measurements made inside the atmosphere". Planetary and Space Science
+  56, 669-707. doi:10.1016/j.pss.2007.11.019
+  Used for: how thick Titan's haze is.
+
+Bazzon, A., Schmid, H. M. and Buenzli, E. (2014). "HST observations of
+  the limb polarization of Titan". Astronomy & Astrophysics 572, A6.
+  doi:10.1051/0004-6361/201323139  arXiv:1409.3421
+  Used for: Tomasko et al.'s haze formulas, as listed there.
+
+Gao, P. and Ohno, K. (2024). "Clouds and Hazes in the Atmospheres of
+  Triton and Pluto". arXiv:2411.12031
+  Used for: the air and haze of worlds like Triton.
+
+Zhang, X., West, R. A., Banfield, D. and Yung, Y. L. (2013).
+  "Stratospheric aerosols on Jupiter from Cassini observations". Icarus
+  226, 159-171. doi:10.1016/j.icarus.2013.05.020
+  Erratum (2016): Icarus 266, 433-434. doi:10.1016/j.icarus.2015.12.002
+  Used for: the haze of planets like Jupiter.
+
+Dahl, E. K. et al. (2021). "Vertical Structure and Color of Jovian
+  Latitudinal Cloud Bands during the Juno Era". Planetary Science
+  Journal 2, 16. doi:10.3847/PSJ/abd400  arXiv:2012.06740
+  Used for: the cloud tops of planets like Jupiter.
+
+Sanz-Requena, J. F. et al. (2019). "Hazes and clouds in a singular
+  triple vortex in Saturn's atmosphere from HST/WFC3 multispectral
+  imaging". Icarus 333, 22-36. doi:10.1016/j.icarus.2019.05.037
+  arXiv:1905.11301
+  Used for: the haze of planets like Saturn.
+
+Irwin, P. G. J. et al. (2022). "Hazy Blue Worlds: A Holistic Aerosol
+  Model for Uranus and Neptune, Including Dark Spots". Journal of
+  Geophysical Research: Planets 127, e2022JE007189.
+  doi:10.1029/2022JE007189  arXiv:2201.04516
+  Used for: the haze of planets like Uranus and Neptune.
+
+Finlayson-Pitts, B. J. and Pitts, J. N. (1999). "Chemistry of the Upper
+  and Lower Atmosphere". Academic Press. As given in the file
+  CL2_fpp.abs of the TUV model, version 5.2, by NCAR/ACOM.
+  https://ftp.acom.ucar.edu/user/alma/V5.2/DATAJ1/ABS/CL2_fpp.abs
+  Used for: how chlorine absorbs light.
+
+Sizes of rocky and icy worlds
+-----------------------------
+
+Kothari, D. S. (1936). "The Internal Constitution of the Planets".
+  Monthly Notices of the Royal Astronomical Society 96, 833-842.
+  doi:10.1093/mnras/96.9.833
+  Used for: sizes of solid worlds in earlier versions. The tables
+  below have replaced it.
+
+Zeng, L. and Sasselov, D. (2013). "A Detailed Model Grid for Solid
+  Planets from 0.1 through 100 Earth Masses". Publications of the
+  Astronomical Society of the Pacific 125, 227-239.
+  doi:10.1086/669163  arXiv:1301.0818
+  Used for: water worlds, and mixtures of iron and water.
+
+Zeng, L., Sasselov, D. and Jacobsen, S. (2016). "Mass-Radius Relation
+  for Rocky Planets Based on PREM". The Astrophysical Journal 819,
+  127. doi:10.3847/0004-637X/819/2/127  arXiv:1512.08827
+  Used for: rock, iron and mixtures of them.
+
+Zeng, L. et al. (2019). "Growth model interpretation of planet size
+  distribution". Proceedings of the National Academy of Sciences 116,
+  9723-9728. doi:10.1073/pnas.1812905116
+  Used for: very light and very heavy worlds of pure rock or iron.
+
+Sizes and colors of gas worlds
+------------------------------
+
+Fortney, J. J., Marley, M. S. and Barnes, J. W. (2007). "Planetary
+  Radii across Five Orders of Magnitude in Mass and Stellar
+  Insolation: Application to Transits". The Astrophysical Journal
+  659, 1661-1672. doi:10.1086/512120  arXiv:astro-ph/0612671
+  Used for: sizes of gas giants, by mass, core, age and temperature.
+
+Lopez, E. D. and Fortney, J. J. (2014). "Understanding the Mass-Radius
+  Relation for Sub-Neptunes: Radius as a Proxy for Composition". The
+  Astrophysical Journal 792, 1. doi:10.1088/0004-637X/792/1/1
+  arXiv:1311.0329
+  Used for: sizes of planets with thinner layers of gas.
+
+Baraffe, I. et al. (2003). "Evolutionary models for cool brown dwarfs
+  and extrasolar giant planets. The case of HD 209458". Astronomy &
+  Astrophysics 402, 701-712. doi:10.1051/0004-6361:20030252
+  arXiv:astro-ph/0302293
+  Used for: checking the sizes of cold gas giants.
+
+Fortney, J. J., Baraffe, I. and Militzer, B. (2009). "Giant Planet
+  Interior Structure and Thermal Evolution". Chapter for the book
+  "Exoplanets", edited by S. Seager. arXiv:0911.3154
+  Used for: gas giant sizes in Selden Ball's version.
+
+Sudarsky, D., Burrows, A. and Pinto, P. (2000). "Albedo and Reflection
+  Spectra of Extrasolar Giant Planets". The Astrophysical Journal 538,
+  885-903. doi:10.1086/309160  arXiv:astro-ph/9910504
+  Used for: classes I to V of gas giants and how much light they
+  reflect.
+
+SpaceEngine output
+------------------
+
+SpaceEngine. "Creating a planet" and "Creating a star", in its manual.
+  https://spaceengine.org/manual/making-addons/creating-a-planet/
+  https://spaceengine.org/manual/making-addons/creating-a-star/
+  Used for: how SpaceEngine's catalogs are written.
+
+SpaceEngine (2017). "New planet classification 2".
+  https://spaceengine.org/news/blog170924/
+  Used for: the limits between SpaceEngine's classes of planets.
+
+Asplund, M. et al. (2009). "The Chemical Composition of the Sun". Annual
+  Review of Astronomy and Astrophysics 47, 481-522.
+  doi:10.1146/annurev.astro.46.060407.145222 arXiv:0909.0948
+  Used for: the share of helium in the gas of giant planets.
+
+Poon, M. et al. (2026). "Stellar Separation Shapes Spin-Orbit Alignment in
+  Visual Binaries". The Astrophysical Journal Letters 1002, L36.
+  doi:10.3847/2041-8213/ae61af arXiv:2604.18921
+  Used for: how far the stars of a pair are tilted.
+
+Justesen, A. B. and Albrecht, S. (2020). "The spin-orbit alignment of
+  visual binaries". Astronomy & Astrophysics 642, A212.
+  doi:10.1051/0004-6361/202039138 arXiv:2008.12068
+  Used for: how certain those tilts are.
+
+Lee, K. I. et al. (2016). "Misalignment of Outflow Axes in the
+  Proto-Multiple Systems in Perseus". The Astrophysical Journal Letters
+  820, L2. doi:10.3847/2041-8205/820/1/L2 arXiv:1602.07397
+  Used for: the random tilts of stars in very wide pairs.
+
+Marcussen, M. L. et al. (2024). "The BANANA Project. VII. High
+  Eccentricity Predicts Spin-Orbit Misalignment in Binaries". The
+  Astrophysical Journal 975, 149. doi:10.3847/1538-4357/ad75fa
+  arXiv:2408.03072
+  Used for: the larger tilts of stars on eccentric orbits.
+
+Smith, C. L., Moe, M. and Kratter, K. M. (2024). "Spin-Orbit Alignment of
+  Early-type Astrometric Binaries and the Origin of Slow Rotators". The
+  Astrophysical Journal 975, 153. doi:10.3847/1538-4357/ad6dd2
+  arXiv:2408.05329
+  Used for: from which eccentricity on stars are tilted more.
+
+Lurie, J. C. et al. (2017). "Tidal Synchronization and Differential
+  Rotation of Kepler Eclipsing Binaries". The Astronomical Journal 154,
+  250. doi:10.3847/1538-3881/aa974d arXiv:1710.07339
+  Used for: which close stars always show each other the same side.
+
+Lennon, D. J. et al. (2024). "Rotational synchronisation of B-type
+  binaries in 30 Doradus". Astronomy & Astrophysics 688, A141.
+  doi:10.1051/0004-6361/202450583 arXiv:2405.17608
+  Used for: the same, for hot stars.
+
+International Astronomical Union (2015). "IAU 2015 Resolution B3 on
+  Recommended Nominal Conversion Constants for Selected Solar and
+  Planetary Properties". arXiv:1510.07674
+  Used for: the radius and temperature of the Sun.
+
+Heller, R. and Barnes, R. (2013). "Exomoon Habitability Constrained by
+  Illumination and Tidal Heating". Astrobiology 13, 18-46.
+  doi:10.1089/ast.2012.0859 arXiv:1209.5323
+  Used for: how much heat life and oceans can stand, and how heat from
+  tides moves the habitable zone.
+
+Silva, L. et al. (2017). "From climate models to planetary habitability:
+  temperature constraints for complex life". International Journal of
+  Astrobiology 16, 244-265. doi:10.1017/S1473550416000215 arXiv:1604.08864
+  Used for: the temperatures that complex life can stand.
+
+Clarke, A. (2014). "The thermal limits to life on Earth". International
+  Journal of Astrobiology 13, 141-154. doi:10.1017/S1473550413000438
+  Used for: the highest temperature that any life can stand.
+
+Caplan, M. E. (2015). "Calculating the Potato Radius of Asteroids using
+  the Height of Mt. Everest". arXiv:1511.04297
+  Used for: how high mountains can be.
+
+Guimond, C. M., Rudge, J. and Shorttle, O. (2022). "Blue Marble, Stagnant
+  Lid: Could Dynamic Topography Avert a Waterworld?". The Planetary
+  Science Journal 3, 66. doi:10.3847/PSJ/ac562e arXiv:2201.05636
+  Used for: how high mountains can be.
+
+Wikipedia. "Tallest mountains in the Solar System".
+  https://en.wikipedia.org/wiki/Tallest_mountains_in_the_Solar_System
+  Used for: the heights of mountains on icy and dead worlds.
+
+World Meteorological Organization. "Levels", in the International Cloud
+  Atlas. https://cloudatlas.wmo.int/en/some-useful-concepts-levels.html
+  Used for: the heights of the cloud layers of Earth.
+
+Grassi, D. (2018). "Atmospheric Physics and Atmospheres of Solar-System
+  Bodies". In "Astrophysics of Exoplanetary Atmospheres", pages 135-199.
+  Springer. doi:10.1007/978-3-319-89701-1_4 arXiv:1804.08340
+  Used for: the clouds of Venus and Mars.
+
+Koll, D. D. B. and Abbot, D. S. (2016). "Temperature Structure and
+  Atmospheric Circulation of Dry Tidally Locked Rocky Exoplanets". The
+  Astrophysical Journal 825, 99. doi:10.3847/0004-637X/825/2/99
+  arXiv:1605.01066
+  Used for: winds on the ground.
+
+Archer, C. L. and Jacobson, M. Z. (2005). "Evaluation of global wind
+  power". Journal of Geophysical Research 110, D12110.
+  doi:10.1029/2004JD005462
+  Used for: the average wind over land on Earth.
+
+Showman, A. P., Cho, J. Y-K. and Menou, K. (2010). "Atmospheric
+  Circulation of Exoplanets". In "Exoplanets", edited by S. Seager.
+  University of Arizona Press. arXiv:0911.3170
+  Used for: winds higher up and on gas planets.
+
+PKWARE. "APPNOTE.TXT - .ZIP File Format Specification".
+  Used for: writing .pak files, which are .zip files with another name.
+
+Brightness of worlds
+--------------------
+
+Mallama, A., Krobusek, B. and Pavlov, H. (2017). "Comprehensive wide-band
+  magnitudes and albedos for the planets, with applications to exo-planets
+  and Planet Nine". Icarus 282, 19-33. doi:10.1016/j.icarus.2016.09.023
+  arXiv:1609.05048
+  Used for: how bright planets look (geometric albedo).
+
+Robinson, T. D. (2026). "Inferring and Interpreting the Visual Geometric
+  Albedo and Phase Function of Earth". The Planetary Science Journal 7,
+  12. doi:10.3847/PSJ/ae2ec6 arXiv:2507.22258
+  Used for: how bright worlds like Earth and Titan look.
+
+Haus, R. et al. (2016). "Radiative energy balance of Venus based on
+  improved models of the middle and lower atmosphere". Icarus 272,
+  178-205. doi:10.1016/j.icarus.2016.02.048
+  Used for: how much light worlds like Venus reflect (Bond albedo).
+
+Creecy, E. C. et al. (2021). "Titan's Global Radiant Energy Budget During
+  the Cassini Epoch (2004-2017)". Geophysical Research Letters 48,
+  e2021GL095356. doi:10.1029/2021GL095356
+  Used for: how much light worlds like Titan reflect.
+
+Li, L. et al. (2018). "Less absorbed solar energy and more internal heat
+  for Jupiter". Nature Communications 9, 3709.
+  doi:10.1038/s41467-018-06107-2
+  Used for: how much light planets like Jupiter reflect.
+
+Wang, X. et al. (2024). "Cassini spacecraft reveals global energy
+  imbalance of Saturn". Nature Communications 15, 5045.
+  doi:10.1038/s41467-024-48969-9
+  Used for: how much light planets like Saturn reflect.
+
+Irwin, P. G. J. et al. (2025). "The bolometric Bond albedo and energy
+  balance of Uranus". Monthly Notices of the Royal Astronomical Society
+  540, 1719-1729. doi:10.1093/mnras/staf800 arXiv:2502.18971
+  Used for: how much light planets like Uranus reflect.
+
+Pearl, J. C. and Conrath, B. J. (1991). "The albedo, effective
+  temperature, and energy balance of Neptune, as determined from Voyager
+  data". Journal of Geophysical Research 96, 18921-18930.
+  doi:10.1029/91JA01087
+  Used for: how much light planets like Neptune reflect.
+
+Hanel, R. A. et al. (1983). "Albedo, internal heat flux, and energy
+  balance of Saturn". Icarus 53, 262-285.
+  doi:10.1016/0019-1035(83)90147-1
+  Used for: how the brightness of Saturn changes with its phase, as
+  given by Heng and others below.
+
+Heng, K., Edwards, B. and Cowan, N. B. (2025). "The Albedo Problem and
+  Cloud Cover on Hot Jupiters". The Astrophysical Journal Letters 996,
+  L11. doi:10.3847/2041-8213/ae2a1f arXiv:2511.18497
+  Used for: how the brightness of gas planets changes with their phase.
+
+Mallama, A. (2017). "The Spherical Bolometric Albedo of Planet Mercury".
+  arXiv:1703.02670
+  Used for: how much light rocky worlds without air reflect.
+
+Brucker, M. J. et al. (2009). "High albedos of low inclination Classical
+  Kuiper belt objects". Icarus 201, 284-294.
+  doi:10.1016/j.icarus.2008.12.040 arXiv:0812.4290
+  Used for: how the brightness of icy and large rocky worlds without air
+  changes with their phase.
+
+Shevchenko, V. G. et al. (2019). "Phase integral of asteroids". Astronomy
+  & Astrophysics 626, A87. doi:10.1051/0004-6361/201935588
+  arXiv:1905.09827
+  Used for: how bright asteroids are, and how that changes with their
+  phase.
+
+Howett, C. J. A. et al. (2010). "Thermal inertia and bolometric Bond
+  albedo values for Mimas, Enceladus, Tethys, Dione, Rhea and Iapetus as
+  derived from Cassini/CIRS measurements". Icarus 206, 573-593.
+  doi:10.1016/j.icarus.2009.07.016
+  Used for: the brightest that icy worlds without air can be.
+
+Verbiscer, A. J. et al. (2022). "The Diverse Shapes of Dwarf Planet and
+  Large KBO Phase Curves Observed from New Horizons". The Planetary
+  Science Journal 3, 95. doi:10.3847/PSJ/ac63a6
+  Used for: the albedo of icy worlds with a trace of air.
+
+Habitable zones and habitability
+--------------------------------
+
+Kopparapu, R. K. et al. (2013). "Habitable Zones around Main-sequence
+  Stars: New Estimates". The Astrophysical Journal 765, 131.
+  doi:10.1088/0004-637X/765/2/131  arXiv:1301.6674
+  Used for: the moist greenhouse limit, and where oceans are lost to space.
+
+Kopparapu, R. K. et al. (2014). "Habitable Zones around Main-sequence
+  Stars: Dependence on Planetary Mass". The Astrophysical Journal
+  Letters 787, L29. doi:10.1088/2041-8205/787/2/L29  arXiv:1404.5292
+  Used for: the other edges of the habitable zone.
+
+Underwood, D. R., Jones, B. W. and Sleep, P. N. (2003). "The evolution
+  of habitable zones during stellar lifetimes and its implications on
+  the search for extraterrestrial life". International Journal of
+  Astrobiology 2, 289-299. doi:10.1017/S1473550404001715
+  arXiv:astro-ph/0312522
+  Used for: the first CO2 condensation limit. It is based on the next
+  source.
+
+Kasting, J. F., Whitmire, D. P. and Reynolds, R. T. (1993). "Habitable
+  Zones around Main Sequence Stars". Icarus 101, 108-128.
+  doi:10.1006/icar.1993.1010
+  Used for: the values behind the first CO2 condensation limit.
+
+Ramirez, R. M. (2018). "A More Comprehensive Habitable Zone for Finding
+  Life on Other Planets". Geosciences 8, 280.
+  doi:10.3390/geosciences8080280  arXiv:1807.09504
+  Used for: the habitable zone of stars hotter than 7200 K.
+
+Kane, S. R. and Hinkel, N. R. (2013). "On the Habitable Zones of
+  Circumbinary Planetary Systems". The Astrophysical Journal 762, 7.
+  doi:10.1088/0004-637X/762/1/7  arXiv:1211.2812
+  Used for: the combined temperature of two stars.
+
+Schulze-Makuch, D. et al. (2011). "A Two-Tiered Approach to Assessing
+  the Habitability of Exoplanets". Astrobiology 11, 1041-1052.
+  doi:10.1089/ast.2010.0592
+  Used for: the Earth Similarity Index.
+
+Planetary Habitability Laboratory, University of Puerto Rico at
+  Arecibo. https://phl.upr.edu/
+  Used for: the other habitability scores (SPH, HZD, HZC and HZA), the
+  size limits of habitable worlds, and a catalog of stars.
+
+Orbits and moons
+----------------
+
+Holman, M. J. and Wiegert, P. A. (1999). "Long-Term Stability of
+  Planets in Binary Systems". The Astronomical Journal 117, 621-628.
+  doi:10.1086/300695  arXiv:astro-ph/9809315
+  Used for: the closest stable orbit around a pair of stars, and the
+  farthest around one star of a pair.
+
+Rosario-Franco, M. et al. (2020). "Orbital Stability of Exomoons and
+  Submoons with Applications to Kepler 1625b-I". The Astronomical
+  Journal 159, 260. doi:10.3847/1538-3881/ab89a7  arXiv:2005.06521
+  Used for: how far out a moon can orbit.
+
+Canup, R. M. and Ward, W. R. (2006). "A common mass scaling for
+  satellite systems of gaseous planets". Nature 441, 834-839.
+  doi:10.1038/nature04860
+  Used for: the mass and spacing of the moons of giant planets, also in
+  the separate moon_orbits program.
+
+Heller, R. and Pudritz, R. (2015). "Water Ice Lines and the Formation of
+  Giant Moons around Super-Jovian Planets". The Astrophysical Journal 806,
+  181. doi:10.1088/0004-637X/806/2/181 arXiv:1410.5802
+  Used for: the mass of the moons of planets heavier than Jupiter.
+
+Szulagyi, J., Cilibrasi, M. and Mayer, L. (2018). "In Situ Formation of
+  Icy Moons of Uranus and Neptune". The Astrophysical Journal Letters 868,
+  L13. doi:10.3847/2041-8213/aaeed6 arXiv:1811.06574
+  Used for: the mass of the moons of ice giants.
+
+Cilibrasi, M. et al. (2021). "An N-body population synthesis framework for
+  the formation of moons around Jupiter-like planets". Monthly Notices of
+  the Royal Astronomical Society 504, 5455-5474.
+  doi:10.1093/mnras/stab1179 arXiv:2011.11513
+  Used for: how much the mass of moons varies.
+
+Ida, S. et al. (2020). "Uranian satellite formation by evolution of a
+  water vapour disk generated by a giant impact". Nature Astronomy 4,
+  880-885. doi:10.1038/s41550-020-1049-8 arXiv:2003.13582
+  Used for: the spacing of moons, and which moons of ice giants are the
+  heaviest.
+
+Fujii, Y. I., Ogihara, M. and Hori, Y. (2026). "Different architecture of
+  Jupiter and Saturn satellite systems from magnetospheric cavity
+  formation". Nature Astronomy 10, 800-808. doi:10.1038/s41550-026-02820-x
+  Used for: which planets get several large moons and which only one or
+  two.
+
+Ogihara, M. and Ida, S. (2012). "N-body Simulations of Satellite Formation
+  around Giant Planets: Origin of Orbital Configuration of the Galilean
+  Moons". The Astrophysical Journal 753, 60.
+  doi:10.1088/0004-637X/753/1/60 arXiv:1205.0301
+  Used for: moons in resonance, such as Io, Europa and Ganymede.
+
+Crida, A. and Charnoz, S. (2012). "Formation of Regular Satellites from
+  Ancient Massive Rings in the Solar System". Science 338, 1196-1199.
+  doi:10.1126/science.1226477
+  Used for: small moons inside the orbit of a large one.
+
+Elser, S. et al. (2011). "How common are Earth-Moon planetary systems?".
+  Icarus 214, 357-365. doi:10.1016/j.icarus.2011.05.025 arXiv:1105.4616
+  Used for: how many rocky planets have a large moon.
+
+Barr, A. C. and Bruck Syal, M. (2017). "Formation of Massive Rocky
+  Exomoons by Giant Impact". Monthly Notices of the Royal Astronomical
+  Society, stx078. doi:10.1093/mnras/stx078 arXiv:1701.02705
+  Used for: how heavy the moon of a rocky planet can be.
+
+Nakajima, M. et al. (2022). "Large planets may not form fractionally large
+  moons". Nature Communications 13, 568. doi:10.1038/s41467-022-28063-8
+  Used for: why heavy rocky and icy planets only have light moons.
+
+Arakawa, S., Hyodo, R. and Genda, H. (2019). "Early formation of moons
+  around large trans-Neptunian objects via giant impacts". Nature
+  Astronomy 3, 802-807. doi:10.1038/s41550-019-0797-9 arXiv:1906.10833
+  Used for: the moons of icy dwarf planets.
+
+Barnes, J. W. and O'Brien, D. P. (2002). "Stability of Satellites around
+  Close-in Extrasolar Giant Planets". The Astrophysical Journal 575,
+  1087-1093. doi:10.1086/341477 arXiv:astro-ph/0205035
+  Used for: how tides move moons, and which moons are lost.
+
+Patel, S. D. et al. (2026). "Tidally Torn: Why the Most Common Stars May
+  Lack Large, Habitable-zone Moons". The Astronomical Journal 171, 11.
+  doi:10.3847/1538-3881/ae1b8c arXiv:2511.03625
+  Used for: why planets close to small stars lose large moons.
+
+Lainey, V. et al. (2009). "Strong tidal dissipation in Io and Jupiter from
+  astrometric observations". Nature 459, 957-959. doi:10.1038/nature08108
+  Used for: how strongly tides work on hot moons, and checking the heat
+  of Io.
+
+Heat from tides
+---------------
+
+Barr, A. C., Dobos, V. and Kiss, L. L. (2018). "Interior structures and
+  tidal heating in the TRAPPIST-1 planets". Astronomy & Astrophysics 613,
+  A37. doi:10.1051/0004-6361/201731992 arXiv:1712.05641
+  Used for: the properties of rock and ice, and how they lose heat.
+
+Henning, W. G., O'Connell, R. J. and Sasselov, D. D. (2009). "Tidally
+  Heated Terrestrial Exoplanets: Viscoelastic Response Models". The
+  Astrophysical Journal 707, 1000-1015. doi:10.1088/0004-637X/707/2/1000
+  arXiv:0912.1907
+  Used for: how tides heat rock.
+
+Dobos, V. and Turner, E. L. (2015). "Viscoelastic Models of Tidally Heated
+  Exomoons". The Astrophysical Journal 804, 41.
+  doi:10.1088/0004-637X/804/1/41 arXiv:1502.07090
+  Used for: how tides heat rock.
+
+Beuthe, M. (2015). "Tidal Love numbers of membrane worlds: Europa, Titan,
+  and Co.". Icarus 258, 239-266. doi:10.1016/j.icarus.2015.06.008
+  arXiv:1504.04574
+  Used for: how tides heat a shell of ice over an ocean.
+
+Leconte, J. et al. (2010). "Is tidal heating sufficient to explain bloated
+  exoplanets? Consistent calculations accounting for finite initial
+  eccentricity". Astronomy & Astrophysics 516, A64.
+  doi:10.1051/0004-6361/201014337 arXiv:1004.0463
+  Used for: heat from tides on very eccentric orbits.
+
+Solomatov, V. S. and Moresi, L.-N. (2000). "Scaling of time-dependent
+  stagnant lid convection: Application to small-scale convection on Earth
+  and other terrestrial planets". Journal of Geophysical Research 105,
+  21795-21817. doi:10.1029/2000JB900197
+  Used for: the heat that moving rock carries.
+
+Mordasini, C. et al. (2012). "Characterization of exoplanets from their
+  formation. II. The planetary mass-radius relationship". Astronomy &
+  Astrophysics 547, A112. doi:10.1051/0004-6361/201118464 arXiv:1206.3303
+  Used for: heat from the decay of elements in rock.
+
+Choblet, G. et al. (2017). "Powering prolonged hydrothermal activity
+  inside Enceladus". Nature Astronomy 1, 841-847.
+  doi:10.1038/s41550-017-0289-8
+  Used for: the loose rock inside small icy moons.
+
+Petrenko, V. F. and Whitworth, R. W. (1999). "Physics of Ice". Oxford
+  University Press. doi:10.1093/acprof:oso/9780198518945.001.0001
+  Used for: how well ice conducts heat.
+
+Barnes, R. et al. (2009). "Tidal Limits to Planetary Habitability". The
+  Astrophysical Journal Letters 700, L30-L33.
+  doi:10.1088/0004-637X/700/1/L30 arXiv:0906.1785
+  Used for: how much heat from tides life can stand.
+
+Park, R. S. et al. (2025). "Io's tidal response precludes a shallow magma
+  ocean". Nature 638, 69-73. doi:10.1038/s41586-024-08442-5
+  Used for: checking the heat of Io.
+
+Levin, S. M. et al. (2026). "Europa's ice thickness and subsurface
+  structure characterized by the Juno microwave radiometer". Nature
+  Astronomy 10, 84-91. doi:10.1038/s41550-025-02718-0
+  Used for: checking the ice of Europa.
+
+Miles, G. et al. (2025). "Endogenic heat at Enceladus' north pole".
+  Science Advances 11, eadx4338. doi:10.1126/sciadv.adx4338
+  Used for: checking the heat and ice of Enceladus.
+
+Lainey, V. et al. (2024). "A recently formed ocean inside Saturn's moon
+  Mimas". Nature 626, 280-282. doi:10.1038/s41586-023-06975-9
+  Used for: checking the ice of Mimas.
+
+Dwarf planets
+-------------
+
+Stern, S. A. and Levison, H. F. (2002). "Regarding the Criteria for
+  Planethood and Proposed Planetary Classification Schemes".
+  Highlights of Astronomy 12, 205-213. doi:10.1017/S1539299600013289
+  Used for: an earlier test that told planets from dwarf planets, still
+  used when choosing what a world is made of.
+
+Margot, J.-L., Gladman, B. and Yang, T. (2024). "Quantitative Criteria for
+  Defining Planets". The Planetary Science Journal 5, 159.
+  doi:10.3847/PSJ/ad55f3 arXiv:2407.07590
+  Used for: telling planets from dwarf planets.
+
+SpaceEngine. Catalogs that it exported, and its classes of planets.
+  https://spaceengine.org/
+  Used for: how large dwarf planets are.
+
+Asteroid and Kuiper belts
+-------------------------
+
+Morrison, S. and Malhotra, R. (2015). "Planetary Chaotic Zone Clearing:
+  Destinations and Timescales". The Astrophysical Journal 799, 41.
+  doi:10.1088/0004-637X/799/1/41 arXiv:1411.1378
+  Used for: how wide a planet clears its orbit.
+
+Martin, R. G. and Livio, M. (2013). "On the formation and evolution of
+  asteroid belts and their potential significance for life". Monthly
+  Notices of the Royal Astronomical Society: Letters 428, L11-L15.
+  doi:10.1093/mnrasl/sls003 arXiv:1211.0023
+  Used for: where asteroid belts form.
+
+Malhotra, R., Duncan, M. and Levison, H. (2000). "Dynamics of the Kuiper
+  Belt". arXiv:astro-ph/9901155
+  Used for: why there are no belts between gas planets.
+
+Sibthorpe, B. et al. (2018). "Analysis of the Herschel DEBRIS Sun-like
+  star sample". Monthly Notices of the Royal Astronomical Society 475,
+  3046-3064. doi:10.1093/mnras/stx3188 arXiv:1803.00072
+  Used for: the distances and masses of Kuiper belts.
+
+Matra, L. et al. (2025). "REsolved ALMA and SMA Observations of Nearby
+  Stars (REASONS): A population of 74 resolved planetesimal belts at
+  millimetre wavelengths". Astronomy & Astrophysics 693, A151.
+  doi:10.1051/0004-6361/202451397 arXiv:2501.09058
+  Used for: the widths and tilts of belts.
+
+Wyatt, M. C. et al. (2007). "Steady State Evolution of Debris Disks around
+  A Stars". The Astrophysical Journal 663, 365-382. doi:10.1086/518404
+  arXiv:astro-ph/0703608
+  Used for: how belts grind themselves down.
+
+Benz, W. and Asphaug, E. (1999). "Catastrophic Disruptions Revisited".
+  Icarus 142, 5-20. doi:10.1006/icar.1999.6204 arXiv:astro-ph/9907117
+  Used for: the strength of rock and ice.
+
+Krivov, A. V. and Wyatt, M. C. (2021). "Solution to the debris disc mass
+  problem: planetesimals are born small?". Monthly Notices of the Royal
+  Astronomical Society 500, 718-735. doi:10.1093/mnras/staa2385
+  arXiv:2008.07406
+  Used for: the largest mass a belt can have.
+
+Raymond, S. N. and Nesvorny, D. (2022). "Origin and Dynamical Evolution of
+  the Asteroid Belt". In "Vesta and Ceres", pages 227-249. Cambridge
+  University Press. doi:10.1017/9781108856324.019 arXiv:2012.07932
+  Used for: how little is left of asteroid belts.
+
+Bottke, W. F. et al. (2005). "The fossilized size distribution of the main
+  asteroid belt". Icarus 175, 111-140. doi:10.1016/j.icarus.2004.10.026
+  Used for: the number of asteroids of each size.
+
+Petit, J.-M. et al. (2023). "The Hot Main Kuiper Belt Size Distribution
+  from OSSOS". The Astrophysical Journal Letters 947, L4.
+  doi:10.3847/2041-8213/acc525 arXiv:2309.01530
+  Used for: the number of Kuiper belt objects of each size.
+
+DeMeo, F. E. and Carry, B. (2013). "The taxonomic distribution of
+  asteroids from multi-filter all-sky photometric surveys". Icarus 226,
+  723-741. doi:10.1016/j.icarus.2013.06.027 arXiv:1307.2424
+  Used for: the types, densities and albedos of asteroids.
+
+Grundy, W. M. et al. (2019). "The mutual orbit, mass, and density of
+  transneptunian binary G!kun||'homdima (229762 2007 UK126)". Icarus 334,
+  30-38. doi:10.1016/j.icarus.2018.12.037
+  Used for: which bodies in belts have holes inside.
+
+Pitjeva, E. V. and Pitjev, N. P. (2018). "Masses of the Main Asteroid Belt
+  and the Kuiper Belt from the Motions of Planets and Spacecraft".
+  Astronomy Letters 44, 554-566. doi:10.1134/S1063773718090050
+  arXiv:1811.05191
+  Used for: the masses of the belts of the Solar System.
+
+Malhotra, R. and Wang, X. (2017). "Eccentricity distribution in the main
+  asteroid belt". Monthly Notices of the Royal Astronomical Society 465,
+  4381-4389. doi:10.1093/mnras/stw3009 arXiv:1611.05826
+  Used for: the orbits of asteroids.
+
+Pravec, P., Harris, A. W. and Michalowski, T. (2002). "Asteroid
+  Rotations". In "Asteroids III", pages 113-122. University of Arizona
+  Press. doi:10.2307/j.ctv1v7zdn4.15
+  Used for: how fast asteroids rotate.
+
+Comets
+------
+
+Rocher, P. (2007). "Database of the orbital elements of comets". IMCCE,
+  Bureau des Longitudes, Paris. VizieR catalogue B/comets, version of
+  2024-09-22.
+  Used for: the orbits of real comets, and checking that the orbits of
+  made-up ones are like them. The data may be used freely if the Bureau
+  des Longitudes and P. Rocher are cited.
+
+Nesvorny, D. et al. (2017). "Origin and Evolution of Short-Period Comets".
+  The Astrophysical Journal 845, 27. doi:10.3847/1538-4357/aa7cf6
+  arXiv:1706.07447
+  Used for: where short-period comets come from.
+
+Wyatt, M. C. et al. (2017). "How to design a planetary system for
+  different scattering outcomes: giant impact sweet spot, maximizing
+  exocomets, scattered discs". Monthly Notices of the Royal Astronomical
+  Society 464, 3385-3407. doi:10.1093/mnras/stw2633 arXiv:1610.00714
+  Used for: which planets make a cloud of far comets, and how planets
+  change the orbits of comets.
+
+Boe, B. et al. (2019). "The orbit and size-frequency distribution of long
+  period comets observed by Pan-STARRS1". Icarus 333, 252-272.
+  doi:10.1016/j.icarus.2019.05.034 arXiv:1905.13458
+  Used for: the orbits and sizes of long-period comets.
+
+Hopkins, M. J., Bannister, M. T. and Lintott, C. (2025). "Predicting
+  Interstellar Object Chemodynamics with Gaia". The Astronomical Journal
+  169, 78. doi:10.3847/1538-3881/ad9eb3 arXiv:2402.04904
+  Used for: the speeds of interstellar comets.
+
+Snodgrass, C. et al. (2011). "The size distribution of Jupiter Family
+  comet nuclei". Monthly Notices of the Royal Astronomical Society 414,
+  458-469. doi:10.1111/j.1365-2966.2011.18406.x arXiv:1101.4228
+  Used for: the sizes of short-period comets.
+
+Knight, M. M., Kokotanekova, R. and Samarasinha, N. H. (2024). "Physical
+  and Surface Properties of Comet Nuclei from Remote Observations". In
+  "Comets III". University of Arizona Press.
+  doi:10.2458/azu_uapress_9780816553631-ch012 arXiv:2304.09309
+  Used for: the albedos of comets, and the sizes and days of real ones.
+
+Groussin, O. et al. (2019). "The Thermal, Mechanical, Structural, and
+  Dielectric Properties of Cometary Nuclei After Rosetta". Space Science
+  Reviews 215, 29. doi:10.1007/s11214-019-0594-x arXiv:1905.01156
+  Used for: the densities of comets.
+
+Jewitt, D. (2015). "Color Systematics of Comets and Related Bodies". The
+  Astronomical Journal 150, 201. doi:10.1088/0004-6256/150/6/201
+  arXiv:1510.07069
+  Used for: the color of dust tails.
+
+Strom, P. A. et al. (2020). "Exocomets from a Solar System Perspective".
+  Publications of the Astronomical Society of the Pacific 132, 101001.
+  doi:10.1088/1538-3873/aba6a0 arXiv:2007.09155
+  Used for: why gas tails are blue.
+
+Rousselot, P. et al. (2024). "12CO+ and 13CO+ fluorescence models for
+  measuring the 12C/13C isotopic ratio in comets". Astronomy &
+  Astrophysics 683, A50. doi:10.1051/0004-6361/202348027 arXiv:2311.05700
+  Used for: the exact blue of gas tails.
+
+Cochran, A. L. and McKay, A. J. (2018). "Strong CO+ and N2+ Emission in
+  Comet C/2016 R2 (Pan-STARRS)". The Astrophysical Journal Letters 854,
+  L10. doi:10.3847/2041-8213/aaab57 arXiv:1801.01199
+  Used for: comets that are bright blue far from their star.
+
+Aravind, K. and Ganesh, S. (2024). "Optical Spectroscopy of Comets".
+  Bulletin de la Societe Royale des Sciences de Liege, 102-111.
+  doi:10.25518/0037-9565.11613 arXiv:2311.10493
+  Used for: how close to a star comets show sodium.
+
+Bischoff, R. and Mugrauer, M. (2021). "Follow-up spectroscopy of comet
+  C/2020 F3 (NEOWISE)". Astronomische Nachrichten 342, 833-839.
+  doi:10.1002/asna.202113961 arXiv:2105.02193
+  Used for: the sodium of comet NEOWISE.
+
+Borsovszky, J. et al. (2021). "Photodissociation of dicarbon: How nature
+  breaks an unusual multiple bond". Proceedings of the National Academy of
+  Sciences 118, e2113315118. doi:10.1073/pnas.2113315118
+  Used for: why the head of a comet can be green but not its tail.
+
+Cochran, A. L., Barker, E. S. and Gray, C. L. (2012). "Thirty years of
+  cometary spectroscopy from McDonald Observatory". Icarus 218, 144-168.
+  doi:10.1016/j.icarus.2011.12.010 arXiv:1112.4770
+  Used for: how many comets are not green.
+
+Jewitt, D. et al. (2020). "The Nucleus of Interstellar Comet 2I/Borisov".
+  The Astrophysical Journal Letters 888, L23. doi:10.3847/2041-8213/ab621b
+  arXiv:1912.05422
+  Used for: the size of 2I/Borisov.
+
+Seligman, D. Z. et al. (2025). "Discovery and Preliminary Characterization
+  of a Third Interstellar Object: 3I/ATLAS". The Astrophysical Journal
+  Letters 989, L36. doi:10.3847/2041-8213/adf49a arXiv:2507.02757
+  Used for: the orbit of 3I/ATLAS.
+
+Hui, M.-T. et al. (2026). "Nucleus and Postperihelion Activity of
+  Interstellar Object 3I/ATLAS Observed by the Hubble Space Telescope".
+  The Astrophysical Journal Letters 999, L37. doi:10.3847/2041-8213/ae471c
+  arXiv:2601.21569
+  Used for: the size of 3I/ATLAS.
+
+Minor Planet Center. "Designations".
+  https://docs.minorplanetcenter.net/mpc-ops-docs/designations/
+  Used for: the names of comets.
+
+Planetary rings
+---------------
+
+Tiscareno, M. S. et al. (2013). "Compositions and Origins of Outer
+  Planet Systems: Insights from the Roche Critical Density". The
+  Astrophysical Journal Letters 765, L28.
+  doi:10.1088/2041-8205/765/2/L28
+  Used for: how far out rings can reach.
+
+Hedman, M. M. (2015). "Why Are Dense Planetary Rings Only Found between
+  8 and 20 AU?". The Astrophysical Journal Letters 801, L33.
+  doi:10.1088/2041-8205/801/2/L33
+  Used for: where dense rings are likely.
+
+Murphy, D. M. and Koop, T. (2005). "Review of the vapour pressures of
+  ice and supercooled water for atmospheric applications". Quarterly
+  Journal of the Royal Meteorological Society 131, 1539-1565.
+  doi:10.1256/qj.04.94
+  Used for: whether rings are made of ice or rock.
+
+Schlichting, H. E. and Chang, P. (2011). "Warm Saturns: On the Nature
+  of Rings around Extrasolar Planets That Reside inside the Ice Line".
+  The Astrophysical Journal 734, 117. doi:10.1088/0004-637X/734/2/117
+  Used for: rocky rings on planets close to their star.
+
+Umetani, T., Aizawa, M., Ezoe, Y. and Ishisaki, Y. (2024). "Search for
+  exoplanetary ring systems with TESS". Publications of the
+  Astronomical Society of Japan 77, 86-104. doi:10.1093/pasj/psae101
+  Used for: how rare big rings are close to a star.
+
+Sicardy, B. et al. (2024). "Stellar occultations by trans-Neptunian
+  objects". The Astronomy and Astrophysics Review 32, 6.
+  doi:10.1007/s00159-024-00156-x  arXiv:2411.07026
+  Used for: the rings of small worlds.
+
+Morgado, B. E. et al. (2023). "A dense ring of the trans-Neptunian
+  object Quaoar outside its Roche limit". Nature 614, 239-243.
+  doi:10.1038/s41586-022-05629-6
+  Used for: the rings of small worlds.
+
+Wisdom, J. (1980). "The resonance overlap criterion and the onset of
+  stochastic behavior in the restricted three-body problem". The
+  Astronomical Journal 85, 1122. doi:10.1086/112778
+  Used for: the gaps that moons clear in rings.
+
+NASA Planetary Data System, Ring-Moon Systems Node.
+  https://pds-rings.seti.org
+  Used for: the real rings of Saturn, Uranus, Neptune and Jupiter.
+
+de Pater, I. et al. (2018). "The Rings of Jupiter". In "Planetary Ring
+  Systems", edited by M. S. Tiscareno and C. D. Murray. Cambridge
+  University Press. doi:10.1017/9781316286791.006  arXiv:1707.00806
+  Used for: Jupiter's rings.
+
+Filacchione, G. et al. (2013). "The Radial Distribution of Water Ice
+  and Chromophores across Saturn's System". The Astrophysical Journal
+  766, 76. doi:10.1088/0004-637X/766/2/76  arXiv:1301.6611
+  Used for: the color of Saturn's rings.
+
+Stars
+-----
+
+Mamajek, E. "A Modern Mean Dwarf Stellar Color and Effective
+  Temperature Sequence", version 2022.04.16.
+  https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt
+  Used for: main sequence stars and brown dwarfs.
+
+Pecaut, M. J. and Mamajek, E. E. (2013). "Intrinsic Colors,
+  Temperatures, and Bolometric Corrections of Pre-main-sequence
+  Stars". The Astrophysical Journal Supplement Series 208, 9.
+  doi:10.1088/0067-0049/208/1/9  arXiv:1307.2657
+  Used for: the paper behind Mamajek's table.
+
+Lang, K. R. (1992). "Astrophysical Data: Planets and Stars". Springer.
+  doi:10.1007/978-1-4684-0640-5
+  Used for: temperatures of giants, Wolf-Rayet stars and others.
+
+Planck Collaboration (2020). "Planck 2018 results. VI. Cosmological
+  parameters". Astronomy & Astrophysics 641, A6.
+  doi:10.1051/0004-6361/201833910  arXiv:1807.06209
+  Used for: the age of the universe (13.8 billion years), which is the
+  highest age a star can have.
+
+Gliese, W. and Jahreiss, H. (1991). "Preliminary Version of the Third
+  Catalogue of Nearby Stars". Astronomisches Rechen-Institut,
+  Heidelberg. VizieR catalogue V/70A.
+  Used for: the types and brightness of some companion stars.
+
+Raghavan, D. et al. (2010). "A Survey of Stellar Families: Multiplicity
+  of Solar-type Stars". The Astrophysical Journal Supplement Series
+  190, 1-42. doi:10.1088/0067-0049/190/1/1  arXiv:1007.0414
+  Used for: the type of the star HD 102365 B.
+
+Gaia Collaboration, Vallenari, A. et al. (2023). "Gaia Data Release 3.
+  Summary of the content and survey properties". Astronomy &
+  Astrophysics 674, A1. doi:10.1051/0004-6361/202243940
+  arXiv:2208.00211  VizieR catalogue I/355.
+  Used for: positions, distances and brightness of companion stars in
+  the star file for Celestia.
+
+Mason, B. D. et al. (2001, updated since). "The 2001 US Naval
+  Observatory Double Star CD-ROM. I. The Washington Double Star
+  Catalog". The Astronomical Journal 122, 3466-3471.
+  doi:10.1086/323920  VizieR catalogue B/wds.
+  Used for: where the companions of GJ 2005 and Antares are, and the
+  brightness of GJ 2005, in the star file for Celestia.
+
+Skrutskie, M. F. et al. (2006). "The Two Micron All Sky Survey (2MASS)".
+  The Astronomical Journal 131, 1163-1183. doi:10.1086/498708
+  VizieR catalogue II/246.
+  Used for: the position of GJ 2005 in the star file for Celestia.
+
+Koenig, B. et al. (2002). "Direct detection of the companion of Chi 1
+  Orionis". Astronomy & Astrophysics 394, L43-L46.
+  doi:10.1051/0004-6361:20021377 arXiv:astro-ph/0209404
+  Used for: Chi 1 Orionis B in the star file for Celestia.
+
+Koehler, R., Ratzka, T. and Leinert, C. (2012). "Orbits and masses in
+  the multiple system LHS 1070". Astronomy & Astrophysics 541, A29.
+  doi:10.1051/0004-6361/201118707 arXiv:1203.6270
+  Used for: the distance and types of GJ 2005, which is another name for
+  LHS 1070, in the star file for Celestia.
+
+Baade, R. and Reimers, D. (2007). "Multi-component absorption lines in
+  the HST spectra of alpha Scorpii B". Astronomy & Astrophysics 474,
+  229-237. doi:10.1051/0004-6361:20077308
+  Used for: the type and brightness of Antares B, as given by Wikipedia.
+
+Kudritzki, R. P. and Reimers, D. (1978). "On the absolute scale of
+  mass-loss in red giants. II". Astronomy & Astrophysics 70, 227.
+  Used for: the temperature of Antares B, as given by Wikipedia.
+
+SolStation. http://www.solstation.com/stars.htm
+  Used for: nearby stars, along with Wikipedia and research papers
+  that were not recorded.
+
+Metallicities of real stars
+---------------------------
+
+Soubiran, C., Brouillet, N. and Casamiquela, L. (2022). "Assessment of
+  [Fe/H] determinations for FGK stars in spectroscopic surveys". Astronomy &
+  Astrophysics 663, A4. doi:10.1051/0004-6361/202142409 arXiv:2112.07545
+  Used for: most of these stars.
+
+Soubiran, C. et al. (2024). "Gaia FGK benchmark stars: Fundamental Teff and
+  log g of the third version". Astronomy & Astrophysics 682, A145.
+  doi:10.1051/0004-6361/202347136 arXiv:2310.11302
+  Used for: Aldebaran and Procyon.
+
+Soubiran, C. et al. (2016). "The PASTEL catalogue: 2016 version". Astronomy
+  & Astrophysics 591, A118. doi:10.1051/0004-6361/201628497 arXiv:1605.07384
+  Used for: Canopus, and the values that Soubiran et al. (2022) averaged.
+
+Mann, A. W. et al. (2015). "How to Constrain Your M Dwarf: Measuring
+  Effective Temperature, Bolometric Luminosity, Mass, and Radius". The
+  Astrophysical Journal 804, 64. doi:10.1088/0004-637X/804/1/64
+  arXiv:1501.01635
+  Used for: red dwarfs.
+
+Neves, V. et al. (2014). "Metallicity of M dwarfs. IV. A high-precision
+  [Fe/H] and Teff technique from high-resolution optical spectra for M
+  dwarfs". Astronomy & Astrophysics 568, A121.
+  doi:10.1051/0004-6361/201424139 arXiv:1406.6127
+  Used for: red dwarfs.
+
+Rojas-Ayala, B. et al. (2012). "Metallicity and Temperature Indicators in M
+  Dwarf K-band Spectra: Testing New and Updated Calibrations with
+  Observations of 133 Solar Neighborhood M Dwarfs". The Astrophysical
+  Journal 748, 93. doi:10.1088/0004-637X/748/2/93 arXiv:1112.4567
+  Used for: red dwarfs.
+
+Schweitzer, A. et al. (2019). "The CARMENES search for exoplanets around M
+  dwarfs: Different roads to radii and masses of the target stars".
+  Astronomy & Astrophysics 625, A68. doi:10.1051/0004-6361/201834965
+  arXiv:1904.03231
+  Used for: red dwarfs.
+
+Kervella, P. et al. (2016). "The red dwarf pair GJ65 AB: inflated, spinning
+  twins of Proxima". Astronomy & Astrophysics 593, A127.
+  doi:10.1051/0004-6361/201628631 arXiv:1607.04351
+  Used for: Luyten 726-8 A and B.
+
+Rajpurohit, A. S. et al. (2012). "The very low mass multiple system LHS
+  1070. A testbed for model atmospheres for the lower end of the main
+  sequence". Astronomy & Astrophysics 545, A85.
+  doi:10.1051/0004-6361/201219029 arXiv:1208.0452
+  Used for: GJ 2005 A, B and C.
+
+Bonomo, A. S. et al. (2023). "Cold Jupiters and improved masses in 38 Kepler
+  and K2 small planet systems from 3661 HARPS-N radial velocities. No excess
+  of cold Jupiters in small planet systems". Astronomy & Astrophysics 677,
+  A33. doi:10.1051/0004-6361/202346211 arXiv:2304.05773
+  Used for: Kepler-22.
+
+Fulton, B. J. and Petigura, E. A. (2018). "The California-Kepler Survey.
+  VII. Precise Planet Radii Leveraging Gaia DR2 Reveal the Stellar Mass
+  Dependence of the Planet Radius Gap". The Astronomical Journal 156, 264.
+  doi:10.3847/1538-3881/aae828 arXiv:1805.01453
+  Used for: Kepler-11 and Kepler-174.
+
+Borucki, W. J. et al. (2013). "Kepler-62: A Five-Planet System with Planets
+  of 1.4 and 1.6 Earth Radii in the Habitable Zone". Science 340, 587-590.
+  doi:10.1126/science.1234702 arXiv:1304.7387
+  Used for: Kepler-62.
+
+Ballard, S. et al. (2013). "Exoplanet Characterization by Proxy: A
+  Transiting 2.15 R_Earth Planet near the Habitable Zone of the Late K Dwarf
+  Kepler-61". The Astrophysical Journal 773, 98.
+  doi:10.1088/0004-637X/773/2/98 arXiv:1304.6726
+  Used for: Kepler-61.
+
+Torres, G. et al. (2015). "Validation of 12 Small Kepler Transiting Planets
+  in the Habitable Zone". The Astrophysical Journal 800, 99.
+  doi:10.1088/0004-637X/800/2/99 arXiv:1501.01101
+  Used for: Kepler-186 and Kepler-296.
+
+Morton, T. D. et al. (2016). "False Positive Probabilities for All Kepler
+  Objects of Interest: 1284 Newly Validated Planets and 428 Likely False
+  Positives". The Astrophysical Journal 822, 86.
+  doi:10.3847/0004-637X/822/2/86 arXiv:1605.02825
+  Used for: Kepler-283 and Kepler-298.
+
+Erspamer, D. and North, P. (2003). "Automated spectroscopic abundances of A
+  and F-type stars using echelle spectrographs. II. Abundances of 140 A-F
+  stars from ELODIE and CORALIE". Astronomy & Astrophysics 398, 1121-1135.
+  doi:10.1051/0004-6361:20021711 arXiv:astro-ph/0210065
+  Used for: Altair and Beta Cassiopeiae.
+
+Holmberg, J., Nordstrom, B. and Andersen, J. (2009). "The Geneva-Copenhagen
+  survey of the solar neighbourhood. III. Improved distances, ages, and
+  kinematics". Astronomy & Astrophysics 501, 941-947.
+  doi:10.1051/0004-6361/200811191 arXiv:0811.3982
+  Used for: Iota Leonis.
+
+Bond, H. E. et al. (2017). "The Sirius System and Its Astrophysical Puzzles:
+  Hubble Space Telescope and Ground-based Astrometry". The Astrophysical
+  Journal 840, 70. doi:10.3847/1538-4357/aa6af8 arXiv:1703.10625
+  Used for: Sirius.
+
+Ochsenbein, F., Bauer, P. and Marcout, J. (2000). "The VizieR database of
+  astronomical catalogues". Astronomy and Astrophysics Supplement Series
+  143, 23-32. doi:10.1051/aas:2000169
+  Used for: looking up these values. This research has made use of the
+  VizieR catalogue access tool, CDS, Strasbourg, France (DOI:
+  10.26093/cds/vizier), through its copy at the Harvard-Smithsonian Center
+  for Astrophysics.
+
+Christiansen, J. L. et al. (2025). "The NASA Exoplanet Archive and Exoplanet
+  Follow-up Observing Program: Data, Tools, and Usage". The Planetary
+  Science Journal 6, 186. doi:10.3847/PSJ/ade3c2 arXiv:2506.03299
+  Used for: looking up these values. This research has made use of the NASA
+  Exoplanet Archive, which is operated by the California Institute of
+  Technology, under contract with the National Aeronautics and Space
+  Administration under the Exoplanet Exploration Program.
+
+Planets of real stars
+---------------------
+
+Anglada-Escude, G. et al. (2014). "Two planets around Kapteyn's star: a cold
+  and a temperate super-Earth orbiting the nearest halo red dwarf". Monthly
+  Notices of the Royal Astronomical Society: Letters 443, L89-L93.
+  doi:10.1093/mnrasl/slu076 arXiv:1406.0818
+  Used for: the mass of Kapteyn c.
+
+Neveu-VanMalle, M. et al. (2014). "WASP-94 A and B planets: hot-Jupiter
+  cousins in a twin-star system". Astronomy & Astrophysics 572, A49.
+  doi:10.1051/0004-6361/201424744  arXiv:1409.7566
+  Used for: making planets around both stars of a wide pair.
+
+The Solar System
+----------------
+
+NASA/JPL Solar System Dynamics. https://ssd.jpl.nasa.gov/
+  Used for: masses of the planets and moons, and most orbits.
+
+NASA Planetary Fact Sheets.
+  https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+  Used for: axial tilts.
+
+Simon, J.-L. et al. (2013). "New analytical planetary theories
+  VSOP2013 and TOP2013". Astronomy & Astrophysics 557, A49.
+  doi:10.1051/0004-6361/201321843
+  Used for: Pluto's orbit.
+
+Hauck, S. A. et al. (2013). "The curious case of Mercury's internal
+  structure". Journal of Geophysical Research: Planets 118, 1204-1220.
+  doi:10.1002/jgre.20091
+  Used for: Mercury's core.
+
+Shah, O. et al. (2022). "Possible Chemical Composition And Interior
+  Structure Models Of Venus Inferred From Numerical Modelling". The
+  Astrophysical Journal 926, 217. doi:10.3847/1538-4357/ac410d
+  arXiv:2112.03225
+  Used for: the cores of Venus and Earth.
+
+Viswanathan, V. et al. (2019). "Observational Constraint on the Radius
+  and Oblateness of the Lunar Core-Mantle Boundary". Geophysical
+  Research Letters 46, 7295-7303. doi:10.1029/2019GL082677
+  Used for: the Moon's core.
+
+Khan, A. et al. (2023). "Evidence for a liquid silicate layer atop the
+  Martian core". Nature 622, 718-723. doi:10.1038/s41586-023-06586-4
+  Used for: the core of Mars.
+
+Park, R. S. et al. (2016). "A partially differentiated interior for
+  (1) Ceres deduced from its gravity field and shape". Nature 537,
+  515-517. doi:10.1038/nature18955
+  Used for: the mass of Ceres.
+
+Castillo-Rogez, J. C. et al. (2020). "Ceres: Astrobiological Target
+  and Possible Ocean World". Astrobiology 20, 269-291.
+  doi:10.1089/ast.2018.1999
+  Used for: the ice in Ceres. The paper takes that figure from McCord,
+  T. B. and Sotin, C. (2005), "Ceres: Evolution and current state",
+  doi:10.1029/2004JE002244.
+
+Schorghofer, N. et al. (2016). "The permanently shadowed regions of
+  dwarf planet Ceres". Geophysical Research Letters 43, 6783-6789.
+  doi:10.1002/2016GL069368
+  Used for: the axial tilt of Ceres.
+
+Ziv, M. et al. (2024). "Characterizing Jupiter's interior using
+  machine learning reveals four key structures". Astronomy &
+  Astrophysics 692, A251. doi:10.1051/0004-6361/202452383
+  arXiv:2412.01611
+  Used for: Jupiter's rock, metal and ice.
+
+Mankovich, C. R. and Fuller, J. (2021). "A diffuse core in Saturn
+  revealed by ring seismology". Nature Astronomy 5, 1103-1109.
+  doi:10.1038/s41550-021-01448-3  arXiv:2104.13385
+  Used for: Saturn's rock, metal and ice.
+
+Morf, L. and Helled, R. (2025). "Icy or rocky? Convective or stable?
+  New interior models of Uranus and Neptune". Astronomy &
+  Astrophysics 704, A183. doi:10.1051/0004-6361/202556911
+  arXiv:2510.00175
+  Used for: the gas in Uranus and Neptune.
+
+Anderson, J. D. et al. (2001). "Io's gravity field and interior
+  structure". Journal of Geophysical Research: Planets 106,
+  32963-32969. doi:10.1029/2000JE001367
+  Used for: Io's core.
+
+Kuskov, O. L. and Kronrod, V. A. (2005). "Internal structure of Europa
+  and Callisto". Icarus 177, 550-569.
+  doi:10.1016/j.icarus.2005.04.014
+  Used for: the ice in Callisto and Ganymede.
+
+Soderlund, K. M. et al. (2020). "Ice-Ocean Exchange Processes in the
+  Jovian and Saturnian Satellites". Space Science Reviews 216, 80.
+  doi:10.1007/s11214-020-00706-6
+  Used for: Europa, Titan and Ganymede's core.
+
+Kimura, J. "Icy Worlds: Moons and Dwarf Planets". Oxford Research
+  Encyclopedia of Planetary Science.
+  doi:10.1093/acrefore/9780190647926.013.87  arXiv:2511.18776
+  Used for: Rhea, Titania, Ariel and Triton.
+
+McKinnon, W. B. et al. (2017). "Origin of the Pluto-Charon system:
+  Constraints from the New Horizons flyby". Icarus 287, 2-11.
+  doi:10.1016/j.icarus.2016.11.019
+  Used for: Pluto and Charon.
+
+Nimmo, F. and Brown, M. E. (2023). "The internal structure of Eris
+  inferred from its spin and orbit evolution". Science Advances 9,
+  eadi9201. doi:10.1126/sciadv.adi9201
+  Used for: what Eris is made of.
+
+Brown, M. E. and Butler, B. J. (2023). "Masses and Densities of Dwarf
+  Planet Satellites Measured with ALMA". The Planetary Science
+  Journal 4, 193. doi:10.3847/PSJ/ace52a
+  Used for: the mass of Eris.
+
+Holler, B. J. et al. (2021). "The Eris/Dysnomia system I: The orbit of
+  Dysnomia". Icarus 355, 114130. doi:10.1016/j.icarus.2020.114130
+  Used for: the axial tilt of Eris.
+
+Names of planets and moons
+--------------------------
+
+International Astronomical Union (IAU). "Naming Exoplanets".
+  https://iauarchive.eso.org/public/themes/naming_exoplanets/
+  Used for: the letters of planets.
+
+Hessman, F. V. et al. (2010). "On the naming convention used for
+  multiple star systems and extrasolar planets". arXiv:1012.0707
+  Used for: the names of planets around one or both stars of a pair.
+
+IAU Division C Working Group on Star Names. "2019 Annual Report".
+  https://www.pas.rochester.edu/~emamajek/WGSN/WGSN_2019_Annual_Report.pdf
+  Used for: proper names of planets, such as Dimidium.
+
+Moraes, R. A. and Vieira Neto, E. (2020). "Exploring formation scenarios
+  for the exomoon candidate Kepler 1625b I". Monthly Notices of the
+  Royal Astronomical Society 495, 3763-3776.
+  doi:10.1093/mnras/staa1441  arXiv:2005.10138
+  Used for: an example of Roman numerals for moons of exoplanets.
+
+Mathematics
+-----------
+
+Forsythe, G. E. (1957). "Generation and Use of Orthogonal Polynomials
+  for Data-Fitting with a Digital Computer". Journal of the Society for
+  Industrial and Applied Mathematics 5, 74-88. doi:10.1137/0105007
+  Used for: fitting a curve to the densities of gas dwarfs.
+
+Park, S. K. and Miller, K. W. (1988). "Random number generators: good
+  ones are hard to find". Communications of the ACM 31, 1192-1201.
+  doi:10.1145/63039.63042
+  Used for: random numbers in the separate moon_orbits program.
+
+Meeus, J. "Astronomical Algorithms". Willmann-Bell.
+  Used for: calendar dates.
+
+Wyman, C., Sloan, P.-P. and Shirley, P. (2013). "Simple Analytic
+  Approximations to the CIE XYZ Color Matching Functions". Journal of
+  Computer Graphics Techniques 2, number 2.
+  Used for: turning the light of comet tails into colors.
+
+Fiction
+-------
+
+C. J. Cherryh's Alliance-Union stories
+  Used for: the names in the -F star table.
+
+Star Trek
+  Used for: the -G star table.
+
+

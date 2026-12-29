@@ -1,3 +1,12 @@
+================================================================
+4. HISTORY, IN THE AUTHORS' OWN WORDS
+================================================================
+
+These are the credits that came with earlier versions.
+They are as their authors wrote them, except that e-mail addresses
+were taken out. Some of what they say about building, options and
+web addresses is out of date.
+
 Omega13a's contributions:
 1. Fixed some bugs regarding moons.
 2. Have the none gas worlds be made out of some combination of iron, rock, and ice.
@@ -71,7 +80,6 @@ mistakes, no doubt.
 JimB. aka Brons
 Jim Burrows
 Eldacur Technologies
-brons@eldacur.com
 http://www.eldacur.com/~brons/
 
         ================================================================
@@ -109,7 +117,6 @@ My changes are:
 Please read the INSTALL file to find out how to build it.
 
 Chris Croughton, 1999.04.19
-mailto:chris@keris.demon.co.uk
 
         ================================================================
                 Taken from Matt Burdick (via Kerris's ReadMe)
@@ -128,8 +135,8 @@ makefiles included with the program: 'Makefile' (for unix systems), and
 system, type in 'make' alone; type 'make starform.mak' if you are on 
 an MS-DOS machine and using Microsoft C.
 
-Thanks go to Sean Malloy (malloy@nprdc.arpa) for his help with the random
-number routines and to Marty Shannon (mjs@mozart.att.com) for the
+Thanks go to Sean Malloy for his help with the random
+number routines and to Marty Shannon for the
 lisp-style output format, command-line flags, and various other pieces.
 
 Enjoy, and if you find any glaring inconsistancies or interesting pieces to
@@ -162,8 +169,6 @@ For the day length calculation:
 	"Q in the Solar System"
 	P. Goldreich and S. Soter, Icarus, Vol 5, pp. 375 - 389, 1966
 
-----------------------------------------------------------------------
- I can be reached at the email address burdick%hpda@hplabs.hp.com
 ----------------------------------------------------------------------
 
         ================================================================
@@ -266,7 +271,7 @@ References
          vol 38, p 501-514, 1985.
 
 ------------------------------------------------------------------------
-Ian Burrell / iburrell@znark.com
+Ian Burrell
 
         ================================================================
                                   Done
