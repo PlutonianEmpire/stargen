@@ -98,6 +98,17 @@ Armstrong, D. J. et al. (2014). "On the abundance of circumbinary
   1873-1883. doi:10.1093/mnras/stu1570  arXiv:1404.5617
   Used for: checking how many pairs of stars have such planets.
 
+Kraus, A. L. et al. (2012). "The Role of Multiplicity in Disk Evolution
+  and Planet Formation". The Astrophysical Journal 745, 19.
+  doi:10.1088/0004-637X/745/1/19 arXiv:1109.4141
+  Used for: why many stars with a close companion have no planets.
+
+Moe, M. and Kratter, K. M. (2021). "Impact of binary stars on planet
+  statistics - I. Planet occurrence rates and trends with stellar mass".
+  Monthly Notices of the Royal Astronomical Society 507, 3593-3611.
+  doi:10.1093/mnras/stab2328 arXiv:1912.01699
+  Used for: how often a star with a companion has planets.
+
 Air, climate and rotation
 -------------------------
 
