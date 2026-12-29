@@ -1295,7 +1295,7 @@ void generate_planets(sun &the_sun, bool random_tilt, string star_arg, string sy
     stringstream ss;
     
     ss.str("");
-    ss << system_name <<" (-s" << toString(flag_seed) << " -" << star_arg << ") " << the_planet->getLabel();
+    ss << system_name <<" (-s" << toString(flag_seed) << " -" << star_arg << ") " << the_planet->getName();
     planet_id = ss.str();
     //cout << planet_id << endl;
     if (!(the_planet->getKnownRadius() > 0))

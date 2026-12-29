@@ -9,6 +9,6 @@ std::string planet_designation(sun &, std::string);
 void name_planets(planet *, sun &);
 void name_moons(planet *);
 std::string world_title(planet *);
-std::string celestia_name(planet *);
+std::string celestia_name(planet *, sun &);
 
 #endif

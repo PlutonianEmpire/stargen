@@ -2402,21 +2402,15 @@ string planet::getProperName()
 }
 
 // names.cpp works these out
-void planet::setNames(string n, string l, string d)
+void planet::setNames(string n, string d)
 {
   name = n;
-  label = l;
   designation = d;
 }
 
 string planet::getName()
 {
   return name;
-}
-
-string planet::getLabel()
-{
-  return label;
 }
 
 string planet::getDesignation()
