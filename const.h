@@ -76,6 +76,8 @@
 //      EARTH_AVERAGE_CELSIUS   (15.5)			/* Average Earth Temperature */
 #define EARTH_AVERAGE_CELSIUS   (14.0)			/* Average Earth Temperature */
 #define EARTH_AVERAGE_KELVIN    (EARTH_AVERAGE_CELSIUS + FREEZING_POINT_OF_WATER)
+#define DEFAULT_MAX_AGE			(10.0E9)		/* years, if there is no -MY	*/
+#define AGE_OF_UNIVERSE			(13.8E9)		/* years (Planck Collaboration 2020, arXiv:1807.06209) */
 #define DAYS_IN_A_YEAR			(365.256)		/* Earth days per Earth year*/
 //		gas_retention_threshold = 5.0;  		/* ratio of esc vel to RMS vel */
 #define GAS_RETENTION_THRESHOLD (6.0)			/* ratio of esc vel to RMS vel */
@@ -291,6 +293,10 @@
 // Atmospheric gas lists
 #define HTML_MIN_GASES_LISTED		6	/* always list this many of the most abundant gases */
 #define CELESTIA_MIN_GAS_FRACTION	1e-10	/* list gases above 0.00000001% of the atmosphere */
+
+// Temperatures in Celestia
+#define SUN_EQUILIBRIUM_TEMP_AT_1_AU	278.33	/* Kelvin, for no albedo; from Celestia's 5772 K and 695700 km for the sun */
+#define CELESTIA_MIN_WARMING		1.0	/* Kelvin; smaller amounts of warming get no Emissivity */
 
 #define STARGEN_URL "http://www.eldacur.com/~brons/NerdCorner/StarGen/StarGen.html"
 

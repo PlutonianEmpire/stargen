@@ -75,6 +75,7 @@ extern string companion_spec_arg;
 extern long double min_age;
 extern long double max_age;
 extern long double max_age_backup;
+extern long double age_limit;
 extern long double temp_arg;
 extern string type_arg;
 extern int decimals_arg;

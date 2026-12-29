@@ -15,9 +15,9 @@ This is a fork of a version of stargen from https://github.com/omega13a/stargen
 - Fix distances of moons; they are currently based solely on hill spheres; making the innermost moons take 90 days to orbit a planet that is far from their sun(s).
 
 ## Build instructions
-You need cmake, make, a C and C++ compiler, and the GSL and Boost development packages:
-- Cygwin: `gcc-core`, `gcc-g++`, `make`, `cmake`, `libgsl-devel` and `libboost-devel`
-- Ubuntu and Debian: `g++`, `make`, `cmake`, `libgsl-dev` and `libboost-dev`
+You need cmake, make, a C and C++ compiler, and the Boost development package:
+- Cygwin: `gcc-core`, `gcc-g++`, `make`, `cmake` and `libboost-devel`
+- Ubuntu and Debian: `g++`, `make`, `cmake` and `libboost-dev`
 
 ```bash
 git clone https://github.com/PlutonianEmpire/stargen.git
@@ -55,8 +55,10 @@ Stars:
 	a luminosity.
     -m#  Specify stellar mass # [fraction of Sun's mass] (optional if -y is used)
     -y#  Specify stellar luminosity # [fraction of Sun's luminosity] (optional if -m is used)
-    -Y#  Specify minimum age for star (years) (optional)
-    -MY# Specify maximum age for star (years) (optional)
+    -Y#  Specify minimum age for star (years) (optional) [default: 0]
+    -MY# Specify maximum age for star (years) (optional) [default: 10 billion]. It can be up to
+         13.8 billion, the age of the universe, and must not be lower than -Y
+         A star is never older than its own lifetime, whatever -Y and -MY are
     -b#  The temperature of the star (optional if -B is used)
     -B   Spectral type of the star (optional if -b is used)
     -CB  Make this a circumbinary system like Tatoonine in Star Wars (optional)
@@ -134,9 +136,16 @@ Other:
     -cores# Use # processor cores [default: 1]. The systems are the same for any number
     -M   Generate moons (highly experimental and incomplete)
     -r   Allow planet migration after forming. (highly experimental)
+    -norings  Leave out the rings of planets
     -ak  Acknowledgement
     -ex  Examples
 ```
+
+## Rings in Celestia
+
+The .ssc files name ring textures that come with StarGen. Copy the files in celestia/textures/medres
+(in the source, or beside the installed program) into the textures/medres folder of Celestia once.
+Without them Celestia draws the rings as solid discs.
 
 ## HTML Output
 

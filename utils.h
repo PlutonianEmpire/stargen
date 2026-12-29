@@ -20,7 +20,6 @@ extern long nextn;
 
 bool compare_string_char(string& a_string, int place, const char *a_character, int length = 1);
 //string replaceStrChar(string, const char *, const char *);
-char *my_itoa(int, char *, int);
 string float_to_string(long double);
 long double random_number(long double, long double);
 long double about(long double, long double);
@@ -31,7 +30,7 @@ long double exponential(long double);
 long double quad_trend(long double, long double, long double, long double);
 long double ln_trend(long double, long double, long double);
 long double logistal_trend(long double, long double, long double, long double);
-bool polynomialfit(int, int, double *, double *, double *);
+bool polynomialfit(int, int, const double *, const double *, double *);
 long double soft(long double, long double, long double);
 long double lim(long double);
 string remove_spaces(string);
