@@ -32,6 +32,12 @@ using namespace std;
 /* planets throw out nearly everything there within 100 million years (see  */
 /* Malhotra et al. 2000, arXiv:astro-ph/9901155).                           */
 /*                                                                          */
+/* A belt can also be between a gas planet and a smaller planet outside it. */
+/* Gas planets stir up both sides of their orbit, but this has been studied */
+/* less, so only some of those places get a belt. It starts at the 3:2      */
+/* resonance, like our Kuiper belt, and reaches the orbits that the smaller */
+/* planet clears. If it is cold enough for ice, it is called a Kuiper belt. */
+/*                                                                          */
 /* Kuiper belts: outside the outermost planet. Outside a gas planet they    */
 /* start at its 3:2 resonance, like our own. Their distances follow r^-1.7, */
 /* which fits the discs that Herschel found around Sun-like stars, and also */
@@ -64,8 +70,9 @@ using namespace std;
 /*                                                                          */
 /* Our own estimates: the typical Kuiper belt mass (with 0.02 Earths,       */
 /* Herschel would see a disc around 16 to 20% of Sun-like stars, and it saw */
-/* one around 17%, Sibthorpe et al. 2018), the widths of the gaps, and the  */
-/* colors of all bodies and the albedos and densities of icy ones.          */
+/* one around 17%, Sibthorpe et al. 2018), the chances of belts between a   */
+/* gas planet and a smaller planet outside it, the widths of the gaps, and  */
+/* the colors of all bodies and the albedos and densities of icy ones.      */
 /*--------------------------------------------------------------------------*/
 
 #define BELT_INNER_REACH	1.2	/* Morrison & Malhotra 2015, inside a planet's orbit */
@@ -74,6 +81,8 @@ using namespace std;
 #define BELT_OUTER_POWER	0.31
 #define BELT_GUARD_MASS		10.0	/* Earth masses; a gas planet that keeps planets from forming next to it */
 #define BELT_GIANT_MASS		95.0	/* Earth masses; Saturn. These have gaps and edges at their resonances */
+#define BELT_OUTSIDE_GIANT	0.5	/* chance of a belt between a giant and a smaller planet outside it */
+#define BELT_OUTSIDE_GUARD	0.25	/* the same for lighter gas planets, which stir up less */
 #define BELT_LEAST_WIDTH	1.15	/* outer / inner edge */
 #define BELT_LEAST_MASS		1.0E-6	/* Earth masses; 1/400 of our asteroid belt */
 #define BELT_MOST_MASS		100.0	/* Earth masses; Krivov & Wyatt 2021 (arXiv:2008.07406) */
@@ -502,6 +511,36 @@ static void make_asteroid_belt(vector<belt> &belts, planet *inside, planet *guar
   finish_belt(belts, a_belt, the_sun, random, share * disk_solids(a_belt.inner, a_belt.outer, the_sun, made_disk));
 }
 
+// The belt between a gas planet and a smaller planet outside it
+static void make_outside_belt(vector<belt> &belts, planet *guard, planet *outside, sun &the_sun, bool made_disk)
+{
+  own_random random = belt_random(the_sun, 5, guard);
+  long double chance = random.number(0.0, 1.0);
+  long double tilt = random_tilt(random);
+  long double share = pow(10.0L, BELT_ASTEROID_SHARE + random.normal(BELT_ASTEROID_SPREAD));
+  if (chance >= (is_giant(guard) ? BELT_OUTSIDE_GIANT : BELT_OUTSIDE_GUARD))
+  {
+    return;
+  }
+  
+  belt a_belt = empty_belt();
+  a_belt.tilt = tilt;
+  a_belt.nearest = clears_to(guard, the_sun);
+  a_belt.farthest = clears_from(outside, the_sun);
+  if (the_sun.getIsCircumbinary())
+  {
+    a_belt.nearest = max(a_belt.nearest, nearest_forming_planet(the_sun));
+  }
+  a_belt.inner = max(a_belt.nearest, guard->getA() * pow(3.0L / 2.0L, 2.0L / 3.0L));
+  a_belt.outer = a_belt.farthest;
+  if (a_belt.outer < a_belt.inner * BELT_LEAST_WIDTH)
+  {
+    return;
+  }
+  a_belt.kind = is_icy(the_sun, a_belt.inner, a_belt.outer) ? beltKuiper : beltAsteroid;
+  finish_belt(belts, a_belt, the_sun, random, share * disk_solids(a_belt.inner, a_belt.outer, the_sun, made_disk));
+}
+
 static void make_kuiper_belt(vector<belt> &belts, planet *outermost, sun &the_sun, bool made_disk, long double limit)
 {
   own_random random = belt_random(the_sun, 2, outermost);
@@ -617,6 +656,10 @@ void generate_belts(planet *innermost_planet, sun &the_sun, bool made_disk, long
       if (is_guard(the_planet) && (inside == NULL || !is_guard(inside)))
       {
 	make_asteroid_belt(belts, inside, the_planet, the_sun, made_disk);
+      }
+      if (inside != NULL && is_guard(inside) && !is_guard(the_planet))
+      {
+	make_outside_belt(belts, inside, the_planet, the_sun, made_disk);
       }
       inside = the_planet;
     }

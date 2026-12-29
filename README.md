@@ -158,10 +158,11 @@ Without them Celestia draws the rings as solid discs.
 
 ## Asteroid and Kuiper Belts
 
-`-belts` adds belts where planets leave room for them: asteroid belts just inside a gas planet, and a
-Kuiper belt outside the outermost planet. The web pages show each belt with its edges, mass and ten
-largest bodies. Celestia has no belts of its own, so the .ssc files have the 200 largest bodies of each
-belt, or as many as you ask for: `-belts1000` makes them denser, and `-belts0` leaves the bodies out.
+`-belts` adds belts where planets leave room for them: asteroid belts just inside a gas planet, belts
+between a gas planet and a smaller planet farther out, and a Kuiper belt outside the outermost planet.
+The web pages show each belt with its edges, mass and ten largest bodies. Celestia has no belts of its
+own, so the .ssc files have the 200 largest bodies of each belt, or as many as you ask for: `-belts1000`
+makes them denser, and `-belts0` leaves the bodies out.
 
 ## HTML Output
 
