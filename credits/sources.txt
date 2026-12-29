@@ -120,6 +120,12 @@ Guendelman, I. and Kaspi, Y. (2020). "Atmospheric Dynamics on
   901, 46. doi:10.3847/1538-4357/abaef8  arXiv:2004.14673
   Used for: how fast air warms and cools, for the seasons.
 
+de Kleer, K. et al. (2023). "The Optical Aurorae of Europa, Ganymede,
+  and Callisto". The Planetary Science Journal 4, 37.
+  doi:10.3847/PSJ/acb53c  arXiv:2302.08487
+  Used for: the most free oxygen that cold worlds can have, which is
+  what Callisto has.
+
 Glass, B. P. (1982). "Introduction to Planetary Geology". Cambridge
   University Press.
   Used for: constants in the cloud cover formula.
