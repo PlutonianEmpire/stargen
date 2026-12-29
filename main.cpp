@@ -28,6 +28,7 @@ using namespace std;
 void initData();
 void usage(string);
 static bool check_ages();
+static bool read_value(int argc, char **argv, int option, const char *needs, const char *example, string &value);
 
 int main(int argc, char **argv)
 {
@@ -211,7 +212,8 @@ int main(int argc, char **argv)
       {
 	flag_char = temp_string.substr(1, 1).c_str();
 	flags_arg |= fReuseSolarsystem;
-	break;
+	if (mass_arg == 0.0)
+	  mass_arg = 1.0;
       }
       else if (compare_string_char(temp_string, 1, "D") || compare_string_char(temp_string, 1, "W") || compare_string_char(temp_string, 1, "F") || compare_string_char(temp_string, 1, "R") || compare_string_char(temp_string, 1, "I") || compare_string_char(temp_string, 1, "U") || compare_string_char(temp_string, 1, "G"))
       {
@@ -260,7 +262,10 @@ int main(int argc, char **argv)
       }
       else if (compare_string_char(temp_string, 1, "o"))
       {
-	filename_arg = argv[i + 1];
+	if (!read_value(argc, argv, i, "a file name", "-o MySystem", filename_arg))
+	{
+	  return EXIT_FAILURE;
+	}
 	skip = true;
       }
       else if (compare_string_char(temp_string, 1, "t"))
@@ -302,12 +307,18 @@ int main(int argc, char **argv)
       }
       else if (compare_string_char(temp_string, 1, "p"))
       {
-	path = argv[i + 1];
+	if (!read_value(argc, argv, i, "a folder", "-p html", path))
+	{
+	  return EXIT_FAILURE;
+	}
 	skip = true;
       }
       else if (compare_string_char(temp_string, 1, "u"))
       {
-	url_path_arg = argv[i + 1];
+	if (!read_value(argc, argv, i, "a web address", "-u http://example.com/", url_path_arg))
+	{
+	  return EXIT_FAILURE;
+	}
 	skip = true;
       }
       else if (compare_string_char(temp_string, 1, "g"))
@@ -558,6 +569,29 @@ int main(int argc, char **argv)
   
   flags_arg_clone = flags_arg;
   return stargen(action, flag_char, path, url_path_arg, filename_arg, arg_name, prognam, mass_arg, luminosity_arg, seed_arg, count_arg, increment_arg, star_catalog, sys_no_arg, ratio_arg, ecc_coef_arg, inner_planet_factor_arg, flags_arg, out_format, graphic_format);
+}
+
+// Reads the word after -o, -p or -u. Another option there means that the value was
+// left out. The message goes to stderr, because stdout may be saved as a file.
+static bool read_value(int argc, char **argv, int option, const char *needs, const char *example, string &value)
+{
+  string name = string(argv[option]).substr(0, 2);
+  if (option + 1 >= argc)
+  {
+    cerr << name << " needs " << needs << " after it, with a space between them, such as " << example << ". No systems were made." << endl;
+    return false;
+  }
+  value = argv[option + 1];
+  if (compare_string_char(value, 0, "-"))
+  {
+    cerr << name << " needs " << needs << " after it, with a space between them, such as " << example << ", but " << value << " came next. No systems were made." << endl;
+    if (name != "-u")
+    {
+      cerr << "(For a name that really starts with a dash, put ./ in front of it.)" << endl;
+    }
+    return false;
+  }
+  return true;
 }
 
 // Checks -Y and -MY. The messages go to stderr, because stdout may be saved as a
