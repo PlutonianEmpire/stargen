@@ -122,7 +122,7 @@ long double farthest_planet(long double stell_mass_ratio)
 // Two stars stir up the disk around them. Close to them pebbles hit each other too fast to stick,
 // and stay too high above the disk for a growing planet to collect them, so rocky worlds can't form
 // there (Pierens et al. 2021, arXiv 2109.14466; Pierens and Nelson 2024, arXiv 2403.04535). Farther out
-// planets form as they do around one star. For science fiction, -CBrocky ignores all this, and then
+// planets form as they do around one star. For science fiction, -CBr ignores all this, and then
 // only the smallest stable orbit counts.
 long double nearest_forming_planet(sun &the_sun)
 {
