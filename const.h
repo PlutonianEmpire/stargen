@@ -32,6 +32,8 @@
 #define EARTH_AXIAL_TILT		(23.44)			/* Units of degrees			*/
 #define EARTH_ECCENTRICITY		(0.0167)
 #define EARTH_LAND_RESPONSE_TIME	(29.0)		/* Days for land to warm or cool: 5.25e6 J/m2/K over 2.094 W/m2/K, Spiegel et al. 2008 (arXiv 0711.4856) */
+#define OCEAN_HEAT_HELD			(40.0)		/* Compared with land, same source	*/
+#define EARTH_HYDROSPHERE		(0.708)		/* Share of the surface covered by water */
 #define EARTH_EXOSPHERE_TEMP	(1273.0)		/* Units of degrees Kelvin	*/
 #define SUN_MASS_IN_EARTH_MASSES (332775.64)
 #define ASTEROID_MASS_LIMIT		(0.001)			/* Units of Earth Masses	*/

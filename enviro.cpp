@@ -1873,15 +1873,31 @@ unsigned int breathability(planet *the_planet)
 }
 
 // How much of its full strength a season reaches before the year moves on, from 0 to 1.
-// A world warms and cools at a rate set by the heat its air holds and the heat it radiates, so
-// thick, cold air smooths out a short year (Guendelman & Kaspi 2020, arXiv 2004.14673). The oceans
-// are left out, because the widest seasons are on land.
-long double season_response(long double year, long double pressure, long double surf_grav, long double temp)
+// A world warms and cools at a rate set by the heat it holds and the heat it radiates, so thick,
+// cold air smooths out a short year (Guendelman & Kaspi 2020, arXiv 2004.14673).
+// The heat held is in units of what Earth's land and air hold.
+long double season_response(long double year, long double heat_held, long double temp)
 {
-  long double heat_stored = (pressure / EARTH_SURF_PRES_IN_MILLIBARS) / surf_grav;
   long double heat_radiated = pow3(temp / EARTH_AVERAGE_KELVIN);
-  long double response_time = EARTH_LAND_RESPONSE_TIME * heat_stored / heat_radiated;
+  long double response_time = EARTH_LAND_RESPONSE_TIME * heat_held / heat_radiated;
   return 1 / sqrt(1 + pow2(2 * PI * response_time / year));
+}
+
+// The same for a whole world, counting its oceans. The widest seasons are on land far from the sea,
+// so they stay at full strength until a world has less land than Earth, then fade to those of open ocean.
+long double world_season_response(long double year, long double pressure, long double surf_grav, long double temp, long double hydrosphere)
+{
+  long double air = (pressure / EARTH_SURF_PRES_IN_MILLIBARS) / surf_grav;
+  long double inland = (1 - hydrosphere) / (1 - EARTH_HYDROSPHERE);
+  if (inland > 1)
+  {
+    inland = 1;
+  }
+  else if (inland < 0)
+  {
+    inland = 0;
+  }
+  return inland * season_response(year, air, temp) + (1 - inland) * season_response(year, air + OCEAN_HEAT_HELD, temp);
 }
 
 void set_temp_range(planet *the_planet)
@@ -1895,7 +1911,8 @@ void set_temp_range(planet *the_planet)
   // A moon's seasons follow its planet's year around the star, not the moon's own orbit.
   sun &the_sun = the_planet->getTheSun();
   long double year = period(the_planet->getA(), 0, the_sun.getIsCircumbinary() ? the_sun.getCombinedMass() : the_sun.getMass());
-  seasons *= season_response(year, the_planet->getSurfPressure(), the_planet->getSurfGrav(), the_planet->getSurfTemp()) / season_response(DAYS_IN_A_YEAR, EARTH_SURF_PRES_IN_MILLIBARS, 1, EARTH_AVERAGE_KELVIN);
+  seasons *= world_season_response(year, the_planet->getSurfPressure(), the_planet->getSurfGrav(), the_planet->getSurfTemp(), the_planet->getHydrosphere());
+  seasons /= world_season_response(DAYS_IN_A_YEAR, EARTH_SURF_PRES_IN_MILLIBARS, 1, EARTH_AVERAGE_KELVIN, EARTH_HYDROSPHERE);
   long double daymod = 1 / (200 / the_planet->getDay() + 1);
   long double mh = pow(1 + daymod, pressmod);
   long double ml = pow(1 - daymod, pressmod);
