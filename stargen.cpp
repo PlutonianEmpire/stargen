@@ -403,6 +403,22 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     use_solar_system = true;
   }
   
+  if (is_circumbinary && !do_catalog && !sys_no_arg && compainion_mass_arg > .001)
+  {
+    sun two_stars = the_sun;
+    complete_star(two_stars);
+    two_stars.setIsCircumbinary(true);
+    two_stars.setSecondaryMass(compainion_mass_arg);
+    two_stars.setSeperation(compainion_distant_arg);
+    two_stars.setEccentricity(compainion_eccentricity_arg);
+    if (!has_room_for_planets(two_stars))
+    {
+      cerr << "No planets can form around both stars, because planets can only form beyond " << (double)nearest_forming_planet(two_stars) << " AU and that is too far out." << endl;
+      cerr << "Use a smaller -d, or leave out -CB for planets around the first star only." << endl;
+      return EXIT_FAILURE;
+    }
+  }
+  
   if (is_worker())
   {
     // The main process has these files open, and puts what the workers send in them

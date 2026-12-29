@@ -4,6 +4,7 @@
 #include <iostream>
 #include <sstream>
 #include <boost/iterator/iterator_concepts.hpp>
+#include "accrete.h"
 #include "celestia_atmosphere.h"
 #include "const.h"
 #include "elements.h"
@@ -1240,6 +1241,8 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
     {
       the_file << "<tr><td>Minimum Stable Orbit</td>\n";
       the_file << "\t<td>" << toString(the_sun.getMinStableDistance()) << " AU</td></tr>\n";
+      the_file << "<tr><td>Planets Can Form Beyond</td>\n";
+      the_file << "\t<td>" << toString(nearest_forming_planet(the_sun)) << " AU</td></tr>\n";
     }
     the_file << "<tr><td>Range</td>\n";
     the_file << "\t<td>" << toString(min_r_ecosphere) << " AU to " << toString(max_r_ecosphere) << " AU</td></tr>\n";

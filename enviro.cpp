@@ -2905,6 +2905,15 @@ void assign_composition(planet *the_planet, sun &the_sun, bool is_moon)
     return;
   }
 
+  // A planet that moved is made of what was there where it formed
+  long double formed_a = the_planet->getA();
+  int formed_zone = the_planet->getOrbitZone();
+  if (the_planet->getFormedA() > 0)
+  {
+    formed_a = the_planet->getFormedA();
+    formed_zone = orb_zone(the_sun.getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES), formed_a);
+  }
+  
   long double lambda = calcLambda(the_planet->getA(), the_planet->getMass());
   
   if (lambda >= 1 || ((the_planet->getDustMass() * SUN_MASS_IN_EARTH_MASSES) > 0.005 && is_moon))
@@ -2913,15 +2922,15 @@ void assign_composition(planet *the_planet, sun &the_sun, bool is_moon)
     {
       long double rock_max;
       the_planet->setImf(0);
-      if (the_planet->getOrbitZone() == 2)
+      if (formed_zone == 2)
       {
 	the_planet->setImf(random_number(0, 0.5));
       }
-      else if (the_planet->getOrbitZone() == 3)
+      else if (formed_zone == 3)
       {
 	the_planet->setImf(random_number(0, 1));
       }
-      if (the_planet->getA() < habitable_zone_distance(the_sun, RECENT_VENUS, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES))
+      if (formed_a < habitable_zone_distance(the_sun, RECENT_VENUS, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES))
       {
 	rock_max = 0.5;
       }
@@ -2940,7 +2949,7 @@ void assign_composition(planet *the_planet, sun &the_sun, bool is_moon)
   {
     long double rand;
     rand = random_number(0.0, 100.0);
-    if (the_planet->getOrbitZone() == 1)
+    if (formed_zone == 1)
     {
       if (the_planet->getRmf() == 0)
       {

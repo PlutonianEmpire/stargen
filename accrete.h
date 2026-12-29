@@ -88,5 +88,7 @@ bool is_in_hd2039(planet *);
 bool is_in_hd82943(planet *);
 bool is_in_moa2011blg293l(planet *);
 bool is_in_hd213240(planet *);
+long double nearest_forming_planet(sun &);
+bool has_room_for_planets(sun &);
 long double calcPerihelion(long double, long double);
 #endif

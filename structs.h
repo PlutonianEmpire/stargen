@@ -172,6 +172,7 @@ private:
   long double sph;
   long double oblateness;
   bool deleteable;
+  long double formedA = 0;	/* where a planet formed (in AU) if it moved after that, or 0 */
   bool onlyKnownMoons;	/* TRUE if no moons should be made up for this planet */
   long double knownRadius;
   long double knownMoonA;	/* real semi-major axis of a predefined moon (in AU), 0 if unknown */
@@ -195,6 +196,8 @@ public:
   long double getA();
   void setE(long double);
   long double getE();
+  void setFormedA(long double);
+  long double getFormedA();
   void setAxialTilt(long double);
   long double getAxialTilt();
   long double getMass();

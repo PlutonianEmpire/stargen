@@ -646,6 +646,8 @@ void usage(string program)
   cout << "    -N   Spectral type of the companion star (optional and required if the -CB option is used)" << endl;
   cout << "    -d#  The distance to a companion star (optional and required if the -CB option is used)" << endl;
   cout << "    -f#  The eccentricity of the orbit of the companion star (optional and required if the -CB option is used)" << endl;
+  cout << "         With -CB, planets only form beyond 9 times the distance in -d, as they do around one star. Nearer" << endl;
+  cout << "         than that, there can only be a planet with gas that formed farther out and moved in" << endl;
   cout << "  For a predefined star:" << endl;
   cout << "    -D   Use all of Dole's " << dole.count() << " nearby stars" << endl;
   cout << "    -D#  Use Dole's system #" << endl;
