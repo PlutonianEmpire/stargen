@@ -31,10 +31,6 @@ poisson and exponential random numbers, in utils.cpp
   license.
   https://www.cs.wm.edu/~vjtorc/software/park/rvgs.c
 
-randf, in utils.cpp
-  Matches RANDf in moon_orbits.f (below), which is based on the article
-  by Park and Miller listed in section 2.
-
 splitmix64, in rings.cpp
   By Sebastiano Vigna, 2015. Public domain.
   https://prng.di.unimi.it/splitmix64.c
@@ -44,11 +40,12 @@ Sorting and searching, in utils.h
   William Ford and William Topp. Prentice Hall, 2002.
 
 moon_orbits.f
-  Copyright (c) Selden Ball 2012. A separate program, in the source
-  code only, but stargen contains its random numbers (randf, above). Its
-  way of picking the masses of moons was used in stargen until 2026. It
-  may be freely distributed for educational purposes, but any commercial
-  use requires written permission from its author.
+  Copyright (c) Selden Ball 2012. A separate program, in the source code
+  only. Its random numbers are based on the article by Park and Miller
+  listed in section 2. Until 2026, stargen used them too, and its way of
+  picking the masses of moons. It may be freely distributed for
+  educational purposes, but any commercial use requires written
+  permission from its author.
 
 A picture from Celestia
 -----------------------

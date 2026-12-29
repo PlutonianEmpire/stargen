@@ -1391,7 +1391,7 @@ Forsythe, G. E. (1957). "Generation and Use of Orthogonal Polynomials
 Park, S. K. and Miller, K. W. (1988). "Random number generators: good
   ones are hard to find". Communications of the ACM 31, 1192-1201.
   doi:10.1145/63039.63042
-  Used for: random numbers.
+  Used for: random numbers in the separate moon_orbits program.
 
 Meeus, J. "Astronomical Algorithms". Willmann-Bell.
   Used for: calendar dates.
