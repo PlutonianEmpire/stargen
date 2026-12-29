@@ -23,6 +23,13 @@ companion_star custom_companion(long double mass, long double luminosity, long d
 // The farthest stable orbit around the first star, for two stars with these masses and this orbit
 long double farthest_stable_orbit(long double mass, long double companion_mass, long double distance, long double eccentricity);
 
+// The share of stars with a companion at this distance (AU) that form planets, from 0 to 1
+long double planet_chance(long double distance);
+
+// Whether a star with a companion at this distance (AU) keeps its disk long enough to form planets. The same seed
+// always gives the same answer, and no random numbers are used up.
+bool keeps_disk(long double distance, long seed);
+
 // The names of both stars of a custom pair: "Foo" gives "Foo A" and "Foo B"
 void name_pair(string name, string &first, string &second);
 

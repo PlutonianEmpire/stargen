@@ -148,6 +148,12 @@
 #define CB_MIGRANT_MOST_MASS		120.0	/* Earth masses; the stars tend to throw heavier ones out, Pierens and Nelson 2008 (arXiv 0803.2000) */
 #define CB_MIGRANT_NEAREST		1.1	/* in smallest stable orbits, like most of the known planets */
 #define CB_MIGRANT_FARTHEST		1.8
+/* How often a star keeps its disk long enough to form planets, by the distance of its companion star in AU. See
+   keeps_disk() in companions.cpp. From Moe and Kratter 2021 (arXiv 1912.01699). */
+#define NO_PLANETS_DISTANCE		1.0	/* no star with a companion this close has planets of its own */
+#define FEW_PLANETS_DISTANCE		10.0
+#define FEW_PLANETS_CHANCE		0.15	/* at FEW_PLANETS_DISTANCE, compared with single stars */
+#define ALL_PLANETS_DISTANCE		200.0	/* from here on the companion doesn't matter */
 #define ALPHA					(5.0)			/* Used in density calcs	*/
 #define N						(3.0)			/* Used in density calcs	*/
 #define J						(1.46E-19)		/* Used in day-length calcs (cm2/sec2 g) */

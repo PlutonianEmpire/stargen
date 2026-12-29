@@ -16,8 +16,25 @@
 using namespace std;
 
 static string pair_description(const wide_pair &pair);
+static sun star_of(planet *innermost_planet);
+static string why_no_planets(sun &the_sun);
 
 #define RING_PICTURE_HEIGHT 0.3	// of its width, in ref/Rings-*.png
+
+// The star of these planets. If it has none, it is the star that is being shown.
+static sun star_of(planet *innermost_planet)
+{
+  return innermost_planet != NULL ? innermost_planet->getTheSun() : the_sun_clone;
+}
+
+static string why_no_planets(sun &the_sun)
+{
+  if (the_sun.getWidePair().disk_lost)
+  {
+    return "No planets formed here, because the companion star is so close that this star lost its disk of gas and dust too early.";
+  }
+  return "No planets formed here.";
+}
 
 // Such as "Companion star: Foo B, 100 AU away, with an orbital eccentricity of 0.5"
 static string pair_description(const wide_pair &pair)
@@ -40,7 +57,7 @@ void text_describe_system(planet* innermost_planet, bool do_gases, long int seed
 {
   do_gases = (flags_arg_clone & fDoGases) != 0;
   planet *the_planet;
-  sun the_sun = innermost_planet->getTheSun();
+  sun the_sun = star_of(innermost_planet);
   int counter;
   
   cout << "Stargen - V" << stargen_revision << "; seed=" << seed << endl;
@@ -73,6 +90,11 @@ void text_describe_system(planet* innermost_planet, bool do_gases, long int seed
   cout << "Habitable zone: " << toString(min_r_ecosphere) << " AU to " << toString(max_r_ecosphere) << " AU (middle at " << toString(AVE(min_r_ecosphere, max_r_ecosphere)) << " AU)" << endl;
   cout << "Earth-like distance: " << toString(habitable_zone_distance(the_sun, EARTH_LIKE, 1.0)) << " AU" << endl;
   cout << endl;
+  if (innermost_planet == NULL)
+  {
+    cout << why_no_planets(the_sun) << endl << endl << endl << endl;
+    return;
+  }
   cout << "Planets present at:" << endl;
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
   {
@@ -137,7 +159,7 @@ void csv_describe_system(fstream& the_file, planet* innermost_planet, bool do_ga
 {
   do_gases = (flags_arg_clone & fDoGases) != 0;
   planet *the_planet;
-  sun the_sun = innermost_planet->getTheSun();
+  sun the_sun = star_of(innermost_planet);
   int counter;
   stringstream ss;
   string id;
@@ -353,6 +375,11 @@ void create_svg_file(planet* innermost_planet, string path, string file_name, st
   string the_file_spec;
   stringstream ss;
   
+  if (innermost_planet == NULL)
+  {
+    return;
+  }
+  
   ss.str("");
   ss << path << file_name << svg_ext;
   the_file_spec = ss.str();
@@ -413,7 +440,7 @@ void create_svg_file(planet* innermost_planet, string path, string file_name, st
     output << "     xmlns='http://www.w3.org/2000/svg'\n";
     output << "     viewBox='-" << margin << " -" << margin << " " << (max_x + (margin * 2.0)) << " " << (max_y + (margin * 2.0)) << "' >\n";
     output << "\n";
-    output << "<title>" << innermost_planet->getTheSun().getName() << "</title>\n";
+    output << "<title>" << star_of(innermost_planet).getName() << "</title>\n";
     output << "<desc>Created by: " << prognam << " - " << stargen_revision << "</desc>\n";
     output << "\n";
     output << "<g stroke='black' stroke-width='1'>\n";
@@ -443,11 +470,11 @@ void create_svg_file(planet* innermost_planet, string path, string file_name, st
     
     output << "</g>\n\n";
     
-    sun the_sun = innermost_planet->getTheSun();
+    sun the_sun = star_of(innermost_planet);
     long double min_r_ecosphere = habitable_zone_distance(the_sun, RECENT_VENUS, 1.0);
     long double max_r_ecosphere = habitable_zone_distance(the_sun, EARLY_MARS, 1.0);
     
-    output << "<line x1='" << ((offset + mult) + (log10(innermost_planet->getTheSun().getREcosphere(1.0)) * mult)) << "' y1='" << ((max_y - margin) - 5) << "' x2='" << ((offset + mult) + (log10(innermost_planet->getTheSun().getREcosphere(1.0)) * mult)) << "' y2='" << ((max_y - margin) + 5) << "' stroke='blue' stroke-width='1' />\n";
+    output << "<line x1='" << ((offset + mult) + (log10(star_of(innermost_planet).getREcosphere(1.0)) * mult)) << "' y1='" << ((max_y - margin) - 5) << "' x2='" << ((offset + mult) + (log10(star_of(innermost_planet).getREcosphere(1.0)) * mult)) << "' y2='" << ((max_y - margin) + 5) << "' stroke='blue' stroke-width='1' />\n";
     
     output << "<line x1='" << ((offset + mult) + (log10(min_r_ecosphere) * mult)) << "' y1='" << (max_y - margin) << "' x2='" << ((offset + mult) + (log10(max_r_ecosphere) * mult)) << "' y2='" << (max_y - margin) << "' stroke='#66c' stroke-width='10' stroke-opacity='0.5' />\n";
     
@@ -988,7 +1015,7 @@ void html_star_details_helper(fstream& the_file, const string &header, long doub
 void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_name, string url_path, string system_url, string svg_url, string file_name, bool details, bool terrestrials, bool int_link, bool do_moons, int graphic_format, bool do_gases)
 {
   planet *the_planet;
-  sun the_sun = innermost_planet->getTheSun();
+  sun the_sun = star_of(innermost_planet);
   const string letter = the_sun.getWidePair().letter;	// tells the planets of two stars on one page apart
   int counter;
   int planet_count = 0;
@@ -1056,7 +1083,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   the_file << "</font></th></tr>\n";
   the_file << "<tr bgcolor='" << BGTABLE << "'><td colspan=2>\n";
   
-  if (graphic_format == gfSVG)
+  if (graphic_format == gfSVG && innermost_planet != NULL)
   {
     the_file << "<object data='" << svg_url << "' type='image/svg+xml'\n";
     the_file << "        width='100%' height='100%' border=1 style='background-color:white;'>\n";
@@ -1064,9 +1091,12 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   
   the_file << "<table border=0 cellspacing=0 cellpadding=3 bgcolor='" << BGSPACE << "' width='100%'>\n";
   
-  the_file << "<tr><td colspan=" << (object_count + 2) << " bgcolor='" << BGHEADER << "' align=center>\n";
+  the_file << "<tr><td colspan=" << (innermost_planet != NULL ? object_count + 2 : 3) << " bgcolor='" << BGHEADER << "' align=center>\n";
   the_file << "\t<font size='+1'  color='" << TXHEADER << "'><b>" << planet_count << " Planets,</b> <b>" << dwarf_planet_count << " Dwarf Planets,</b> <b>" << asteroid_belt_count << " Asteroid Belts</b>, <b>" << moon_count << " Moons</b></font>\n";
-  the_file << "\t(<font size='-1' color='" << TXHEADER << "'>size proportional to Sqrt(Radius)</font>)\n";
+  if (innermost_planet != NULL)
+  {
+    the_file << "\t(<font size='-1' color='" << TXHEADER << "'>size proportional to Sqrt(Radius)</font>)\n";
+  }
   the_file << "</td></tr>\n";
   the_file << "<tr valign=middle bgcolor='" << BGSPACE << "'>\n";
   the_file << "<td bgcolor='" << BGSPACE << "'><img alt='Sun' src='" << url_path << "ref/Sun.gif' ";
@@ -1192,11 +1222,15 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
     }
     the_file << "</td>\n";
   }
+  if (innermost_planet == NULL)
+  {
+    the_file << "\t<td bgcolor='" << BGSPACE << "' align=center width='100%'><font color='" << TXSPACE << "'>" << why_no_planets(the_sun) << "</font></td>\n";
+  }
   the_file << "<td bgcolor='" << BGSPACE << "' align=right valign=bottom>";
   the_file << "<a href='" << url_path << "ref/Key.html'><font size='-3' color='" << TXSPACE << "'>See<br>Key</font></a></td>\n";
   the_file << "</tr></table>\n";
   
-  if (graphic_format == gfSVG)
+  if (graphic_format == gfSVG && innermost_planet != NULL)
   {
     the_file << "</object>\n";
   }
@@ -1734,16 +1768,21 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
   do_gases = (flags_arg_clone & fDoGases) != 0;
   planet *the_planet;
   int counter;
-  const string letter = innermost_planet->getTheSun().getWidePair().letter;
+  const string letter = star_of(innermost_planet).getWidePair().letter;
   planet *moon;
   int moons;
   string typeString;
+  
+  if (innermost_planet == NULL)
+  {
+    return;	// html_thumbnails() already said that there are none
+  }
   
   // Planets and moons each have a column for their icons, as narrow as the icons.
   const string icon_cell = "<td width=1 style='padding:0'>";
   the_file << "\n<table border=3 cellspacing=2 cellpadding=2 align=center bgcolor='" << BGTABLE << "' width='90%'>\n";
   the_file << "<tr><th colspan=8 bgcolor='" << BGHEADER << "' align=center>\n";
-  the_file << "<font size='+2' color='" << TXHEADER << "'>Planetary Overview" << (letter.empty() ? "" : " of " + innermost_planet->getTheSun().getName()) << "</font></th></tr>\n\n";
+  the_file << "<font size='+2' color='" << TXHEADER << "'>Planetary Overview" << (letter.empty() ? "" : " of " + star_of(innermost_planet).getName()) << "</font></th></tr>\n\n";
   the_file << "<tr align=center>\n";
   the_file << "\t<th>#</th><th colspan=4>Type</th><th>Dist.</th><th>Mass</th><th>Radius</th>\n";
   the_file << "</tr>\n";
@@ -1801,7 +1840,7 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
 void celestia_describe_system(planet* innermost_planet, string designation, string system_name, long int seed, long double inc, long double an, bool do_moons)
 {
   planet *the_planet, *moon;
-  sun the_sun = innermost_planet->getTheSun();
+  sun the_sun = star_of(innermost_planet);
   int counter, moons;
   long double min_r_ecosphere = habitable_zone_distance(the_sun, RECENT_VENUS, 1.0);
   long double max_r_ecosphere = habitable_zone_distance(the_sun, EARLY_MARS, 1.0);
@@ -1831,6 +1870,10 @@ void celestia_describe_system(planet* innermost_planet, string designation, stri
       cout << "# Copy the stargen-rings files from StarGen's celestia folder to Celestia's textures/medres folder. Rings are solid discs without them." << endl;
       break;
     }
+  }
+  if (innermost_planet == NULL)
+  {
+    cout << "# " << why_no_planets(the_sun) << endl;
   }
   cout << endl;
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
@@ -2318,7 +2361,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
 void moongen_describe_system(planet* innermost_planet, string designation, string system_name, long int seed)
 {
   planet *the_planet, *moon;
-  sun the_sun = innermost_planet->getTheSun();
+  sun the_sun = star_of(innermost_planet);
   long tmp;
   int num_moons = 0;
   int num_planets = 0;
