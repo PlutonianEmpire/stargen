@@ -12,6 +12,7 @@
 #include "const.h"
 #include "display.h"
 #include "elements.h"
+#include "belts.h"
 #include "enviro.h"
 #include "planets.h"
 #include "rings.h"
@@ -1180,6 +1181,7 @@ void init()
   }
   srand(flag_seed);
   system_seed = flag_seed;
+  clear_belts();
 }
 
 int system_counter = 0;
@@ -1255,6 +1257,7 @@ void generate_stellar_system(sun &the_sun, bool use_seed_system, planet *seed_sy
   }
   //cout << "test" << system_counter << endl;
   generate_planets(the_sun, !use_seed_system, star_arg, system_name, do_gases, do_moons);
+  generate_belts(innermost_planet, the_sun, !use_seed_system, outer_planet_limit);
 }
 
 // Checks one filter in the versions that count only planets (-Ep) or only moons (-Em)

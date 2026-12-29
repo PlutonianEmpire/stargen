@@ -146,6 +146,8 @@ Other:
     -cores# Use # processor cores [default: 1]. The systems are the same for any number
     -M   Generate moons (highly experimental and incomplete)
     -r   Allow planet migration after forming. (highly experimental)
+    -belts  Add asteroid and Kuiper belts. The planets and moons are the same with and without them
+    -belts# The same, with the # largest bodies of each belt in the Celestia file [default: 200]
     -norings  Leave out the rings of planets
     -ak  Acknowledgement
     -ex  Examples
@@ -163,6 +165,14 @@ Dwarf planets are at least 900 km wide and too light to clear their orbits. Smal
 The .ssc files name ring textures that come with StarGen. Copy the files in celestia/textures/medres
 (in the source, or beside the installed program) into the textures/medres folder of Celestia once.
 Without them Celestia draws the rings as solid discs.
+
+## Asteroid and Kuiper Belts
+
+`-belts` adds belts where planets leave room for them: asteroid belts just inside a gas planet, belts
+between a gas planet and a smaller planet farther out, and a Kuiper belt outside the outermost planet.
+The web pages show each belt with its edges, mass and ten largest bodies. Celestia has no belts of its
+own, so the .ssc files have the 200 largest bodies of each belt, or as many as you ask for: `-belts1000`
+makes them denser, and `-belts0` leaves the bodies out.
 
 ## HTML Output
 

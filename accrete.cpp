@@ -82,6 +82,28 @@ long double gas_left(long double a, long double crit_mass)
   return 1.0 - (years / gas_lifetime);
 }
 
+// How much a belt can start with: the dust between two distances in this system's disk, in Earth
+// masses. Known systems are made without a disk, so they get the usual one.
+long double disk_solids(long double inner, long double outer, sun &the_sun, bool made_disk)
+{
+  bool two_stars = the_sun.getIsCircumbinary();
+  long double star_mass = two_stars ? the_sun.getCombinedMass() : the_sun.getMass();
+  long double luminosity = two_stars ? the_sun.getCombinedLuminosity() : the_sun.getLuminosity();
+  long double metals = the_sun.hasMetallicity() ? pow(10.0, the_sun.getMetallicity()) : 1.0;
+  long double a = AVE(inner, outer);
+  long double density = (made_disk ? disk_mass : USUAL_DISK_MASS) * metals * dust_density_coeff * sqrt(star_mass) * exp(-ALPHA * pow(a, 1.0 / N));
+  // As deep as the disk is in gas_left()
+  long double crit_mass = small_star_gas_limit(star_mass) * B * pow(a / sqrt(luminosity), -0.75);
+  long double surface_density = 2.0 * a * capture_reach(crit_mass) * density;
+  return PI * (pow2(outer) - pow2(inner)) * surface_density * SUN_MASS_IN_EARTH_MASSES;
+}
+
+// This system's disk, compared with the usual one around a star of its mass
+long double relative_disk_mass(bool made_disk)
+{
+  return made_disk ? disk_mass / USUAL_DISK_MASS : 1.0;
+}
+
 void set_initial_conditions(long double inner_limit_of_dust, long double outer_limit_of_dust)
 {
   // hist_head keeps the planets of the first star while those of its companion form

@@ -14,6 +14,8 @@ long double collect_dust(long double, long double &, long double &, long double,
 long double small_star_gas_limit(long double);
 void start_disk(sun &, long double);
 long double gas_left(long double, long double);
+long double disk_solids(long double, long double, sun &, bool);
+long double relative_disk_mass(bool);
 long double critical_limit(long double, long double, long double);
 void accrete_dust(long double &, long double &, long double &, long double, long double, long double, long double, long double);
 long double capture_reach(long double);
