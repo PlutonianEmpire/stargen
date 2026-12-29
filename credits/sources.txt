@@ -238,7 +238,8 @@ Robinson, T. D. and Catling, D. C. (2014). "Common 0.1 bar tropopause
   in thick atmospheres set by pressure-dependent infrared
   transparency". Nature Geoscience 7, 12-15. doi:10.1038/ngeo2020
   arXiv:1312.6859
-  Used for: how temperature changes with height.
+  Used for: how temperature changes with height, and how high clouds get
+  in SpaceEngine.
 
 Lodders, K. and Fegley, B. (2002). "Atmospheric Chemistry in Giant
   Planets, Brown Dwarfs, and Low-Mass Dwarf Stars. I. Carbon,
@@ -494,6 +495,61 @@ International Astronomical Union (2015). "IAU 2015 Resolution B3 on
   Recommended Nominal Conversion Constants for Selected Solar and
   Planetary Properties". arXiv:1510.07674
   Used for: the radius and temperature of the Sun.
+
+Heller, R. and Barnes, R. (2013). "Exomoon Habitability Constrained by
+  Illumination and Tidal Heating". Astrobiology 13, 18-46.
+  doi:10.1089/ast.2012.0859 arXiv:1209.5323
+  Used for: heat from tides, and how much of it life and oceans can stand.
+
+Silva, L. et al. (2017). "From climate models to planetary habitability:
+  temperature constraints for complex life". International Journal of
+  Astrobiology 16, 244-265. doi:10.1017/S1473550416000215 arXiv:1604.08864
+  Used for: the temperatures that complex life can stand.
+
+Clarke, A. (2014). "The thermal limits to life on Earth". International
+  Journal of Astrobiology 13, 141-154. doi:10.1017/S1473550413000438
+  Used for: the highest temperature that any life can stand.
+
+Caplan, M. E. (2015). "Calculating the Potato Radius of Asteroids using
+  the Height of Mt. Everest". arXiv:1511.04297
+  Used for: how high mountains can be.
+
+Guimond, C. M., Rudge, J. and Shorttle, O. (2022). "Blue Marble, Stagnant
+  Lid: Could Dynamic Topography Avert a Waterworld?". The Planetary
+  Science Journal 3, 66. doi:10.3847/PSJ/ac562e arXiv:2201.05636
+  Used for: how high mountains can be.
+
+Wikipedia. "Tallest mountains in the Solar System".
+  https://en.wikipedia.org/wiki/Tallest_mountains_in_the_Solar_System
+  Used for: the heights of mountains on icy and dead worlds.
+
+World Meteorological Organization. "Levels", in the International Cloud
+  Atlas. https://cloudatlas.wmo.int/en/some-useful-concepts-levels.html
+  Used for: the heights of the cloud layers of Earth.
+
+Grassi, D. (2018). "Atmospheric Physics and Atmospheres of Solar-System
+  Bodies". In "Astrophysics of Exoplanetary Atmospheres", pages 135-199.
+  Springer. doi:10.1007/978-3-319-89701-1_4 arXiv:1804.08340
+  Used for: the clouds of Venus and Mars.
+
+Koll, D. D. B. and Abbot, D. S. (2016). "Temperature Structure and
+  Atmospheric Circulation of Dry Tidally Locked Rocky Exoplanets". The
+  Astrophysical Journal 825, 99. doi:10.3847/0004-637X/825/2/99
+  arXiv:1605.01066
+  Used for: winds on the ground.
+
+Archer, C. L. and Jacobson, M. Z. (2005). "Evaluation of global wind
+  power". Journal of Geophysical Research 110, D12110.
+  doi:10.1029/2004JD005462
+  Used for: the average wind over land on Earth.
+
+Showman, A. P., Cho, J. Y-K. and Menou, K. (2010). "Atmospheric
+  Circulation of Exoplanets". In "Exoplanets", edited by S. Seager.
+  University of Arizona Press. arXiv:0911.3170
+  Used for: winds higher up and on gas planets.
+
+PKWARE. "APPNOTE.TXT - .ZIP File Format Specification".
+  Used for: writing .pak files, which are .zip files with another name.
 
 Brightness of worlds
 --------------------
