@@ -949,23 +949,23 @@ long double period(long double separation, long double small_mass, long double l
 /* Can be zero or less for very eccentric planets, which can't keep moons.  */
 /*--------------------------------------------------------------------------*/
 
-long double max_moon_distance(planet *the_planet, sun &the_sun)
+long double max_stable_moon_distance(planet *the_planet, sun &the_sun)
 {
   long double hill_sphere = the_planet->getA() * KM_PER_AU * pow(the_planet->getMass() / (3.0 * the_sun.getMass()), 1.0 / 3.0);
-  long double stability_limit = hill_sphere * MAX_MOON_HILL_FRACTION * (1.0 - (MOON_STABILITY_ECC_COEFF * the_planet->getE()));
-  long double formation_limit = the_planet->getRadius() * MAX_MOON_DISTANCE_IN_RADII;
-  
-  return min(stability_limit, formation_limit);
+  return hill_sphere * MAX_MOON_HILL_FRACTION * (1.0 - (MOON_STABILITY_ECC_COEFF * the_planet->getE()));
 }
 
-/*--------------------------------------------------------------------------*/
-/* Picks a distance for a moon. It is uniform in the logarithm of the       */
-/* distance because the gaps between real moons grow with distance.         */
-/*--------------------------------------------------------------------------*/
-
-long double random_moon_distance(long double inner, long double outer)
+long double max_moon_distance(planet *the_planet, sun &the_sun)
 {
-  return inner * pow(outer / inner, random_number(0.0, 1.0));
+  long double formation_limit = the_planet->getRadius() * MAX_MOON_DISTANCE_IN_RADII;
+  
+  return min(max_stable_moon_distance(the_planet, the_sun), formation_limit);
+}
+
+// Where a planet pulls apart a moon of this density (in g/cc) that is held together by its own gravity, in km
+long double roche_limit(planet *the_planet, long double density)
+{
+  return 2.44 * the_planet->getRadius() * pow(the_planet->getDensity() / density, 1.0 / 3.0);
 }
 
 /*--------------------------------------------------------------------------*/
