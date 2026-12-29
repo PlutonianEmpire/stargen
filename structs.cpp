@@ -1631,7 +1631,8 @@ void planet::clearGases()
 
 void planet::estimateMass()
 {
-  dustMass = quintic_trend(0.126438418015041, -0.971586985798294, 2.30299559510187, 0.0114340742264797, -0.747842501143578, 0.27996106732024, knownRadius);
+  // The fit gives Earth masses, but planets store theirs in solar masses
+  dustMass = EM(quintic_trend(0.126438418015041, -0.971586985798294, 2.30299559510187, 0.0114340742264797, -0.747842501143578, 0.27996106732024, knownRadius));
 }
 
 long double planet::getA()
