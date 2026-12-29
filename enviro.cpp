@@ -2576,34 +2576,38 @@ bool clears_orbit(planet *the_planet)
   return the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES * 807.0 >= pow(star_mass, 5.0 / 8.0) * pow(the_planet->getA(), 9.0 / 8.0);
 }
 
-static bool is_too_small_for_planet(planet *the_planet)
+/*------------------------------------------------------------------------*/
+/* Whether belts and comets notice this planet. This is about its gravity */
+/* alone, whatever get_body_class() calls it. The 450 km are the radius   */
+/* of a body just below Ceres.                                            */
+/*------------------------------------------------------------------------*/
+bool shapes_belts(planet *the_planet)
 {
-  return the_planet->getType() == tAsteroids || the_planet->getRadius() < 450.0;
+  return the_planet->getType() != tAsteroids && the_planet->getRadius() >= 450.0 && clears_orbit(the_planet);
 }
 
 /*------------------------------------------------------------------------*/
-/* Only for bodies that orbit a star, not for moons. Planets and dwarf    */
-/* planets have to be round. Objects 400 to 1000 km wide are in between   */
-/* loose rubble and solid worlds (Grundy et al. 2019,                     */
-/* doi:10.1016/j.icarus.2018.12.037). The limit here is 900 km, just      */
-/* below Ceres, the smallest dwarf planet that the IAU recognizes.        */
+/* Only for bodies that orbit a star, not for moons. The sizes are those  */
+/* of SpaceEngine, as its users know them: a world that doesn't clear its */
+/* orbit is a dwarf planet up to a radius of 2000 km. The limit between   */
+/* dwarf planets and asteroids is an estimate from catalogs that          */
+/* SpaceEngine exported, where the largest asteroid has 291 km and the    */
+/* smallest dwarf planet 314 km (without the Solar System, which is made  */
+/* by hand). Ceres (470 km) is a dwarf planet and Vesta (262 km) isn't.   */
 /*------------------------------------------------------------------------*/
 body_class get_body_class(planet *the_planet)
 {
-  if (is_too_small_for_planet(the_planet))
+  if (the_planet->getType() == tAsteroids || the_planet->getRadius() < SMALLEST_DWARF_PLANET)
   {
     return bcAsteroid;
   }
-  return clears_orbit(the_planet) ? bcPlanet : bcDwarfPlanet;
+  return the_planet->getRadius() >= LARGEST_DWARF_PLANET || clears_orbit(the_planet) ? bcPlanet : bcDwarfPlanet;
 }
 
-/*------------------------------------------------------------------------*/
-/* Only for moons. There is no official size for dwarf moons, so this is  */
-/* the same limit as for dwarf planets.                                   */
-/*------------------------------------------------------------------------*/
+// Only for moons
 bool is_dwarf_moon(planet *the_moon)
 {
-  return is_too_small_for_planet(the_moon);
+  return the_moon->getRadius() < LARGEST_DWARF_MOON;
 }
 
 void gas_giant_temperature_albedo(planet* the_planet, long double parent_mass, bool is_moon)

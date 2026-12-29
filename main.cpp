@@ -18,6 +18,7 @@
 #include "rings.h"
 #include "ring_universe.h"
 #include "solstation.h"
+#include "spaceengine.h"
 #include "stargen.h"
 #include "star_metallicities.h"
 #include "star_trek.h"
@@ -175,6 +176,14 @@ int main(int argc, char **argv)
 	  return EXIT_FAILURE;
 	}
 	flag_char = star_catalog.getArg();
+      }
+      else if (temp_string == "-SE")
+      {
+	out_format = ffSPACEENGINE;
+      }
+      else if (temp_string == "-SEs")
+      {
+	out_format = ffSPACEENGINE_STARS;
       }
       else if (compare_string_char(temp_string, 1, "sn", 2))
       {
@@ -337,6 +346,7 @@ int main(int argc, char **argv)
 	{
 	  return EXIT_FAILURE;
 	}
+	spaceengine_folder = path;
 	skip = true;
       }
       else if (compare_string_char(temp_string, 1, "u"))
@@ -803,6 +813,8 @@ void usage(string program)
   cout << "Output formats: (only one is generated)" << endl;
   cout << "(default) HTML to file" << endl;
   cout << "    -c   Celestia .ssc to stdout" << endl;
+  cout << "    -SE  SpaceEngine planets catalog (.sc) to stdout, best with -g and -M" << endl;
+  cout << "    -SEs SpaceEngine stars catalog (.sc) to stdout, which says where the system is" << endl;
   cout << "    -C   Excel .csv [dl: no thumbnail html] to file" << endl;
   cout << "    -e   Excel .csv to file" << endl;
   cout << "    -S   Vector graphics (SVG) to file" << endl;
@@ -814,7 +826,7 @@ void usage(string program)
   cout << "    -M   Generate moons (highly experimental and incomplete)" << endl;
   cout << "    -r   Allow planet migration after forming. (highly experimental)" << endl;
   cout << "    -belts  Add asteroid and Kuiper belts. The planets and moons are the same with and without them" << endl;
-  cout << "    -belts# The same, with the # largest bodies of each belt in the Celestia file [default: " << DEFAULT_BELT_BODIES << "]" << endl;
+  cout << "    -belts# The same, with the # largest bodies of each belt in the Celestia or SpaceEngine file [default: " << DEFAULT_BELT_BODIES << "]" << endl;
   cout << "    -comets  Add comets, with the most likely colors of their tails. The planets and moons are the same with and without them" << endl;
   cout << "    -comets# The same, with up to # comets for each star [default: " << DEFAULT_COMETS << "], plus an interstellar one now and then" << endl;
   cout << "    -norings  Leave out planetary rings. The planets and moons are the same with and without them" << endl;

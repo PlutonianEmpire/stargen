@@ -11,6 +11,7 @@
 #include "companions.h"
 #include "const.h"
 #include "display.h"
+#include "spaceengine.h"
 #include "elements.h"
 #include "belts.h"
 #include "comets.h"
@@ -139,10 +140,33 @@ struct star_with_planets
 
 static void forget_details(planet *, bool do_moons);
 
+// Whether a star from the tables isn't real, so that SpaceEngine doesn't have it
+static bool is_fictional_star(string table, string designation)
+{
+  // The Ringworld universe, IC 3094 and Andromeda have made-up stars, and five stars of Star Trek don't exist
+  static const char *const names[] = {"Bajor", "Cardassia", "Talos", "BET Rig", "EPS Sep"};
+  if (table == "R" || table == "I" || table == "U")
+  {
+    return true;
+  }
+  for (const char *name : names)
+  {
+    if (designation == name)
+    {
+      return true;
+    }
+  }
+  return false;
+}
+
 // Why the systems can't be shared between cores, or empty if they can. A system
 // must not depend on the ones before it.
-static string one_core_reason(int system_count, int seed_increment, bool reuse_solar_system, bool no_generate)
+static string one_core_reason(int system_count, int seed_increment, bool reuse_solar_system, bool no_generate, int out_format)
 {
+  if (out_format == ffSPACEENGINE || out_format == ffSPACEENGINE_STARS)
+  {
+    return "the lines of SpaceEngine files are counted from system to system";
+  }
   if (reuse_solar_system)
   {
     return "-a changes the Solar System a little at a time";
@@ -461,7 +485,9 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     redirect_worker_output(thumbnails, csv_file);
   }
   
-  if (!is_worker() && system_count > 1 && out_format != ffCSVdl)
+  // SpaceEngine files can go straight into its own folder, where a web page has no use
+  const bool for_spaceengine_only = out_format == ffSPACEENGINE || out_format == ffSPACEENGINE_STARS;
+  if (!is_worker() && system_count > 1 && out_format != ffCSVdl && !for_spaceengine_only)
   {
     if (filename_arg.size() > 0)
     {
@@ -491,7 +517,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
   
   if (!is_worker() && cores_arg != 1 && system_count > 1)
   {
-    string reason = one_core_reason(system_count, seed_increment, reuse_solar_system, no_generate);
+    string reason = one_core_reason(system_count, seed_increment, reuse_solar_system, no_generate, out_format);
     int count = 1;
     
     if (reason.empty())
@@ -740,6 +766,8 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     string companion_designation;
     string companion_letter;
     long double companion_limit = 0;
+    sun lone_companion;		// the other star, if it gets no planets here
+    bool has_lone_companion = false;
     if (companion.found)
     {
       star &other = companion.the_star;
@@ -779,6 +807,16 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
 	  page_name = system_name + " and " + companion_name;
 	}
 	pair_letters(system_name, companion_name, pair.letter, companion_letter);
+      }
+      if (!companion.found && !(do_catalog && companion.in_catalog))
+      {
+	has_lone_companion = true;
+	lone_companion.setMass(other.getMass());
+	lone_companion.setLuminosity(other.getLuminosity());
+	lone_companion.setEffTemp(other.getEffTemp());
+	lone_companion.setSpecType(other.getSpecType());
+	lone_companion.setName(companion_name);
+	lone_companion.setDesignation(companion_designation);
       }
       // Both stars formed together, so neither can be older than the other can get
       pair.companion_life = 1.0E10 * (other.getMass() / other.getLuminosity());
@@ -1059,6 +1097,63 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
 	    break;
 	}
       }
+      if (out_format == ffSPACEENGINE || out_format == ffSPACEENGINE_STARS)
+      {
+	spaceengine_system for_spaceengine;
+	const bool from_table = the_sun.hasDesignation();
+	for_spaceengine.seed = flag_seed;
+	// SpaceEngine's Solar System is better than ours, so ours doesn't go into it
+	const bool solar_system = seed_planets == mercury || (from_table && designation == "Sol");
+	for_spaceengine.real_star = from_table && !solar_system && !is_fictional_star(flag_char, designation);
+	if (solar_system)
+	{
+	  // -a uses the same seed for many systems, but each has its own name
+	  for_spaceengine.world_suffix = "$SG" + (reuse_solar_system ? designation : toString(flag_seed));
+	}
+	for (star_with_planets &a_star : stars)
+	{
+	  spaceengine_star next;
+	  // Planets know the most about their star, such as its age
+	  next.the_sun = a_star.planets != NULL ? a_star.planets->getTheSun() : a_star.the_sun;
+	  next.planets = a_star.planets;
+	  for_spaceengine.stars.push_back(next);
+	}
+	if (has_lone_companion)
+	{
+	  spaceengine_star next;
+	  next.the_sun = lone_companion;
+	  sun &first = for_spaceengine.stars[0].the_sun;
+	  next.the_sun.setAge(first.getAge());
+	  if (first.hasMetallicity())
+	  {
+	    next.the_sun.setMetallicity(first.getMetallicity());
+	  }
+	  for_spaceengine.stars.push_back(next);
+	}
+	if (!from_table && sys_name_arg.empty() && !reuse_solar_system)
+	{
+	  for_spaceengine.old_name = prognam;
+	  for_spaceengine.new_name = "StarGen";
+	}
+	else if (!from_table && !sys_name_arg.empty() && system_count > 1)
+	{
+	  for_spaceengine.old_name = sys_name_arg;
+	  for_spaceengine.new_name = sys_name_arg + " " + toString(flag_seed);
+	}
+	else if (solar_system && from_table)
+	{
+	  for_spaceengine.old_name = designation;
+	  for_spaceengine.new_name = "StarGen " + designation;
+	}
+	if (out_format == ffSPACEENGINE)
+	{
+	  spaceengine_describe_system(for_spaceengine, do_gases, do_moons);
+	}
+	else
+	{
+	  spaceengine_describe_place(for_spaceengine);
+	}
+      }
       if (out_format == ffHTML)
       {
 	// Both stars come first on the page, and then the planets of each
@@ -1125,7 +1220,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     cerr << "Max moon mass: " << toString(max_moon_mass * SUN_MASS_IN_EARTH_MASSES) << " Earth Masses" << endl;
   }
   
-  if (system_count > 1)
+  if (system_count > 1 && !for_spaceengine_only)
   {
     if (out_format == ffHTML)
     {
