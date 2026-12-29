@@ -16,3 +16,4 @@ target_sources(stargen PRIVATE names.cpp)
 install(DIRECTORY celestia DESTINATION bin)	# textures to copy into Celestia
 install(DIRECTORY html ref DESTINATION bin)
 target_sources(stargen PRIVATE belts.cpp comets.cpp)
+target_sources(stargen PRIVATE spaceengine.cpp)

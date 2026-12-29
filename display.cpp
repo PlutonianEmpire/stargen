@@ -2878,39 +2878,60 @@ void display_clouds(planet* the_planet, const celestia_atmosphere& air)
   }
 }
 
+// Worlds get lighter farther from their star
+void distance_color(planet *the_planet, long double rgb[3])
+{
+  for (int i = 0; i < 3; i++)
+  {
+    rgb[i] = rgb[i] + ((1.0 - rgb[i]) * (the_planet->getA() / (50.0 * the_sun_clone.getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES))));
+    if (rgb[i] < 0.0)
+    {
+      rgb[i] = 0.0;
+    }
+    else if (rgb[i] > 1.0)
+    {
+      rgb[i] = 1.0;
+    }
+  }
+}
+
 void assignDistanceColors(planet* the_planet, long double r0, long double g0, long double b0)
 {
-  long double r, g, b;
-  
-  r = r0 + ((1.0 - r0) * (the_planet->getA() / (50.0 * the_sun_clone.getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES))));
-  g = g0 + ((1.0 - g0) * (the_planet->getA() / (50.0 * the_sun_clone.getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES))));
-  b = b0 + ((1.0 - b0) * (the_planet->getA() / (50.0 * the_sun_clone.getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES))));
-  if (r < 0.0)
-  {
-    r = 0.0;
-  }
-  else if (r > 1.0)
-  {
-    r = 1.0;
-  }
-  if (g < 0.0)
-  {
-    g = 0.0;
-  }
-  else if (g > 1.0)
-  {
-    g = 1.0;
-  }
-  if (b < 0.0)
-  {
-    b = 0.0;
-  }
-  else if (b > 1.0)
-  {
-    b = 1.0;
-  }
-  cout << "    Color [ " << toString(r) << " " << toString(g) << " " << toString(b) << " ]" << endl;
+  long double rgb[3] = {r0, g0, b0};
+  distance_color(the_planet, rgb);
+  cout << "    Color [ " << toString(rgb[0]) << " " << toString(rgb[1]) << " " << toString(rgb[2]) << " ]" << endl;
   cout << "    BlendTexture true" << endl;
+}
+
+// The color of a gas planet that is too cold for Celestia's class II texture, between those of Neptune,
+// Uranus, Saturn and white. False for warmer ones, which have no color of their own.
+bool gas_planet_color(planet *the_planet, long double rgb[3])
+{
+  static const struct
+  {
+    long double temperature;
+    long double rgb[3];
+  } steps[] =
+  {
+    {TEMPERATURE_NEPTUNE + 1.0, {0.37, 0.5, 0.87}},
+    {TEMPERATURE_URANUS + 1.0, {0.58, 0.69, 0.74}},
+    {TEMPERATURE_SATURN + 1.0, {0.91, 0.87, 0.76}},
+    {TEMPERATURE_CLASS_II, {1, 1, 1}}
+  };
+  const long double temperature = max(the_planet->getEstimatedTemp(), steps[0].temperature);
+  for (int i = 1; i < 4; i++)
+  {
+    if (temperature < steps[i].temperature)
+    {
+      const long double share = (temperature - steps[i].temperature) / (steps[i - 1].temperature - steps[i].temperature);
+      for (int j = 0; j < 3; j++)
+      {
+	rgb[j] = steps[i].rgb[j] + ((steps[i - 1].rgb[j] - steps[i].rgb[j]) * share);
+      }
+      return true;
+    }
+  }
+  return false;
 }
 
 void assignTemperatureColors(planet* the_planet, long double t0, long double r0, long double g0, long double b0, long double t1, long double r1, long double g1, long double b1)

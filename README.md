@@ -135,6 +135,8 @@ File specs:
     -u   Internet URL path for/in the output file(s) [default: none]
 Output formats: (only one is generated) default HTML to file
     -c   Celestia .ssc to stdout
+    -SE  SpaceEngine planets catalog (.sc) to stdout, best with -g and -M
+    -SEs SpaceEngine stars catalog (.sc) to stdout, which says where the system is
     -C   Excel .csv [dl: no thumbnail html] to file
     -JS  JSON .json [dl: no thumbnail html] to file
     -e   Excel .csv to file
@@ -147,7 +149,7 @@ Other:
     -M   Generate moons (highly experimental and incomplete)
     -r   Allow planet migration after forming. (highly experimental)
     -belts  Add asteroid and Kuiper belts. The planets and moons are the same with and without them
-    -belts# The same, with the # largest bodies of each belt in the Celestia file [default: 200]
+    -belts# The same, with the # largest bodies of each belt in the Celestia or SpaceEngine file [default: 200]
     -comets  Add comets, with the most likely colors of their tails. The planets and moons are the same with and without them
     -comets# The same, with up to # comets for each star [default: 10], plus an interstellar one now and then
     -norings  Leave out the rings of planets
@@ -161,6 +163,18 @@ The .ssc files (-c) need Celestia 1.7, because they give units, such as `Radius<
 Each world has a BondAlbedo (sets its temperature), a GeomAlbedo (sets how bright it looks from far away)
 and a SphAlbedo. Celestia builds from before June 2026 call the last one Reflectivity, so both names are there.
 Dwarf planets are at least 900 km wide and too light to clear their orbits. Smaller worlds are asteroids.
+
+## SpaceEngine files
+
+SpaceEngine needs two files for a system that it doesn't have. Make both with the same options and seed:
+
+    stargen -s42 -m1 -g -M -SE > "system.sc"
+    stargen -s42 -m1 -g -M -SEs > "star.sc"
+
+Put system.sc into SpaceEngine's addons/catalogs/planets folder and star.sc into addons/catalogs/stars.
+The place of the star is made up, so change RA, Dec and Dist in star.sc as you like. Real stars from
+StarGen's tables only need the first file, because SpaceEngine should have them already. Both stars of a pair
+are in it, and -belts and -comets work too. Without -g, SpaceEngine makes up the gases.
 
 ## Rings in Celestia
 

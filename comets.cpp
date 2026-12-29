@@ -12,6 +12,7 @@
 #include "display.h"
 #include "enviro.h"
 #include "own_random.h"
+#include "spaceengine.h"
 #include "planets.h"
 #include "stargen.h"
 #include "utils.h"
@@ -1188,5 +1189,87 @@ void celestia_describe_comets(planet *innermost_planet, string designation)
   for (size_t i = 0; i < family.comets.size(); i++)
   {
     celestia_describe_comet(family, family.comets[i], the_sun, designation);
+  }
+}
+
+/*--------------------------------------------------------------------------*/
+/* SpaceEngine. It draws both tails, each with its own color. The colors    */
+/* are as dark as those of SpaceEngine's own comets, and MaxLength is what  */
+/* most of the comets that it exported have.                                */
+/*--------------------------------------------------------------------------*/
+
+#define SPACEENGINE_GAS_BRIGHTNESS	0.015
+#define SPACEENGINE_DUST_BRIGHTNESS	0.05
+
+static string tail_color(const comet_color &color, long double brightness)
+{
+  return spaceengine_color(color.red * brightness, color.green * brightness, color.blue * brightness);
+}
+
+static void spaceengine_describe_comet(const comet_family &family, const comet &a_comet, sun &the_sun, string star_name)
+{
+  const long double mass = (PI / 6.0) * pow3(a_comet.diameter * CM_PER_KM) * a_comet.density;	// grams
+  cout << "Comet \"" << spaceengine_name(full_name(family, a_comet, the_sun)) << "\" {" << endl;
+  cout << "    // " << kind_name(a_comet.kind) << (comes_back(a_comet) ? "" : ", never returns") << endl;
+  cout << "    // Closest to the star: " << date_string(a_comet.perihelion_date) << endl;
+  cout << "    // Most likely tail color: " << main_tail(a_comet) << endl;
+  cout << "    // Other tail: " << other_tail(a_comet) << endl;
+  spaceengine_setting("ParentBody", "\"" + spaceengine_name(star_name) + "\"");
+  spaceengine_setting("Class", "\"Asteroid\"");
+  spaceengine_value("Mass", mass / EARTH_MASS_IN_GRAMS);
+  spaceengine_value("Radius", a_comet.diameter / 2.0);
+  spaceengine_setting("AlbedoGeom", digits(a_comet.albedo, 2));
+  spaceengine_setting("Color", spaceengine_color(0.46, 0.42, 0.38));
+  spaceengine_value("RotationPeriod", a_comet.day);
+  cout << "    CometTail {" << endl;
+  spaceengine_setting("MaxLength", "0.7", 2);
+  spaceengine_setting("GasToDust", a_comet.no_dust ? "1" : (a_comet.gas_wins ? "0.75" : "0.25"), 2);
+  spaceengine_setting("GasColor", tail_color(a_comet.gas, SPACEENGINE_GAS_BRIGHTNESS), 2);
+  if (!a_comet.no_dust)
+  {
+    spaceengine_setting("DustColor", tail_color(a_comet.dust, SPACEENGINE_DUST_BRIGHTNESS), 2);
+  }
+  cout << "    }" << endl;
+  cout << "    Orbit {" << endl;
+  spaceengine_setting("RefPlane", the_sun.getIsCircumbinary() ? "\"Extrasolar\"" : "\"Equator\"", 2);
+  stringstream date;
+  date << fixed << setprecision(5) << a_comet.perihelion_date;	// enough for a second
+  spaceengine_setting("Epoch", date.str(), 2);
+  if (comes_back(a_comet))
+  {
+    spaceengine_value("Period", orbit_years(a_comet, the_sun), 2);
+    spaceengine_value("SemiMajorAxis", a_comet.q / (1.0 - a_comet.e), 2);
+  }
+  else
+  {
+    spaceengine_value("PericenterDist", a_comet.q, 2);
+    spaceengine_value("GravParam", GAUSS_CONSTANT * sqrt(star_mass(the_sun)), 2);
+  }
+  spaceengine_value("Eccentricity", a_comet.e, 2);
+  spaceengine_value("Inclination", a_comet.inclination, 2);
+  spaceengine_value("AscendingNode", a_comet.ascending_node, 2);
+  spaceengine_value("ArgOfPericenter", a_comet.arg_of_pericenter, 2);
+  spaceengine_setting("MeanAnomaly", "0", 2);
+  cout << "    }" << endl;
+  cout << "}" << endl << endl;
+}
+
+void spaceengine_describe_comets(planet *innermost_planet, string star_name)
+{
+  const comet_family &family = get_comets(innermost_planet);
+  if (family.comets.empty())
+  {
+    return;
+  }
+  sun the_sun = innermost_planet->getTheSun();
+  cout << "// Comets: " << kinds_of_comets(family) << endl;
+  if (!family.steering_planet.empty())
+  {
+    cout << "//   Steered by:           " << spaceengine_name(family.steering_planet) << endl;
+  }
+  cout << endl;
+  for (size_t i = 0; i < family.comets.size(); i++)
+  {
+    spaceengine_describe_comet(family, family.comets[i], the_sun, star_name);
   }
 }
