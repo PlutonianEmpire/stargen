@@ -775,6 +775,45 @@ Raghavan, D. et al. (2010). "A Survey of Stellar Families: Multiplicity
   190, 1-42. doi:10.1088/0067-0049/190/1/1  arXiv:1007.0414
   Used for: the type of the star HD 102365 B.
 
+Gaia Collaboration, Vallenari, A. et al. (2023). "Gaia Data Release 3.
+  Summary of the content and survey properties". Astronomy &
+  Astrophysics 674, A1. doi:10.1051/0004-6361/202243940
+  arXiv:2208.00211  VizieR catalogue I/355.
+  Used for: positions, distances and brightness of companion stars in
+  the star file for Celestia.
+
+Mason, B. D. et al. (2001, updated since). "The 2001 US Naval
+  Observatory Double Star CD-ROM. I. The Washington Double Star
+  Catalog". The Astronomical Journal 122, 3466-3471.
+  doi:10.1086/323920  VizieR catalogue B/wds.
+  Used for: where the companions of GJ 2005 and Antares are, and the
+  brightness of GJ 2005, in the star file for Celestia.
+
+Skrutskie, M. F. et al. (2006). "The Two Micron All Sky Survey (2MASS)".
+  The Astronomical Journal 131, 1163-1183. doi:10.1086/498708
+  VizieR catalogue II/246.
+  Used for: the position of GJ 2005 in the star file for Celestia.
+
+Koenig, B. et al. (2002). "Direct detection of the companion of Chi 1
+  Orionis". Astronomy & Astrophysics 394, L43-L46.
+  doi:10.1051/0004-6361:20021377 arXiv:astro-ph/0209404
+  Used for: Chi 1 Orionis B in the star file for Celestia.
+
+Koehler, R., Ratzka, T. and Leinert, C. (2012). "Orbits and masses in
+  the multiple system LHS 1070". Astronomy & Astrophysics 541, A29.
+  doi:10.1051/0004-6361/201118707 arXiv:1203.6270
+  Used for: the distance and types of GJ 2005, which is another name for
+  LHS 1070, in the star file for Celestia.
+
+Baade, R. and Reimers, D. (2007). "Multi-component absorption lines in
+  the HST spectra of alpha Scorpii B". Astronomy & Astrophysics 474,
+  229-237. doi:10.1051/0004-6361:20077308
+  Used for: the type and brightness of Antares B, as given by Wikipedia.
+
+Kudritzki, R. P. and Reimers, D. (1978). "On the absolute scale of
+  mass-loss in red giants. II". Astronomy & Astrophysics 70, 227.
+  Used for: the temperature of Antares B, as given by Wikipedia.
+
 SolStation. http://www.solstation.com/stars.htm
   Used for: nearby stars, along with Wikipedia and research papers
   that were not recorded.
