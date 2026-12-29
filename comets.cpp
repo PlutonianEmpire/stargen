@@ -1216,7 +1216,7 @@ static void spaceengine_describe_comet(const comet_family &family, const comet &
   cout << "    // Other tail: " << other_tail(a_comet) << endl;
   spaceengine_setting("ParentBody", "\"" + spaceengine_name(star_name) + "\"");
   spaceengine_setting("Class", "\"Asteroid\"");
-  spaceengine_value("Mass", mass / EARTH_MASS_IN_GRAMS);
+  spaceengine_mass(mass / EARTH_MASS_IN_GRAMS);
   spaceengine_value("Radius", a_comet.diameter / 2.0);
   spaceengine_setting("AlbedoGeom", digits(a_comet.albedo, 2));
   spaceengine_setting("Color", spaceengine_color(0.46, 0.42, 0.38));
@@ -1238,7 +1238,7 @@ static void spaceengine_describe_comet(const comet_family &family, const comet &
   spaceengine_setting("Epoch", date.str(), 2);
   if (comes_back(a_comet))
   {
-    spaceengine_value("Period", orbit_years(a_comet, the_sun), 2);
+    spaceengine_period(orbit_years(a_comet, the_sun));
     spaceengine_value("SemiMajorAxis", a_comet.q / (1.0 - a_comet.e), 2);
   }
   else

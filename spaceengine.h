@@ -35,6 +35,8 @@ void spaceengine_describe_place(spaceengine_system &system);
 string spaceengine_name(string name);
 void spaceengine_value(string name, long double value, int depth = 1, string comment = "");
 void spaceengine_setting(string name, string value, int depth = 1);
+void spaceengine_mass(long double earths);
+void spaceengine_period(long double years);
 void spaceengine_bare_body();
 string spaceengine_color(long double red, long double green, long double blue);
 

@@ -1110,7 +1110,7 @@ static void spaceengine_describe_body(const belt &a_belt, const belt_body &body,
   cout << (is_dwarf_planet(body) ? "DwarfPlanet" : "Asteroid") << " \"" << spaceengine_name(belt_body_name(a_belt, body, the_sun)) << "\" {" << endl;
   spaceengine_setting("ParentBody", "\"" + spaceengine_name(star_name) + "\"");
   spaceengine_setting("Class", "\"" + body_class + "\"");
-  spaceengine_value("Mass", body.mass);
+  spaceengine_mass(body.mass);
   spaceengine_value("Radius", body.diameter / 2.0);
   spaceengine_setting("AlbedoBond", digits(min(body.albedo * (0.359 + (0.47 * body.albedo)), 1.0L), 3));	// as in celestia_describe_body()
   spaceengine_setting("AlbedoGeom", digits(body.albedo, 3));
@@ -1119,7 +1119,7 @@ static void spaceengine_describe_body(const belt &a_belt, const belt_body &body,
   spaceengine_setting("NoCometTail", "true");
   cout << "    Orbit {" << endl;
   spaceengine_setting("RefPlane", the_sun.getIsCircumbinary() ? "\"Extrasolar\"" : "\"Equator\"", 2);
-  spaceengine_value("Period", body.period, 2);
+  spaceengine_period(body.period);
   spaceengine_value("SemiMajorAxis", body.a, 2);
   spaceengine_value("Eccentricity", body.e, 2);
   spaceengine_value("Inclination", body.inclination, 2);

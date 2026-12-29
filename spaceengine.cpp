@@ -117,6 +117,31 @@ string spaceengine_color(long double red, long double green, long double blue)
   return ss.str();
 }
 
+// SpaceEngine takes masses in Earths or kilograms, and periods in years or days. The smaller unit is for the smaller values.
+void spaceengine_mass(long double earths)
+{
+  if (earths < 0.01)
+  {
+    spaceengine_value("MassKg", earths * EARTH_MASS_IN_GRAMS / 1000.0, 1, "kg");
+  }
+  else
+  {
+    spaceengine_value("Mass", earths, 1, "Earth masses");
+  }
+}
+
+void spaceengine_period(long double years)
+{
+  if (years < 1.0)
+  {
+    spaceengine_value("PeriodDays", years * DAYS_IN_A_JULIAN_YEAR, 2, "days");
+  }
+  else
+  {
+    spaceengine_value("Period", years, 2, "years");
+  }
+}
+
 // For small bodies, which SpaceEngine could otherwise give air, rings and so on
 void spaceengine_bare_body()
 {
@@ -348,15 +373,15 @@ static void describe_pair(spaceengine_system &system)
   describe_pair_star(system, second_facts, second);
   open_block("BinaryOrbit");
   spaceengine_setting("RefPlane", "\"Extrasolar\"", 2);
-  if (years < 1.0)
+  spaceengine_period(years);
+  if (distance < 0.1)
   {
-    spaceengine_value("PeriodDays", years * DAYS_IN_A_JULIAN_YEAR, 2);
+    spaceengine_value("SeparationKm", distance * KM_PER_AU, 2, "km");
   }
   else
   {
-    spaceengine_value("Period", years, 2, "years");
+    spaceengine_value("Separation", distance, 2, "AU");
   }
-  spaceengine_value("Separation", distance, 2, "AU");
   spaceengine_value("Eccentricity", eccentricity, 2);
   spaceengine_value("Inclination", 0, 2);
   spaceengine_value("AscendingNode", 0, 2);
@@ -756,13 +781,13 @@ static void describe_orbit(planet *the_planet, sun &the_sun, bool is_moon)
   spaceengine_setting("RefPlane", !is_moon && the_sun.getIsCircumbinary() ? "\"Extrasolar\"" : "\"Equator\"", 2);
   if (is_moon)
   {
-    spaceengine_value("PeriodDays", the_planet->getOrbPeriod(), 2);
-    spaceengine_value("SemiMajorAxisKm", the_planet->getMoonA() * KM_PER_AU, 2);
+    spaceengine_value("PeriodDays", the_planet->getOrbPeriod(), 2, "days");
+    spaceengine_value("SemiMajorAxisKm", the_planet->getMoonA() * KM_PER_AU, 2, "km");
     spaceengine_value("Eccentricity", the_planet->getMoonE(), 2);
   }
   else
   {
-    spaceengine_value("Period", the_planet->getOrbPeriod() / DAYS_IN_A_JULIAN_YEAR, 2, "years");
+    spaceengine_period(the_planet->getOrbPeriod() / DAYS_IN_A_JULIAN_YEAR);
     spaceengine_value("SemiMajorAxis", the_planet->getA(), 2, "AU");
     spaceengine_value("Eccentricity", the_planet->getE(), 2);
   }
@@ -837,7 +862,7 @@ static void describe_world(planet *the_planet, string parent, sun &the_sun, bool
   cout << kind_of(the_planet, is_moon) << " \"" << world_name(the_planet) << "\" {" << endl;
   spaceengine_setting("ParentBody", "\"" + parent + "\"");
   spaceengine_setting("Class", "\"" + planet_class + "\"");
-  spaceengine_value("Mass", the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES, 1, "Earth masses");
+  spaceengine_mass(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES);
   spaceengine_value("Radius", the_planet->getEquatrorialRadius(), 1, "km");
   if (the_planet->getOblateness() > 0)
   {
