@@ -474,16 +474,13 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     }
   }
   
-  for (index = 0; index < system_count && !workers_made_systems; index++)
+  // A worker only makes the systems that the main process gives it
+  for (index = next_system(-1); index < system_count && !workers_made_systems; index = next_system(index))
   {
-    if (!is_my_system(index, use_solar_system))
+    if (is_worker())
     {
-      // Another worker makes this one
-      if (!(use_solar_system && index == 0))
-      {
-	flag_seed += seed_increment;
-      }
-      continue;
+      // The Solar System and the system after it have the same seed
+      flag_seed = worker_seed() + ((long)(use_solar_system && index > 0 ? index - 1 : index) * seed_increment);
     }
     if (is_worker() && index > 0 && !do_catalog && !sys_no_arg)
     {

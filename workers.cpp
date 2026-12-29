@@ -1,5 +1,6 @@
 #include "workers.h"
 #include <cerrno>
+#include <climits>
 #include <cmath>
 #include <csignal>
 #include <cstdio>
@@ -37,6 +38,7 @@ using namespace std;
 #else
 #define SYSTEMS_PER_WORKER	20
 #endif
+#define MAX_ORDERS		16		// most systems that a worker is given at a time
 #define ROOM_TO_GROW		(128 * 1024)	// kB
 #define MAX_WORKERS		256
 #define MAX_WAITING		(16 * 1024 * 1024)	// bytes to keep from a worker that is ahead of the others
@@ -49,8 +51,8 @@ static int program_argc = 0;
 static char **program_argv = NULL;
 
 static int worker_number = -1;		// -1 in the main process
-static int worker_count = 1;
-static int worker_pipe = -1;
+static int worker_pipe = -1;		// for what the worker makes
+static int worker_orders = -1;		// for the numbers of the systems to make
 static long worker_first_seed = 0;
 static long long run_started = 0;	// when the main process started, in microseconds
 static long long process_started = 0;
@@ -175,16 +177,16 @@ bool read_worker_option(const char *option)
   {
     return false;
   }
-  int number, count, fd;
+  int number, count, fd, orders;
   long seed;
   long long started;
-  if (sscanf(option + strlen(WORKER_OPTION), "%d:%d:%d:%ld:%lld", &number, &count, &fd, &seed, &started) != 5 || count < 1 || number < 0 || number >= count || fd < 0)
+  if (sscanf(option + strlen(WORKER_OPTION), "%d:%d:%d:%d:%ld:%lld", &number, &count, &fd, &orders, &seed, &started) != 6 || count < 1 || number < 0 || number >= count || fd < 0 || orders < 0)
   {
     return false;
   }
   worker_number = number;
-  worker_count = count;
   worker_pipe = fd;
+  worker_orders = orders;
   worker_first_seed = seed;
   run_started = started;
   return true;
@@ -200,22 +202,6 @@ long worker_seed()
   return worker_first_seed;
 }
 
-// With the Solar System first, the first two systems have the same seed and can
-// have the same file name, so one worker makes both, in order.
-static int worker_for_system(int index, bool solar_system_first)
-{
-  if (solar_system_first && index > 0)
-  {
-    index--;
-  }
-  return index % worker_count;
-}
-
-bool is_my_system(int index, bool solar_system_first)
-{
-  return !is_worker() || worker_for_system(index, solar_system_first) == worker_number;
-}
-
 #ifdef CAN_START_WORKERS
 
 struct worker
@@ -224,6 +210,9 @@ struct worker
   int pipe;			// -1 once the worker has closed it
   string waiting;		// what it sent and has not been used yet
   size_t used;			// how much of waiting has been used
+  size_t checked;		// how much of waiting has been searched for finished systems
+  int orders;			// pipe for the numbers of the systems to make, or -1
+  int unfinished;		// how many systems it still has to make
   size_t waiting_size() const { return waiting.size() - used; }
 };
 
@@ -261,6 +250,30 @@ static void add_to_block(char type, const char *data, size_t size)
     to_send.append(sizeof(size_t), '\0');
   }
   to_send.append(data, size);
+}
+
+int next_system(int index)
+{
+  if (!is_worker())
+  {
+    return index + 1;
+  }
+  int next;
+  size_t received = 0;
+  while (received < sizeof(next))
+  {
+    ssize_t result = read(worker_orders, (char *)&next + received, sizeof(next) - received);
+    if (result < 0 && errno == EINTR)
+    {
+      continue;
+    }
+    if (result <= 0)
+    {
+      return INT_MAX;	// there are no more
+    }
+    received += result;
+  }
+  return next;
 }
 
 static void send_blocks()
@@ -502,6 +515,11 @@ static void stop_workers()
       close(workers[i].pipe);
       workers[i].pipe = -1;
     }
+    if (workers[i].orders >= 0)
+    {
+      close(workers[i].orders);
+      workers[i].orders = -1;
+    }
     if (workers[i].pid > 0)
     {
       kill(workers[i].pid, SIGTERM);
@@ -520,12 +538,12 @@ static void stop_workers()
 bool start_workers(int count, long first_seed)
 {
   string path = program_path();
-  worker_count = count;
   cout.flush();
   
   for (int i = 0; i < count; i++)
   {
     int ends[2];
+    int orders[2];
     char option[100];
     vector<char *> arguments;
     worker a_worker;
@@ -535,11 +553,19 @@ bool start_workers(int count, long first_seed)
       stop_workers();
       return false;
     }
-    // A worker only gets the writing end of its own pipe. That way each pipe
-    // ends when its worker does.
+    if (pipe(orders) != 0)
+    {
+      close(ends[0]);
+      close(ends[1]);
+      stop_workers();
+      return false;
+    }
+    // A worker only gets its own ends of its own pipes. That way each pipe
+    // ends when the process at the other end does.
     fcntl(ends[0], F_SETFD, FD_CLOEXEC);
+    fcntl(orders[1], F_SETFD, FD_CLOEXEC);
     
-    snprintf(option, sizeof(option), WORKER_OPTION "%d:%d:%d:%ld:%lld", i, count, ends[1], first_seed, run_started);
+    snprintf(option, sizeof(option), WORKER_OPTION "%d:%d:%d:%d:%ld:%lld", i, count, ends[1], orders[0], first_seed, run_started);
     arguments.push_back(program_argv[0]);
     arguments.push_back(option);
     for (int j = 1; j < program_argc; j++)
@@ -556,7 +582,11 @@ bool start_workers(int count, long first_seed)
     }
     a_worker.pipe = ends[0];
     a_worker.used = 0;
+    a_worker.checked = 0;
+    a_worker.orders = orders[1];
+    a_worker.unfinished = 0;
     close(ends[1]);
+    close(orders[0]);
     workers.push_back(a_worker);
     if (a_worker.pid <= 0)
     {
@@ -565,6 +595,65 @@ bool start_workers(int count, long first_seed)
     }
   }
   return true;
+}
+
+static vector<int> system_makers;	// which worker makes each system that has been given out
+static int systems_to_make = 0;
+
+static void give_system(size_t number)
+{
+  int index = system_makers.size();
+  // If the worker is gone, this must not stop the main process. That is noticed
+  // when its systems are needed. Such a small write is never split.
+  void (*old_handler)(int) = signal(SIGPIPE, SIG_IGN);
+  while (write(workers[number].orders, &index, sizeof(index)) < 0 && errno == EINTR);
+  signal(SIGPIPE, old_handler);
+  workers[number].unfinished++;
+  system_makers.push_back(number);
+}
+
+// Gives a worker enough systems to keep it busy. Near the end that is only a
+// few, so that all the workers finish at about the same time.
+static void give_systems(size_t number)
+{
+  worker &a_worker = workers[number];
+  while (a_worker.orders >= 0)
+  {
+    int left = systems_to_make - system_makers.size();
+    int wanted = min(MAX_ORDERS, max(2, left / (int)(workers.size() * 8)));
+    if (left == 0)
+    {
+      close(a_worker.orders);
+      a_worker.orders = -1;
+    }
+    else if (a_worker.unfinished < wanted)
+    {
+      give_system(number);
+    }
+    else
+    {
+      return;
+    }
+  }
+}
+
+// Notices the systems that a worker has finished
+static void check_finished(worker &a_worker)
+{
+  while (a_worker.waiting.size() - a_worker.checked >= BLOCK_HEADER_SIZE)
+  {
+    size_t size;
+    memcpy(&size, a_worker.waiting.data() + a_worker.checked + 1, sizeof(size));
+    if (a_worker.waiting.size() - a_worker.checked - BLOCK_HEADER_SIZE < size)
+    {
+      return;
+    }
+    if (a_worker.waiting[a_worker.checked] == blockSystemDone)
+    {
+      a_worker.unfinished--;
+    }
+    a_worker.checked += BLOCK_HEADER_SIZE + size;
+  }
 }
 
 // Waits until one of the workers has sent something and reads it
@@ -601,9 +690,12 @@ static void read_from_workers(size_t needed)
 	if (a_worker.used > a_worker.waiting.size() / 2)
 	{
 	  a_worker.waiting.erase(0, a_worker.used);
+	  a_worker.checked -= a_worker.used;
 	  a_worker.used = 0;
 	}
 	a_worker.waiting.append(data, size);
+	check_finished(a_worker);
+	give_systems(numbers[i]);
       }
       else if (size == 0 || errno != EINTR)
       {
@@ -642,9 +734,39 @@ static bool next_block(size_t number, char &type, string &data)
 
 int collect_systems(int system_count, bool solar_system_first, fstream &thumbnails, fstream &csv_file)
 {
+  systems_to_make = system_count;
+  system_makers.clear();
+  give_system(0);
+  if (solar_system_first)
+  {
+    // These two have the same seed and can have the same file name, so one
+    // worker makes both, in order.
+    give_system(0);
+  }
+  for (size_t i = 0; i < workers.size(); i++)
+  {
+    give_systems(i);
+  }
+  
   for (int index = 0; index < system_count; index++)
   {
-    int number = worker_for_system(index, solar_system_first);
+    while (index >= (int)system_makers.size())
+    {
+      bool any_left = false;
+      for (size_t i = 0; i < workers.size(); i++)
+      {
+	any_left = any_left || workers[i].pipe >= 0;
+      }
+      if (any_left)
+      {
+	read_from_workers(workers.size());
+      }
+      else
+      {
+	give_system(0);		// they all stopped, which is noticed below
+      }
+    }
+    int number = system_makers[index];
     char type = 0;
     string data;
     while (type != blockSystemDone)
@@ -710,6 +832,11 @@ int collect_systems(int system_count, bool solar_system_first, fstream &thumbnai
 #else
 
 // There is no way to start workers here, so everything is done on one core.
+
+int next_system(int index)
+{
+  return index + 1;
+}
 
 void redirect_worker_output(fstream &, fstream &)
 {
