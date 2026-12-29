@@ -4,6 +4,7 @@
 #include <string>
 #include "const.h"
 #include "enviro.h"
+#include "own_random.h"
 #include "stargen.h"
 
 using namespace std;
@@ -140,49 +141,6 @@ static const ring_chance warm_giants = {0.015, 0.05, 0.15, 0.50};
 static const ring_chance hot_giants = {0.005, 0.01, 0.04, 0.15};
 static const ring_chance solid_planets = {0.005, 0.01, 0.01, 0.03};
 
-/*--------------------------------------------------------------------------*/
-/* Rings have random numbers of their own, so that adding them did not      */
-/* change the planets and moons of any seed. The numbers depend only on the */
-/* seed and the planet, so they are also the same for any -cores.           */
-/* This is Sebastiano Vigna's splitmix64, which is in the public domain.    */
-/*--------------------------------------------------------------------------*/
-
-class ring_random
-{
-private:
-  unsigned long long state;
-  unsigned long long next()
-  {
-    unsigned long long z = (state += 0x9E3779B97F4A7C15ULL);
-    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
-    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
-    return z ^ (z >> 31);
-  }
-  void add(unsigned long long value)
-  {
-    state ^= value;
-    state = next();
-  }
-  void add(double value)
-  {
-    unsigned long long bits = 0;
-    memcpy(&bits, &value, sizeof(value));
-    add(bits);
-  }
-public:
-  ring_random(long seed, int planet_no, planet *the_planet) : state(0)
-  {
-    add((unsigned long long)seed);
-    add((unsigned long long)planet_no);
-    add((double)the_planet->getA());
-    add((double)the_planet->getMass());
-  }
-  long double number(long double low, long double high)
-  {
-    return low + ((high - low) * ((next() >> 11) / 9007199254740992.0L));	// 2^53
-  }
-};
-
 // The distance in km at which material of this density (g/cc) can gather into moons
 static long double ring_edge(planet *the_planet, long double density)
 {
@@ -256,7 +214,11 @@ void generate_rings(planet *the_planet, sun &the_sun, int planet_no, bool do_moo
   }
   
   // Always take the same numbers, so that a change to one choice leaves the others alone
-  ring_random random(flag_seed, planet_no, the_planet);
+  own_random random;
+  random.add((unsigned long long)flag_seed);
+  random.add((unsigned long long)planet_no);
+  random.add((double)the_planet->getA());
+  random.add((double)the_planet->getMass());
   long double type_number = random.number(0.0, 1.0);
   long double material_number = random.number(0.0, 1.0);
   long double density_number = random.number(0.0, 1.0);
