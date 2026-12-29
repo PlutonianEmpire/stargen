@@ -790,6 +790,27 @@ Holler, B. J. et al. (2021). "The Eris/Dysnomia system I: The orbit of
   Dysnomia". Icarus 355, 114130. doi:10.1016/j.icarus.2020.114130
   Used for: the axial tilt of Eris.
 
+Names of planets and moons
+--------------------------
+
+International Astronomical Union (IAU). "Naming Exoplanets".
+  https://iauarchive.eso.org/public/themes/naming_exoplanets/
+  Used for: the letters of planets.
+
+Hessman, F. V. et al. (2010). "On the naming convention used for
+  multiple star systems and extrasolar planets". arXiv:1012.0707
+  Used for: the names of planets around one or both stars of a pair.
+
+IAU Division C Working Group on Star Names. "2019 Annual Report".
+  https://www.pas.rochester.edu/~emamajek/WGSN/WGSN_2019_Annual_Report.pdf
+  Used for: proper names of planets, such as Dimidium.
+
+Moraes, R. A. and Vieira Neto, E. (2020). "Exploring formation scenarios
+  for the exomoon candidate Kepler 1625b I". Monthly Notices of the
+  Royal Astronomical Society 495, 3763-3776.
+  doi:10.1093/mnras/staa1441  arXiv:2005.10138
+  Used for: an example of Roman numerals for moons of exoplanets.
+
 Mathematics
 -----------
 
