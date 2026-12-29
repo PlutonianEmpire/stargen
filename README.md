@@ -193,6 +193,11 @@ to any other star that SpaceEngine has, use -SEns and the star's name in SpaceEn
 Planets that SpaceEngine knows by the same name are replaced. -belts and -comets work too. Without -g,
 SpaceEngine makes up the gases.
 
+Some of what is in these files is estimated for SpaceEngine only, and isn't on StarGen's own pages: the heights
+of the landscape (Surface), up to three cloud layers, the wind speeds (Climate) and the heat from tides. Worlds
+get life only where they have a place for it (Marine, Terrestrial or Subglacial), and none if tides heat them
+with more than 2 W/m2, about as much as Io. The sources are in spaceengine.cpp.
+
 The stars of a pair are tilted at random, more so in wide and eccentric pairs, and their planets with them.
 Stars that are close enough always show each other the same side (TidalLocked).
 
