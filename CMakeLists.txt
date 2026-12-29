@@ -21,7 +21,7 @@ add_custom_command(
   COMMENT "Writing credits.txt"
   VERBATIM)
 add_custom_target(credits_file ALL DEPENDS ${CMAKE_BINARY_DIR}/credits.txt)
+install(FILES ${CMAKE_BINARY_DIR}/credits.txt DESTINATION bin)
 
 install(TARGETS stargen RUNTIME DESTINATION bin)
 install(DIRECTORY html ref DESTINATION bin)
-install(FILES ${CMAKE_BINARY_DIR}/credits.txt DESTINATION bin)
