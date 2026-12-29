@@ -68,6 +68,36 @@ Fulton, B. J. et al. (2021). "California Legacy Survey. II. Occurrence
   arXiv:2105.11584
   Used for: checking how many giant planets are 2 to 8 AU out.
 
+Pierens, A., Nelson, R. P. and McNally, C. P. (2021). "Vertical settling
+  of pebbles in turbulent circumbinary discs and the in situ formation
+  of circumbinary planets". Monthly Notices of the Royal Astronomical
+  Society 508, 4806-4815. doi:10.1093/mnras/stab2853  arXiv:2109.14466
+  Used for: how close to a pair of stars planets can form.
+
+Pierens, A. and Nelson, R. P. (2024). "Thermal structure of circumbinary
+  discs: Circumbinary planets should be icy, not rocky". Astronomy &
+  Astrophysics 686, A103. doi:10.1051/0004-6361/202449237
+  arXiv:2403.04535
+  Used for: how close to a pair of stars planets can form.
+
+Coleman, G. A. L., Nelson, R. P. and Triaud, A. H. M. J. (2023). "Global
+  N-body simulations of circumbinary planet formation around Kepler-16
+  and -34 analogues I: Exploring the pebble accretion scenario". Monthly
+  Notices of the Royal Astronomical Society 522, 4352-4373.
+  doi:10.1093/mnras/stad833  arXiv:2303.09899
+  Used for: planets that move in closer to a pair of stars.
+
+Pierens, A. and Nelson, R. P. (2008). "On the formation and migration of
+  giant planets in circumbinary discs". Astronomy & Astrophysics 483,
+  633-642. doi:10.1051/0004-6361:200809453  arXiv:0803.2000
+  Used for: the heaviest planet that can move in without being thrown
+  out by the stars.
+
+Armstrong, D. J. et al. (2014). "On the abundance of circumbinary
+  planets". Monthly Notices of the Royal Astronomical Society 444,
+  1873-1883. doi:10.1093/mnras/stu1570  arXiv:1404.5617
+  Used for: checking how many pairs of stars have such planets.
+
 Air, climate and rotation
 -------------------------
 
