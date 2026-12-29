@@ -46,8 +46,6 @@ using namespace std;
 /* Of the hydrogen and helium that the Sun formed from, by mass: 0.2703 / (0.7154 + 0.2703). Asplund et al. 2009
    (arXiv:0909.0948), table 4. */
 #define HELIUM_SHARE		0.2742
-/* km for an ocean that covers everything. Our own choice: 71% then gives 8.3 km. */
-#define OCEAN_DEPTH		11.7
 #define SUN_EFF_TEMP		5772.0	/* Kelvin, IAU 2015 */
 #define SUN_RADIUS_KM		695700.0	/* IAU 2015 */
 
@@ -936,23 +934,375 @@ static string atmosphere_model(planet *the_planet, string planet_class, long dou
 }
 
 // How much warmer the air makes a world than SpaceEngine would without it, from its light and albedo
-static long double greenhouse_warming(planet *the_planet, sun &the_sun)
+/*--------------------------------------------------------------------------*/
+/* Tides, surfaces, clouds and winds                                        */
+/*                                                                          */
+/* StarGen has none of these itself, so they are estimates, for SpaceEngine */
+/* only. Sources:                                                           */
+/* - Tidal heat: constant time lag model with Love number 0.3 and a lag of  */
+/*   638 s, for low eccentricities, as in Heller and Barnes 2013            */
+/*   (arXiv:1209.5323). They mark 2 W/m2 (Io's) as a level that could make  */
+/*   a moon uninhabitable, and 295 W/m2 in all as a runaway greenhouse for  */
+/*   a moon of Earth's mass. For Io this gives 1.2 W/m2.                    */
+/* - Heat and life: complex life at 0 to 50 C, Silva et al. 2017            */
+/*   (arXiv:1604.08864); any life up to 122 C, Clarke 2014 (International   */
+/*   Journal of Astrobiology 13, 141).                                      */
+/* - Mountains: the highest are as high as rock can carry, so height times  */
+/*   gravity is about the same on Earth, Venus and Mars, and lower on dead  */
+/*   worlds (arXiv:1511.04297; Guimond et al. 2022, arXiv:2201.05636). The  */
+/*   values for ice, dead worlds and Io were worked out from the heights in */
+/*   https://en.wikipedia.org/wiki/Tallest_mountains_in_the_Solar_System    */
+/* - Clouds: levels of the WMO's International Cloud Atlas; the 0.1 bar     */
+/*   tropopause of Robinson and Catling 2014 (arXiv:1312.6859); the decks   */
+/*   of Venus and the CO2 clouds of Mars in Sanchez-Lavega and others'      */
+/*   review (arXiv:1804.08340).                                             */
+/* - Winds: on the ground, the heat engine of Koll and Abbot 2016           */
+/*   (arXiv:1605.01066), scaled to 3.28 m/s over land on Earth (Archer and  */
+/*   Jacobson 2005, Journal of Geophysical Research 110, D12110); higher    */
+/*   up, Showman, Cho and Menou 2010 (arXiv:0911.3170).                     */
+/*--------------------------------------------------------------------------*/
+
+#define STEFAN_BOLTZMANN	5.670374E-8	/* W/(m2 K4) */
+#define TIDAL_LOVE_NUMBER	0.3
+#define TIDAL_TIME_LAG		638.0	/* seconds */
+#define MOST_TIDAL_HEAT		2.0	/* W/m2 that life can stand */
+#define RUNAWAY_FLUX		295.0	/* W/m2 that an ocean can stand */
+#define MOST_HEAT_FOR_ANIMALS	(FREEZING_POINT_OF_WATER + 50.0)
+#define MOST_HEAT_FOR_LIFE	(FREEZING_POINT_OF_WATER + 122.0)
+
+/* Height times gravity of the highest mountains, m2/s2 */
+#define ROCK_LIMIT		86730.0	/* Everest, 8.85 km */
+#define DEAD_ROCK_LIMIT		14000.0	/* between Mercury (11100) and the Moon (17500) */
+#define TIDAL_ROCK_LIMIT	31400.0	/* Io, 17.5 km */
+#define ICE_LIMIT		4400.0	/* Iapetus and Titan; Pluto and Oberon have 3800 */
+/* Earths. Mercury's mountains are those of a dead world, and Mars's are not */
+#define DEAD_ROCK_MASS		0.055
+#define LIVE_ROCK_MASS		0.107
+
+#define MIN_CLOUDS		0.001	/* fraction of the surface */
+#define EARTH_LAND_WIND		3.28	/* m/s */
+#define EARTH_MEAN_TEMP		288.0	/* Kelvin */
+#define EARTH_EQUILIBRIUM_TEMP	255.0	/* Kelvin */
+#define EARTH_AIR_WEIGHT	28.97
+/* From the ground up, the temperature falls with the pressure to this power: 6.5 K per km on Earth. It also puts
+   Venus's clouds at their real heights to within 6 km. */
+#define TEMP_PRESSURE_POWER	0.19
+
+static long double rounded(long double value, long double step)
+{
+  return round(value / step) * step;
+}
+
+static own_random look_random(planet *the_planet, long tag)
+{
+  own_random random;
+  random.add((unsigned long long)tag);
+  random.add((double)the_planet->getMass());
+  random.add((double)the_planet->getRadius());
+  random.add((double)the_planet->getOrbPeriod());
+  return random;
+}
+
+// Kelvin, of a world without air
+static long double equilibrium_temp(planet *the_planet, sun &the_sun)
 {
   const long double luminosity = the_sun.getIsCircumbinary() ? the_sun.getCombinedLuminosity() : the_sun.getLuminosity();
   const long double absorbed = max(1.0L - get_albedos(the_planet).bond, 0.0L);
-  return max(the_planet->getSurfTemp() - (SUN_EQUILIBRIUM_TEMP_AT_1_AU * pow1_4(luminosity * absorbed) / sqrt(the_planet->getA())), 0.0L);
+  return SUN_EQUILIBRIUM_TEMP_AT_1_AU * pow1_4(luminosity * absorbed) / sqrt(the_planet->getA());
 }
 
-static void describe_ocean(planet *the_planet)
+// W/m2 through the surface. The primary is the planet of a moon, or NULL for a planet.
+static long double tidal_heat(planet *the_planet, planet *primary, sun &the_sun)
+{
+  const long double distance = (primary ? the_planet->getMoonA() : the_planet->getA()) * KM_PER_AU * 1000.0L;
+  const long double eccentricity = primary ? the_planet->getMoonE() : the_planet->getE();
+  const long double mass = (primary ? primary->getMass() : the_sun.getMass()) * SOLAR_MASS_IN_KILOGRAMS;
+  const long double radius = the_planet->getRadius() * 1000.0L;
+  if (is_gas_planet(the_planet) || !(distance > 0) || !(mass > 0) || !(radius > 0))
+  {
+    return 0;
+  }
+  const long double gravity = GRAV_CONSTANT / 1000.0L;	// SI units
+  const long double motion_squared = gravity * mass / pow(distance, 3.0L);
+  const long double power = 10.5L * TIDAL_LOVE_NUMBER * TIDAL_TIME_LAG * gravity * pow(mass * eccentricity, 2.0L) * pow(radius, 5.0L)
+    * motion_squared / pow(distance, 6.0L);
+  return power / (4.0L * PI * radius * radius);
+}
+
+static long double pressure_in_atmospheres(planet *the_planet)
+{
+  return the_planet->getSurfPressure() / EARTH_SURF_PRES_IN_MILLIBARS;
+}
+
+static bool has_ocean(planet *the_planet, sun &the_sun, long double tides)
 {
   // StarGen's hydrosphere is liquid water, and ice is counted apart
-  if (the_planet->getHydrosphere() < MIN_OCEAN || the_planet->getSurfPressure() / EARTH_SURF_PRES_IN_MILLIBARS < MIN_ATMOSPHERE)
+  if (is_gas_planet(the_planet) || !(the_planet->getHydrosphere() >= MIN_OCEAN) || !(pressure_in_atmospheres(the_planet) >= MIN_ATMOSPHERE))
+  {
+    return false;
+  }
+  return tides <= MOST_TIDAL_HEAT || tides + (STEFAN_BOLTZMANN * pow(equilibrium_temp(the_planet, the_sun), 4.0L)) <= RUNAWAY_FLUX;
+}
+
+// m/s2
+static long double surface_gravity(planet *the_planet)
+{
+  const long double radius = the_planet->getRadius() * 1000.0L;
+  return GRAV_CONSTANT / 1000.0L * the_planet->getMass() * SOLAR_MASS_IN_KILOGRAMS / (radius * radius);
+}
+
+static long double air_weight(planet *the_planet)
+{
+  long double all = 0;
+  long double weights = 0;
+  for (int i = 0; i < the_planet->getNumGases(); i++)
+  {
+    gas a_gas = the_planet->getGas(i);
+    for (int j = 0; j < gases.count(); j++)
+    {
+      const int number = a_gas.getNum();
+      if (gases[j].getNum() == number)
+      {
+	// StarGen's table has the weight of one atom for the gases that come in pairs
+	const bool pair = number == AN_H || number == AN_N || number == AN_O || number == AN_F || number == AN_CL || number == 35 || number == 53;
+	all += a_gas.getSurfPressure();
+	weights += a_gas.getSurfPressure() * gases[j].getWeight() * (pair ? 2.0L : 1.0L);
+	break;
+      }
+    }
+  }
+  return all > 0 ? weights / all : EARTH_AIR_WEIGHT;
+}
+
+struct relief
+{
+  long double height;	// km, from the lowest place to the highest
+  long double sea_level;	// km above the lowest place, 0 without an ocean
+};
+
+static relief relief_of(planet *the_planet, const interior &inside, bool ocean, long double tides)
+{
+  own_random random = look_random(the_planet, 1);
+  const long double mass = the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES;
+  // 0 for dead rock, 1 for rock that is still being pushed up
+  const long double live = min(max(log(mass / DEAD_ROCK_MASS) / log(LIVE_ROCK_MASS / DEAD_ROCK_MASS), 0.0L), 1.0L);
+  long double limit = DEAD_ROCK_LIMIT + ((ROCK_LIMIT - DEAD_ROCK_LIMIT) * live);
+  long double depth = 2.0 - (0.7 * live);	// lowlands: 2 as on the Moon and Mercury, 1.3 as on Mars and Venus
+  if (tides > 0.5)
+  {
+    limit = max(limit, (long double)TIDAL_ROCK_LIMIT);
+    depth = min(depth, 1.1L);	// Io's lowlands are shallow, only its mountains stand out
+  }
+  // Something as strong can be stacked less high if it's heavier. Rock has 2.8 g/cc, iron 7.9 and silicon carbide 3.2.
+  // Metal only shows if there is more of it than rock.
+  const long double solids = inside.metals + inside.carbides + inside.silicates;
+  if (solids > 0)
+  {
+    const long double bare_metal = min(max((inside.metals / solids - 0.5L) / 0.5L, 0.0L), 1.0L);
+    const long double carbon = (1.0L - bare_metal) * inside.carbides / max(inside.carbides + inside.silicates, 1.0E-9L);
+    limit *= 2.8L / ((7.9L * bare_metal) + (3.2L * carbon) + (2.8L * (1.0L - bare_metal - carbon)));
+  }
+  // The ground is ice if there's enough of it to bury the rock and it's frozen
+  if (the_planet->getSurfTemp() < FREEZING_POINT_OF_WATER && !ocean)
+  {
+    const long double icy = min(inside.ices / 10.0L, 1.0L);
+    limit = (limit * (1.0L - icy)) + (ICE_LIMIT * icy);
+    depth = (depth * (1.0L - icy)) + (1.5L * icy);
+  }
+  relief result = {0, 0};
+  const long double covered = ocean ? min(the_planet->getHydrosphere(), 1.0L) : 0.0L;
+  if (ocean)	// basins as deep as Earth's, where 19.75 km lie between Everest and the Challenger Deep
+  {
+    depth += (2.23L - depth) * min(covered / 0.71L, 1.0L);
+  }
+  result.height = limit / surface_gravity(the_planet) / 1000.0L * depth * random.number(0.75, 1.05);
+  // SpaceEngine gives small worlds a twentieth of their radius
+  result.height = min(result.height, the_planet->getRadius() / 20.0L);
+  // On Earth, 71% is covered and the sea is at 0.55 of the way up. With everything covered, nothing sticks out.
+  result.sea_level = covered >= 0.999 ? result.height : result.height * pow(covered, 1.7L);
+  return result;
+}
+
+static void describe_surface(const relief &ground)
+{
+  open_block("Surface");
+  spaceengine_value("BumpHeight", rounded(ground.height, 0.001L), 2, "km from the lowest place to the highest, estimated");
+  spaceengine_value("BumpOffset", rounded(ground.sea_level, 0.001L), 2, ground.sea_level > 0 ? "km up to the sea" : "");
+  close_block();
+}
+
+struct cloud_layer
+{
+  long double height;	// km
+  long double thickness;	// km
+  long double wind;	// m/s
+  long double opacity;
+};
+
+// km above the ground, where the pressure is this fraction of that on the ground
+static long double height_of(long double scale_height, long double fraction)
+{
+  return scale_height / TEMP_PRESSURE_POWER * (1.0L - pow(fraction, (long double)TEMP_PRESSURE_POWER));
+}
+
+static vector<cloud_layer> cloud_layers(planet *the_planet, string model)
+{
+  vector<cloud_layer> layers;
+  const long double cover = min(the_planet->getCloudCover(), 1.0L);
+  const long double bar = the_planet->getSurfPressure() / 1000.0L;
+  if (!(cover >= MIN_CLOUDS) || !(bar > 0) || !(the_planet->getSurfTemp() > 0))
+  {
+    return layers;
+  }
+  own_random random = look_random(the_planet, 2);
+  const long double weight = air_weight(the_planet);
+  const long double scale_height = MOLAR_GAS_CONST / 1000.0L * the_planet->getSurfTemp() / (weight * surface_gravity(the_planet));
+  // Like the speed of sound
+  const long double speed = sqrt(the_planet->getSurfTemp() / EARTH_MEAN_TEMP * EARTH_AIR_WEIGHT / weight) * random.number(0.8, 1.2);
+  if (model == "Venus" && bar > 2.0)
+  {
+    // Venus: from 48 km, from 57 km, and up to 70 km, where the pressures are 1.3, 0.4 and 0.037 bar
+    const long double low = height_of(scale_height, 1.3L / bar);
+    const long double middle = height_of(scale_height, 0.4L / bar);
+    const long double high = height_of(scale_height, 0.037L / bar);
+    const long double venus_speed = random.number(0.8, 1.2);
+    layers.push_back({low, middle - low, 70.0L * venus_speed, 1.0L});
+    layers.push_back({middle, high - middle, 85.0L * venus_speed, 1.0L});
+    layers.push_back({high, (high - middle) / 2.0L, 100.0L * venus_speed, 1.0L});
+  }
+  else if (bar < 0.1)
+  {
+    // Mars: thin water ice around 20 km, and carbon dioxide ice above 60 km
+    layers.push_back({2.0L * scale_height, 0.3L * scale_height, 20.0L * speed, 0.2L});
+    if (gas_share(the_planet, AN_CO2) > 0.5)
+    {
+      layers.push_back({7.0L * scale_height, 0.3L * scale_height, 40.0L * speed, 0.15L});
+    }
+  }
+  else
+  {
+    // Earth: 1.3, 4.5 and 11 km, one for each of the WMO's levels. The highest stay below the tropopause.
+    const long double top = bar > 1.0 ? 0.225L / bar : min(max(0.225L, 0.12L / bar), 0.6L);
+    const long double low = height_of(scale_height, 0.85L);
+    const long double middle = height_of(scale_height, min(pow(top, 0.377L), 0.8L));
+    const long double high = height_of(scale_height, top);
+    // Storm clouds reach from the lowest level to the highest
+    layers.push_back({low, high - low, 8.0L * speed, 1.0L});
+    if (cover >= 0.5)
+    {
+      layers.push_back({middle, (high - middle) * 0.75L, 14.0L * speed, 1.0L});
+    }
+    if (cover >= 0.2)
+    {
+      layers.push_back({high, (high - middle) * 0.4L, 25.0L * speed, 0.42L});	// cirrus is thin
+    }
+  }
+  return layers;
+}
+
+static void describe_clouds(planet *the_planet, string model)
+{
+  const vector<cloud_layer> layers = cloud_layers(the_planet, model);
+  if (layers.empty())
+  {
+    spaceengine_setting("NoClouds", "true");
+    return;
+  }
+  // Seen from above, all of the layers together cover as much as StarGen says
+  const long double cover = 1.0L - pow(1.0L - min(the_planet->getCloudCover(), 1.0L), 1.0L / layers.size());
+  for (const cloud_layer &layer : layers)
+  {
+    open_block("Clouds");
+    spaceengine_value("Height", rounded(layer.height, 0.001L), 2, "km");
+    spaceengine_value("BumpHeight", rounded(layer.thickness, 0.001L), 2, "km thick");
+    spaceengine_value("Velocity", rounded(layer.wind * 3.6L, 0.1L), 2, "km/h");
+    spaceengine_value("Coverage", rounded(cover, 0.0001L), 2);
+    if (layer.opacity < 1.0)
+    {
+      spaceengine_value("Opacity", layer.opacity, 2);
+    }
+    close_block();
+  }
+}
+
+// m/s
+static long double wind_speed(planet *the_planet, sun &the_sun)
+{
+  const long double cold = equilibrium_temp(the_planet, the_sun);
+  if (is_gas_planet(the_planet))
+  {
+    // Typical winds are 40 m/s on Jupiter, 150 on Saturn, 100 on Uranus and 200 on Neptune, so they are slower where
+    // the gravity is stronger. Hot Jupiters have 1 to 3 km/s. What lies between is our own guess.
+    own_random random = look_random(the_planet, 3);
+    const long double cold_wind = min(max(1300.0L / surface_gravity(the_planet), 30.0L), 250.0L);
+    const long double hot_wind = min(max(cold, 1000.0L), 3000.0L);
+    const long double hot = min(max(log(cold / 200.0L) / log(5.0L), 0.0L), 1.0L);
+    return exp((log(cold_wind) * (1.0L - hot)) + (log(hot_wind) * hot)) * random.number(0.7, 1.3);
+  }
+  // How much of the ground's heat the air stops, from how much warmer it is than without air
+  const long double surface = the_planet->getSurfTemp();
+  const long double depth = max((pow(surface / cold, 4.0L) - 1.0L) / 0.75L, 0.05L);
+  const long double earth_depth = (pow(EARTH_MEAN_TEMP / EARTH_EQUILIBRIUM_TEMP, 4.0L) - 1.0L) / 0.75L;
+  const long double stopped = (1.0L - exp(-depth)) / (1.0L - exp(-earth_depth));
+  const long double heat = pow(cold / EARTH_EQUILIBRIUM_TEMP, 5.0L);	// a flux times a difference in temperature
+  const long double wind = EARTH_LAND_WIND * cbrt(stopped * heat * EARTH_AIR_WEIGHT / air_weight(the_planet) / pressure_in_atmospheres(the_planet));
+  return min(wind, 30.0L);	// the formula gives the most that is possible, which is too much for very thin air
+}
+
+// Only names that are in catalogs which work. SpaceEngine chooses one itself if there is none.
+static string temperature_profile(planet *the_planet, sun &the_sun, string model)
+{
+  if (is_gas_planet(the_planet))
+  {
+    if (equilibrium_temp(the_planet, the_sun) > 150.0)
+    {
+      return "";	// it has others for hot giants, but their spelling isn't known
+    }
+    if (model == "Neptune")
+    {
+      return "Neptune";
+    }
+    return the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES < 200.0 ? "Saturn" : "Jupiter";
+  }
+  if (model == "Chlorine")
+  {
+    return "Earth";
+  }
+  return model == "Thick" ? "" : model;
+}
+
+static void describe_climate(planet *the_planet, sun &the_sun, string model, long double tides)
+{
+  const string profile = temperature_profile(the_planet, the_sun, model);
+  open_block("Climate");
+  spaceengine_value("GlobalWindSpeed", rounded(wind_speed(the_planet, the_sun), 0.01L), 2, "m/s, estimated");
+  // StarGen's temperatures don't know of tides, and SpaceEngine's do
+  if (!is_gas_planet(the_planet) && the_planet->getMinTemp() > 0 && the_planet->getMaxTemp() >= the_planet->getMinTemp() && tides <= MOST_TIDAL_HEAT)
+  {
+    spaceengine_value("MinSurfaceTemp", rounded(the_planet->getMinTemp(), 0.01L), 2, "Kelvin");
+    spaceengine_value("MaxSurfaceTemp", rounded(the_planet->getMaxTemp(), 0.01L), 2, "Kelvin");
+  }
+  if (!profile.empty())
+  {
+    spaceengine_setting("AtmoProfile", "\"" + profile + "\"", 2);
+  }
+  close_block();
+}
+
+static long double greenhouse_warming(planet *the_planet, sun &the_sun)
+{
+  return max(the_planet->getSurfTemp() - equilibrium_temp(the_planet, the_sun), 0.0L);
+}
+
+static void describe_ocean(planet *the_planet, const relief &ground)
+{
+  if (!(ground.sea_level > 0))
   {
     spaceengine_setting("NoOcean", "true");
     return;
   }
   open_block("Ocean");
-  spaceengine_value("Depth", OCEAN_DEPTH * min(the_planet->getHydrosphere(), 1.0L), 2, "km, a guess from how much is covered");
+  spaceengine_value("Depth", rounded(ground.sea_level, 0.001L), 2, "km, estimated, the same as Surface's BumpOffset");
   open_block("Composition", 2);
   if (the_planet->getType() == tOil)
   {
@@ -967,7 +1317,7 @@ static void describe_ocean(planet *the_planet)
   close_block();
 }
 
-static void describe_air(planet *the_planet, sun &the_sun, string planet_class)
+static void describe_air(planet *the_planet, sun &the_sun, string planet_class, long double tides)
 {
   const long double pressure = the_planet->getSurfPressure() / EARTH_SURF_PRES_IN_MILLIBARS;
   const bool gas_planet = is_gas_planet(the_planet);
@@ -978,21 +1328,13 @@ static void describe_air(planet *the_planet, sun &the_sun, string planet_class)
     spaceengine_setting("NoAurora", "true");
     return;
   }
+  const string model = atmosphere_model(the_planet, planet_class, pressure);
   if (!gas_planet)	// SpaceEngine makes the clouds of gas planets
   {
-    if (the_planet->getCloudCover() > 0)
-    {
-      open_block("Clouds");
-      spaceengine_value("Coverage", min(the_planet->getCloudCover(), 1.0L), 2);
-      close_block();
-    }
-    else
-    {
-      spaceengine_setting("NoClouds", "true");
-    }
+    describe_clouds(the_planet, model);
   }
   open_block("Atmosphere");
-  spaceengine_setting("Model", "\"" + atmosphere_model(the_planet, planet_class, pressure) + "\"", 2);
+  spaceengine_setting("Model", "\"" + model + "\"", 2);
   if (!gas_planet)	// those have no surface
   {
     spaceengine_value("Pressure", pressure, 2, "atmospheres");
@@ -1000,17 +1342,47 @@ static void describe_air(planet *the_planet, sun &the_sun, string planet_class)
   }
   describe_gases(the_planet);
   close_block();
+  describe_climate(the_planet, the_sun, model, tides);
 }
 
 // Air that people can breathe needs plants to make its oxygen. Nothing is said if the gases aren't known.
-static void describe_life(planet *the_planet)
+// SpaceEngine's domains are Subglacial, Marine, Terrestrial and Aerial. Empty if there is nowhere to live.
+static string life_domains(planet *the_planet, bool ocean, long double tides)
 {
-  if (the_planet->getNumGases() > 0 && !is_gas_planet(the_planet) && breathability(the_planet) == BREATHABLE)
+  const long double ice = min(max(the_planet->getIceCover(), 0.0L), 1.0L);
+  const long double land = 1.0L - ice - (ocean ? min(the_planet->getHydrosphere(), 1.0L) : 0.0L);
+  const bool thaws = the_planet->getMaxTemp() >= FREEZING_POINT_OF_WATER;
+  string domains;
+  if (tides > MOST_TIDAL_HEAT || the_planet->getSurfTemp() > MOST_HEAT_FOR_LIFE)
   {
+    return "";
+  }
+  if (ice >= 0.5 && !ocean)
+  {
+    domains = "Subglacial";
+  }
+  if (ocean && the_planet->getType() != tOil)
+  {
+    domains += (domains.empty() ? "" : "/") + string("Marine");
+  }
+  if (land >= 0.01 && thaws)
+  {
+    domains += (domains.empty() ? "" : "/") + string("Terrestrial");
+  }
+  return domains;
+}
+
+static void describe_life(planet *the_planet, bool ocean, long double tides)
+{
+  const bool breathable = the_planet->getNumGases() > 0 && !is_gas_planet(the_planet) && breathability(the_planet) == BREATHABLE;
+  const string domains = breathable ? life_domains(the_planet, ocean, tides) : "";
+  if (!domains.empty())
+  {
+    const bool simple = domains == "Subglacial" || the_planet->getSurfTemp() > MOST_HEAT_FOR_ANIMALS;
     open_block("Life");
     spaceengine_setting("Class", "\"Organic\"", 2);
-    spaceengine_setting("Type", "\"Multicellular\"", 2);
-    spaceengine_setting("Biome", the_planet->getHydrosphere() < 1.0 ? "\"Marine/Terrestrial\"" : "\"Marine\"", 2);
+    spaceengine_setting("Type", simple ? "\"Unicellular\"" : "\"Multicellular\"", 2);
+    spaceengine_setting("Biome", "\"" + domains + "\"", 2);
     spaceengine_setting("Panspermia", "false", 2);
     close_block();
   }
@@ -1142,12 +1514,16 @@ static void describe_facts(planet *the_planet)
   }
 }
 
-static void describe_world(planet *the_planet, string parent, sun &the_sun, bool is_moon)
+// The primary is the planet of a moon, or NULL for a planet
+static void describe_world(planet *the_planet, string parent, sun &the_sun, planet *primary)
 {
+  const bool is_moon = primary != NULL;
   const interior inside = interior_of(the_planet);
   const string planet_class = class_of(the_planet, inside);
   const world_albedos albedos = get_albedos(the_planet);
   const string color = color_of(the_planet);
+  const long double tides = tidal_heat(the_planet, primary, the_sun);
+  const bool ocean = has_ocean(the_planet, the_sun, tides);
   
   cout << kind_of(the_planet, is_moon) << " \"" << world_name(the_planet) << "\" {" << endl;
   spaceengine_setting("ParentBody", "\"" + parent + "\"");
@@ -1169,13 +1545,19 @@ static void describe_world(planet *the_planet, string parent, sun &the_sun, bool
     spaceengine_setting("Color", color);
   }
   describe_facts(the_planet);
+  if (tides >= 0.01)
+  {
+    fact("Heat from tides", toString(rounded(tides, 0.01L)), "W/m2, estimated");
+  }
   describe_interior(inside);
-  describe_life(the_planet);
+  describe_life(the_planet, ocean, tides);
   if (!is_gas_planet(the_planet))
   {
-    describe_ocean(the_planet);
+    const relief ground = relief_of(the_planet, inside, ocean, tides);
+    describe_surface(ground);
+    describe_ocean(the_planet, ground);
   }
-  describe_air(the_planet, the_sun, planet_class);
+  describe_air(the_planet, the_sun, planet_class, tides);
   describe_rings(the_planet);
   spaceengine_setting("NoCometTail", "true");
   describe_orbit(the_planet, the_sun, is_moon);
@@ -1297,14 +1679,14 @@ void spaceengine_describe_system(spaceengine_system &system, bool do_gases, bool
     }
     for (planet *the_planet = a_star.planets; the_planet != NULL; the_planet = the_planet->next_planet)
     {
-      const string text = output_of([&] { describe_world(the_planet, spaceengine_name(star_name), the_sun, false); });
+      const string text = output_of([&] { describe_world(the_planet, spaceengine_name(star_name), the_sun, NULL); });
       (get_body_class(the_planet) == bcAsteroid ? asteroids : main_blocks).push_back(text);
       vector<string> dwarf_moons;
       if (do_moons)
       {
 	for (planet *moon = the_planet->first_moon; moon != NULL; moon = moon->next_planet)
 	{
-	  const string moon_text = output_of([&] { describe_world(moon, world_name(the_planet), the_sun, true); });
+	  const string moon_text = output_of([&] { describe_world(moon, world_name(the_planet), the_sun, the_planet); });
 	  (is_dwarf_moon(moon) ? dwarf_moons : main_blocks).push_back(moon_text);
 	}
       }
