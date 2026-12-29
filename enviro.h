@@ -71,6 +71,7 @@ long double habitable_zone_distance(sun&, int, long double);
 long double calcLambda(long double, long double);
 void gas_giant_temperature_albedo(planet *, long double, bool);
 long double getGasGiantAlbedo(string, string, long double);
+long double vapor_pressure(int, long double);
 void calculate_gases(sun&, planet *, string);
 void assign_composition(planet *, sun &, bool);
 bool is_gas_planet(planet *);

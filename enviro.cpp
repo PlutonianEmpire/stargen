@@ -2609,6 +2609,139 @@ long double getGasGiantAlbedo(string sudusky_class, string star_type, long doubl
   }
 }
 
+/*------------------------------------------------------------------------*/
+/* The highest pressure that a gas can have before it condenses, in       */
+/* millibars. The formulas and numbers for most gases are from Fray &     */
+/* Schmitt 2009, Planetary and Space Science 57, 2053. Those are for ice, */
+/* but are close enough for the liquids too on cold worlds. Water is the  */
+/* Clausius-Clapeyron equation from its triple point. All other gases get */
+/* the same curve as water vapor, scaled to their boiling points, as in   */
+/* calculate_gases().                                                     */
+/*------------------------------------------------------------------------*/
+long double vapor_pressure(int gas_num, long double temp)
+{
+  struct ice
+  {
+    int num;
+    // The formula goes wrong below min_temp, so the heat of sublimation is constant from there down.
+    long double min_temp, max_temp; // Kelvin
+    long double a[6];
+  };
+  static const ice ices[] = {
+    {AN_N,	10,	35.61,	{12.40, -807.4, -3926, 6.297e4, -4.633e5, 1.325e6}},
+    {AN_N,	35.61,	INCREDIBLY_LARGE_NUMBER,	{8.514, -458.4, -1.987e4, 4.800e5, -4.524e6, 0}},
+    {AN_AR,	20,	INCREDIBLY_LARGE_NUMBER,	{10.69, -893.2, -3567, 6.574e4, -4.280e5, 0}},
+    {AN_XE,	25,	INCREDIBLY_LARGE_NUMBER,	{10.98, -1737, -1.332e4, 4.349e5, -7.027e6, 4.447e7}},
+    {AN_NH3,	40,	INCREDIBLY_LARGE_NUMBER,	{15.96, -3537, -3.310e4, 1.742e6, -2.995e7, 0}},
+    {AN_CO2,	40,	INCREDIBLY_LARGE_NUMBER,	{14.76, -2571, -7.781e4, 4.325e6, -1.207e8, 1.350e9}},
+    {AN_CH4,	20,	INCREDIBLY_LARGE_NUMBER,	{10.51, -1110, -4341, 1.035e5, -7.910e5, 0}},
+  };
+  
+  if (!(temp > 0.0))
+  {
+    return 0.0;
+  }
+  if (gas_num == AN_H2O)
+  {
+    return 6.11657 * exp(22.48 * (1.0 - (273.16 / temp)));
+  }
+  for (const ice &entry : ices)
+  {
+    if (entry.num == gas_num && temp <= entry.max_temp)
+    {
+      // a polynomial of 1 / temp, and its slope
+      long double x = 1.0 / max(temp, entry.min_temp);
+      long double sum = 0.0;
+      long double slope = 0.0;
+      for (int i = 5; i >= 0; i--)
+      {
+	slope = (slope * x) + sum;
+	sum = (sum * x) + entry.a[i];
+      }
+      sum += slope * ((1.0 / temp) - x);
+      return MILLIBARS_PER_BAR * exp(sum);
+    }
+  }
+  for (int i = 0; i < gases.count(); i++)
+  {
+    if (gases[i].getNum() == gas_num)
+    {
+      return MILLIBARS_PER_BAR * exp((5050.5 / 373.0) * (1.0 - (gases[i].getBoil() / temp)));
+    }
+  }
+  return 0.0;
+}
+
+/*------------------------------------------------------------------------*/
+/* On cold worlds, gases don't freeze completely. Each stays in the air   */
+/* up to the pressure at which it condenses, and the other gases make up  */
+/* the rest of the surface pressure. If all of them condense, they share  */
+/* the pressure in proportion to how easily they evaporate.               */
+/*                                                                        */
+/* Oxygen and ozone have a lower limit. The only free oxygen on real cold */
+/* worlds is what radiation frees from ice, and methane uses it up. See   */
+/* MAX_COLD_OXYGEN.                                                       */
+/*------------------------------------------------------------------------*/
+static void limit_cold_gases(vector<long double> &amount, long double surf_pressure, long double temp, long double max_oxygen)
+{
+  const long double MIN_SHARE = 1e-10; // less than this isn't worth listing
+  vector<long double> limit(amount.size(), 0.0);
+  vector<bool> limited(amount.size(), false);
+  long double limited_pressure = 0.0; // total pressure of the gases at their limits
+  long double free_amount = 0.0; // total amount of the others
+  
+  for (size_t i = 0; i < amount.size(); i++)
+  {
+    if (amount[i] > 0.0)
+    {
+      limit[i] = vapor_pressure(gases[i].getNum(), temp);
+      if (gases[i].getNum() == AN_O || gases[i].getNum() == AN_O3)
+      {
+	limit[i] = min(limit[i], max_oxygen);
+      }
+      free_amount += amount[i];
+    }
+  }
+  
+  bool changed;
+  do
+  {
+    changed = false;
+    for (size_t i = 0; i < amount.size(); i++)
+    {
+      if (amount[i] > 0.0 && !limited[i] && amount[i] * (surf_pressure - limited_pressure) > limit[i] * free_amount)
+      {
+	limited[i] = true;
+	limited_pressure += limit[i];
+	free_amount -= amount[i];
+	changed = true;
+      }
+    }
+  }
+  while (changed);
+  
+  bool all_limited = true;
+  for (size_t i = 0; i < amount.size(); i++)
+  {
+    all_limited = all_limited && (limited[i] || !(amount[i] > 0.0));
+  }
+  for (size_t i = 0; i < amount.size(); i++)
+  {
+    if (limited[i])
+    {
+      amount[i] = limit[i] / (all_limited ? limited_pressure : surf_pressure);
+    }
+    else if (amount[i] > 0.0)
+    {
+      amount[i] *= (surf_pressure - limited_pressure) / (free_amount * surf_pressure);
+    }
+    if (!(amount[i] >= MIN_SHARE))
+    {
+      amount[i] = 0.0;
+    }
+  }
+}
+
 void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
 {
   the_sun = the_planet->getTheSun();
@@ -2635,12 +2768,16 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
       pressure = the_planet->getSurfPressure() / MILLIBARS_PER_BAR;
     }
     
+    long double nitrogen_amount = 0.0;
+    // Below methane's critical temperature it can freeze or form lakes, so there can be more in the ground.
+    bool cold = !is_gas_planet(the_planet) && the_planet->getSurfTemp() < METHANE_CRITICAL_TEMP;
+    
     for (int i = 0; i < gases.count(); i++)
     {
       long double yp = gases[i].getBoil() / (373. * ((log((pressure) + 0.001) / -5050.5) + (1.0 / 373.0)));
       //cout << planet_id << endl;
       //cout << gases[i].getName() << " boiling point: " << yp << endl;
-      if (((yp >= 0 && yp < the_planet->getLowTemp()) || is_gas_planet(the_planet)) && (gases[i].getWeight() >= the_planet->getMolecWeight()))
+      if (((yp >= 0 && yp < the_planet->getLowTemp()) || is_gas_planet(the_planet) || cold) && (gases[i].getWeight() >= the_planet->getMolecWeight()))
       {
 	long double vrms = rms_vel(gases[i].getWeight(), the_planet->getExosphericTemp());
 	long double pvrms = pow(1.0 / (1.0 + vrms / the_planet->getEscVelocity()), the_sun.getAge() / 1e9);
@@ -2684,6 +2821,17 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
 	
 	amount[i] = abund * pvrms * react * fract;
 	
+	if (gases[i].getNum() == AN_N)
+	{
+	  nitrogen_amount = amount[i];
+	}
+	else if (gases[i].getNum() == AN_CH4 && cold && the_planet->getImf() > 0.0)
+	{
+	  // Sunlight destroys methane, but on icy worlds more comes from the ground. They get as much for
+	  // each amount of nitrogen as Titan has.
+	  amount[i] = max(amount[i], TITAN_METHANE_PER_NITROGEN * nitrogen_amount);
+	}
+	
 	//cout << toString(amount[i]) <<  " " << toString(vrms) << " " << toString(pvrms) << " " << toString(abund) << " " << toString(react) << " " << toString(fract) << " " << toString(pres2) << endl;
 	
 	if (flag_verbose & 0x4000 && (gases[i].getSymbol() == "O" || gases[i].getSymbol() == "N" || gases[i].getSymbol() == "Ar" || gases[i].getSymbol() == "He" || gases[i].getSymbol() == "CO2"))
@@ -2712,6 +2860,23 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
       }
     }
     
+    if (cold && totalamount > 0.0)
+    {
+      // Moving air keeps the ground at about the same temperature all over cold worlds like Titan and
+      // Triton, but not where one side is always dark. There, gases freeze on the dark side.
+      bool dark_side = !(the_planet->getMoonA() > 0.0) && ((int)the_planet->getDay() == (int)(the_planet->getOrbPeriod() * 24.0) || the_planet->getResonantPeriod());
+      vector<long double> amounts(amount, amount + gases.count());
+      limit_cold_gases(amounts, the_planet->getSurfPressure(), dark_side ? the_planet->getLowTemp() : the_planet->getSurfTemp(), MAX_COLD_OXYGEN * the_planet->getSurfAccel());
+      n = 0;
+      totalamount = 0.0;
+      for (int i = 0; i < gases.count(); i++)
+      {
+	amount[i] = amounts[i];
+	totalamount += amount[i];
+	n += amount[i] > 0.0 ? 1 : 0;
+      }
+    }
+    
     long double original_total = totalamount;
     long double increase_factor = 1.0;
     //long double pressure = 0.0;
@@ -2722,6 +2887,7 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
     bool bad_air = false;
     int counter = 0;
     
+    // Potentially habitable worlds get breathable air, unless they are too cold for anything to make oxygen.
     if (n > 0)
     {
       do
@@ -2731,7 +2897,7 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
 	for (int i = 0; i < gases.count(); i++)
 	{
 	  new_values[i] = 0;
-	  if (is_potentialy_habitable(the_planet))
+	  if (!cold && is_potentialy_habitable(the_planet))
 	  {
 	    if (planet_id == "")
 	    {
@@ -2795,7 +2961,7 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
 	long double old_amount = 0.0;
 	for (int i = 0, n = 0; i < gases.count(); i++)
 	{
-	  if (is_potentialy_habitable(the_planet))
+	  if (!cold && is_potentialy_habitable(the_planet))
 	  {
 	    if (the_planet->getSurfPressure() >= MIN_BREATHABLE_PRESSURE && the_planet->getSurfPressure() <= MAX_HABITABLE_PRESSURE)
 	    {

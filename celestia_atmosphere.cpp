@@ -198,12 +198,6 @@ struct gas_mixture
   long double absorption[3];
 };
 
-// The highest pressure that methane gas can have over methane ice, in millibars [9].
-static long double methane_saturation(long double temp)
-{
-  return 1000.0 * exp(10.51 - (1110.0 / temp) - (4341.0 / pow2(temp)) + (1.035e5 / pow(temp, 3.0L)) - (7.910e5 / pow(temp, 4.0L)));
-}
-
 // Gives the average part of a gas planet's visible atmosphere that is methane. It gets colder with height,
 // so more and more methane freezes. Above the coldest level it stays the same.
 static long double average_methane(long double amount, long double pressure, long double temp, long double stratosphere_temp)
@@ -216,7 +210,7 @@ static long double average_methane(long double amount, long double pressure, lon
     // each step has the same amount of gas
     long double part = 1.0 - ((i + 0.5) / STEPS);
     long double level_temp = min(temp, max(stratosphere_temp, temp * pow(part, TEMP_EXPONENT)));
-    amount = min(amount, methane_saturation(level_temp) / (pressure * part));
+    amount = min(amount, vapor_pressure(AN_CH4, level_temp) / (pressure * part));
     sum += amount;
   }
   return sum / STEPS;

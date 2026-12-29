@@ -314,6 +314,13 @@
 #define BGNOTE		"#FFFF66"
 #define TXNOTE		TXCOLOR
 
+// Methane and oxygen on cold worlds
+#define METHANE_CRITICAL_TEMP		(190.56)	/* Kelvin; above this it can't be liquid */
+#define TITAN_METHANE_PER_NITROGEN	(0.0565 / 0.9435)	/* near Titan's surface. Niemann et al. 2010, J. Geophys. Res. 115, E12006 */
+/* Millibars for each cm/s2 of gravity. Callisto has the most oxygen of the icy moons, 4.0e15 molecules
+   per cm2 (de Kleer et al. 2023, arXiv:2302.08487), and each weighs 5.314e-23 grams. */
+#define MAX_COLD_OXYGEN			(4.0e15 * 5.314e-23 / 1000.0)
+
 // Atmospheric gas lists
 #define HTML_MIN_GASES_LISTED		6	/* always list this many of the most abundant gases */
 #define CELESTIA_MIN_GAS_FRACTION	1e-10	/* list gases above 0.00000001% of the atmosphere */
