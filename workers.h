@@ -11,8 +11,9 @@ using namespace std;
 /* StarGen keeps its settings, the random numbers and the system it is      */
 /* working on in global variables, so threads would disturb each other.     */
 /* Each worker is a separate process instead, started with the same options */
-/* as the main one. A worker makes every Nth system, writes the files that  */
-/* belong to that system alone, and sends everything else (text, thumbnails,*/
+/* as the main one. The main process gives each worker a few systems to     */
+/* make, and more as it finishes them. A worker writes the files that       */
+/* belong to a system alone, and sends everything else (text, thumbnails,   */
 /* csv rows and totals) to the main process, which puts it in order.        */
 /*--------------------------------------------------------------------------*/
 
@@ -22,7 +23,7 @@ void set_program_arguments(int, char **);
 bool read_worker_option(const char *);	// true for the option that only StarGen itself uses
 bool is_worker();
 long worker_seed();
-bool is_my_system(int index, bool solar_system_first);
+int next_system(int index);	// the system to make after this one, or INT_MAX if a worker is done
 
 int choose_worker_count(int system_count);
 bool start_workers(int count, long first_seed);
