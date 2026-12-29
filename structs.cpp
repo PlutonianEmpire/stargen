@@ -1336,7 +1336,9 @@ long double sun::getMinStableDistance()
   }
   else
   {
-    u = mass / (mass + secondaryMass);
+    // The smaller star's share of the total mass, as in Holman & Wiegert 1999
+    // (astro-ph/9809315).
+    u = min(mass, secondaryMass) / (mass + secondaryMass);
     return seperation * (1.60 + (5.10 * eccentricity) - (2.22 * pow2(eccentricity)) + (4.12 * u) - (4.27 * eccentricity * u) - (5.09 * pow2(u)) + (4.61 * pow2(eccentricity) * pow2(u)));
   }
 }
