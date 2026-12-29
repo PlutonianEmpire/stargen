@@ -315,8 +315,8 @@ void spaceengine_describe_place(spaceengine_system &system)
 /*--------------------------------------------------------------------------*/
 /* Both stars of a pair. The second one has their orbit, in a BinaryOrbit   */
 /* block, and SpaceEngine works out from their masses how each goes around  */
-/* the middle. That block isn't in the manual, but it is in catalogs that    */
-/* work in the game. Separation is the semi-major axis of the whole     */
+/* the middle. That block isn't in the manual, but it is in catalogs that   */
+/* work in the game. Separation is the semi-major axis of the whole         */
 /* orbit. StarGen doesn't know how the orbit is tilted, so it is in the     */
 /* same plane as the stars' equators, which the planets' orbits are         */
 /* measured from. Where the stars are in their orbit is made up.            */
