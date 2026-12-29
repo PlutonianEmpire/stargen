@@ -27,6 +27,18 @@ Fogg, M. J. (1985). "Extra-Solar Planetary Systems: A Microcomputer
   Used for: the program as a whole, including gases, oceans, clouds,
   ice, temperature and length of day.
 
+Burn, R. et al. (2021). "The New Generation Planetary Population
+  Synthesis (NGPPS). IV. Planetary systems around low-mass stars".
+  Astronomy & Astrophysics 656, A72. doi:10.1051/0004-6361/202140390
+  arXiv:2105.04596
+  Used for: giant planets being rare around small stars.
+
+Mignon, L. et al. (2025). "Radial velocity homogeneous analysis of M
+  dwarfs observed with HARPS. II. Detection limits and planetary
+  occurrence statistics". Astronomy & Astrophysics 700, A146.
+  doi:10.1051/0004-6361/202451142  arXiv:2502.06553
+  Used for: how many large planets red dwarfs have.
+
 Air, climate and rotation
 -------------------------
 
@@ -38,6 +50,16 @@ Dole, S. H. (1964). "Habitable Planets for Man". Blaisdell Publishing
 Hart, M. H. (1978). "The evolution of the atmosphere of the earth".
   Icarus 33, 23-39. doi:10.1016/0019-1035(78)90021-0
   Used for: clouds, ice cover, albedo and the greenhouse effect.
+
+Spiegel, D. S., Menou, K. and Scharf, C. A. (2008). "Habitable
+  Climates". The Astrophysical Journal 681, 1609-1623.
+  doi:10.1086/588089  arXiv:0711.4856
+  Used for: how much heat land and oceans hold, for the seasons.
+
+Guendelman, I. and Kaspi, Y. (2020). "Atmospheric Dynamics on
+  Terrestrial Planets with Eccentric Orbits". The Astrophysical Journal
+  901, 46. doi:10.3847/1538-4357/abaef8  arXiv:2004.14673
+  Used for: how fast air warms and cools, for the seasons.
 
 Glass, B. P. (1982). "Introduction to Planetary Geology". Cambridge
   University Press.
