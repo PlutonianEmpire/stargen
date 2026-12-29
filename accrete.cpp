@@ -46,7 +46,12 @@ long double small_star_gas_limit(long double stell_mass_ratio)
 // and so how fast cores grow. That is why stars with more metals have more giant planets.
 void start_disk(sun &the_sun, long double stell_mass_ratio)
 {
-  the_sun.setMetallicity(gaussian(METALLICITY_SPREAD));
+  // Drawn even if the metallicity is already known, so that the rest of the disk stays the same for a seed
+  long double random_metallicity = gaussian(METALLICITY_SPREAD);
+  if (!the_sun.hasMetallicity())
+  {
+    the_sun.setMetallicity(random_metallicity);
+  }
   disk_star_mass = stell_mass_ratio;
   disk_metals = pow(10.0, the_sun.getMetallicity());
   disk_mass = USUAL_DISK_MASS * pow(10.0, gaussian(DISK_MASS_SPREAD));

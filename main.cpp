@@ -17,6 +17,7 @@
 #include "ring_universe.h"
 #include "solstation.h"
 #include "stargen.h"
+#include "star_metallicities.h"
 #include "star_trek.h"
 #include "structs.h"
 #include "utils.h"
@@ -113,6 +114,18 @@ int main(int argc, char **argv)
       else if (temp_string == "-norings")
       {
 	do_rings = false;
+      }
+      else if (compare_string_char(temp_string, 1, "FeH", 3))
+      {
+	string number = temp_string.substr(4);
+	char *end = NULL;
+	metallicity_arg = strtod(number.c_str(), &end);
+	if (number.empty() || *end != '\0' || !(metallicity_arg >= LOWEST_METALLICITY && metallicity_arg <= HIGHEST_METALLICITY))
+	{
+	  cerr << "Metallicity -FeH (" << number << ") must be a number from " << LOWEST_METALLICITY << " to " << HIGHEST_METALLICITY << ", such as -FeH0.3 or -FeH-0.3" << endl;
+	  return EXIT_FAILURE;
+	}
+	has_metallicity_arg = true;
       }
       else if (compare_string_char(temp_string, 1, "PHL", 3))
       {
@@ -583,6 +596,12 @@ void initData()
   initAndromeda();
   initStarTrek();
   initPlanetaryHabitabilityLaboratory();
+  // The catalogs with real stars
+  add_published_metallicities(dole);
+  add_published_metallicities(solstation);
+  add_published_metallicities(jimb);
+  add_published_metallicities(star_trek);
+  add_published_metallicities(phl);
 }
 
 void usage(string program)
@@ -610,6 +629,9 @@ void usage(string program)
   cout << "    -MY# Specify maximum age for star (years) (optional) [default: 10 billion]. It can be up to" << endl;
   cout << "         13.8 billion, the age of the universe, and must not be lower than -Y" << endl;
   cout << "         A star is never older than its own lifetime, whatever -Y and -MY are" << endl;
+  cout << "    -FeH# Specify metallicity # [Fe/H] (optional) [default: random]. 0 is the same as the Sun," << endl;
+  cout << "         0.3 is twice its metals and -0.3 is half. It can be from -3 to 1. For a predefined star," << endl;
+  cout << "         it replaces the published metallicity. The Sun itself always keeps its own" << endl;
   cout << "    -b#  The temperature of the star (optional if -B is used)" << endl;
   cout << "    -B   Spectral type of the star (optional if -b is used)" << endl;
   cout << "    -CB  Make this a circumbinary system like Tatoonine in Star Wars (optional)" << endl;

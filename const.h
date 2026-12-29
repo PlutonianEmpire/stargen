@@ -131,6 +131,8 @@
 #define DUST_DENSITY_COEFF		(2.0E-3)		/* A in Dole's paper		*/
 /* The disk a system is made from. See start_disk() and gas_left() in accrete.cpp. */
 #define METALLICITY_SPREAD		0.2	/* dex; nearby stars, Allende Prieto et al. 2004 (astro-ph/0403108) */
+#define LOWEST_METALLICITY		-3.0	/* dex; the limits of -FeH */
+#define HIGHEST_METALLICITY		1.0
 #define USUAL_DISK_MASS			0.7	/* Median, compared with StarGen's old disk; set to match surveys of giants */
 #define DISK_MASS_SPREAD		0.5	/* dex; disks around stars of the same mass differ about this much */
 #define LARGEST_DISK_MASS		3.0	/* Compared with StarGen's old disk */

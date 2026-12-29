@@ -78,6 +78,8 @@ extern long double max_age_backup;
 extern long double age_limit;
 extern long double temp_arg;
 extern string type_arg;
+extern bool has_metallicity_arg;
+extern long double metallicity_arg;
 extern int decimals_arg;
 extern long double max_distance_arg;
 

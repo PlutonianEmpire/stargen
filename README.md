@@ -59,6 +59,9 @@ Stars:
     -MY# Specify maximum age for star (years) (optional) [default: 10 billion]. It can be up to
          13.8 billion, the age of the universe, and must not be lower than -Y
          A star is never older than its own lifetime, whatever -Y and -MY are
+    -FeH# Specify metallicity # [Fe/H] (optional) [default: random]. 0 is the same as the Sun,
+         0.3 is twice its metals and -0.3 is half. It can be from -3 to 1. For a predefined star,
+         it replaces the published metallicity. The Sun itself always keeps its own
     -b#  The temperature of the star (optional if -B is used)
     -B   Spectral type of the star (optional if -b is used)
     -CB  Make this a circumbinary system like Tatoonine in Star Wars (optional)
