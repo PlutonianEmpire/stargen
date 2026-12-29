@@ -500,7 +500,8 @@ International Astronomical Union (2015). "IAU 2015 Resolution B3 on
 Heller, R. and Barnes, R. (2013). "Exomoon Habitability Constrained by
   Illumination and Tidal Heating". Astrobiology 13, 18-46.
   doi:10.1089/ast.2012.0859 arXiv:1209.5323
-  Used for: heat from tides, and how much of it life and oceans can stand.
+  Used for: how much heat life and oceans can stand, and how heat from
+  tides moves the habitable zone.
 
 Silva, L. et al. (2017). "From climate models to planetary habitability:
   temperature constraints for complex life". International Journal of
@@ -770,7 +771,80 @@ Patel, S. D. et al. (2026). "Tidally Torn: Why the Most Common Stars May
 
 Lainey, V. et al. (2009). "Strong tidal dissipation in Io and Jupiter from
   astrometric observations". Nature 459, 957-959. doi:10.1038/nature08108
-  Used for: how strongly tides work on hot moons.
+  Used for: how strongly tides work on hot moons, and checking the heat
+  of Io.
+
+Heat from tides
+---------------
+
+Barr, A. C., Dobos, V. and Kiss, L. L. (2018). "Interior structures and
+  tidal heating in the TRAPPIST-1 planets". Astronomy & Astrophysics 613,
+  A37. doi:10.1051/0004-6361/201731992 arXiv:1712.05641
+  Used for: the properties of rock and ice, and how they lose heat.
+
+Henning, W. G., O'Connell, R. J. and Sasselov, D. D. (2009). "Tidally
+  Heated Terrestrial Exoplanets: Viscoelastic Response Models". The
+  Astrophysical Journal 707, 1000-1015. doi:10.1088/0004-637X/707/2/1000
+  arXiv:0912.1907
+  Used for: how tides heat rock.
+
+Dobos, V. and Turner, E. L. (2015). "Viscoelastic Models of Tidally Heated
+  Exomoons". The Astrophysical Journal 804, 41.
+  doi:10.1088/0004-637X/804/1/41 arXiv:1502.07090
+  Used for: how tides heat rock.
+
+Beuthe, M. (2015). "Tidal Love numbers of membrane worlds: Europa, Titan,
+  and Co.". Icarus 258, 239-266. doi:10.1016/j.icarus.2015.06.008
+  arXiv:1504.04574
+  Used for: how tides heat a shell of ice over an ocean.
+
+Leconte, J. et al. (2010). "Is tidal heating sufficient to explain bloated
+  exoplanets? Consistent calculations accounting for finite initial
+  eccentricity". Astronomy & Astrophysics 516, A64.
+  doi:10.1051/0004-6361/201014337 arXiv:1004.0463
+  Used for: heat from tides on very eccentric orbits.
+
+Solomatov, V. S. and Moresi, L.-N. (2000). "Scaling of time-dependent
+  stagnant lid convection: Application to small-scale convection on Earth
+  and other terrestrial planets". Journal of Geophysical Research 105,
+  21795-21817. doi:10.1029/2000JB900197
+  Used for: the heat that moving rock carries.
+
+Mordasini, C. et al. (2012). "Characterization of exoplanets from their
+  formation. II. The planetary mass-radius relationship". Astronomy &
+  Astrophysics 547, A112. doi:10.1051/0004-6361/201118464 arXiv:1206.3303
+  Used for: heat from the decay of elements in rock.
+
+Choblet, G. et al. (2017). "Powering prolonged hydrothermal activity
+  inside Enceladus". Nature Astronomy 1, 841-847.
+  doi:10.1038/s41550-017-0289-8
+  Used for: the loose rock inside small icy moons.
+
+Petrenko, V. F. and Whitworth, R. W. (1999). "Physics of Ice". Oxford
+  University Press. doi:10.1093/acprof:oso/9780198518945.001.0001
+  Used for: how well ice conducts heat.
+
+Barnes, R. et al. (2009). "Tidal Limits to Planetary Habitability". The
+  Astrophysical Journal Letters 700, L30-L33.
+  doi:10.1088/0004-637X/700/1/L30 arXiv:0906.1785
+  Used for: how much heat from tides life can stand.
+
+Park, R. S. et al. (2025). "Io's tidal response precludes a shallow magma
+  ocean". Nature 638, 69-73. doi:10.1038/s41586-024-08442-5
+  Used for: checking the heat of Io.
+
+Levin, S. M. et al. (2026). "Europa's ice thickness and subsurface
+  structure characterized by the Juno microwave radiometer". Nature
+  Astronomy 10, 84-91. doi:10.1038/s41550-025-02718-0
+  Used for: checking the ice of Europa.
+
+Miles, G. et al. (2025). "Endogenic heat at Enceladus' north pole".
+  Science Advances 11, eadx4338. doi:10.1126/sciadv.adx4338
+  Used for: checking the heat and ice of Enceladus.
+
+Lainey, V. et al. (2024). "A recently formed ocean inside Saturn's moon
+  Mimas". Nature 626, 280-282. doi:10.1038/s41586-023-06975-9
+  Used for: checking the ice of Mimas.
 
 Dwarf planets
 -------------
