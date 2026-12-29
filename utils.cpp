@@ -1,7 +1,7 @@
 #include "utils.h"
 #include <boost/algorithm/string/erase.hpp>
-#include <boost/lexical_cast.hpp>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <string>
 #include <vector>
@@ -40,9 +40,95 @@ bool compare_string_char(string& a_string, int place, const char *a_character, i
   return str; // return our new string.
 }*/
 
+// Subtracts, and gives exactly 0 if the numbers only differ by the leftovers of how they are stored
+long double difference(long double a, long double b)
+{
+  long double result = a - b;
+  return fabs(result) <= fabs(a) * 1.0E-14 ? 0.0L : result;
+}
+
+/*--------------------------------------------------------------------------*/
+/* Computers store numbers in binary, where most decimal fractions have no  */
+/* exact value: 1.09 is stored as 1.09000000000000007994. The first 15      */
+/* digits are always the ones that were typed or calculated, and the rest   */
+/* are leftovers of the storage, so StarGen never shows more than 15.       */
+/*                                                                          */
+/* Sums over many steps can be off by a little more, and PI in const.h has  */
+/* 11 digits. So a number that is within 2 parts in 100 billion of a        */
+/* rounder one (10 digits) is shown as that: 0.69999999999942 is 0.7.       */
+/*--------------------------------------------------------------------------*/
+
 string float_to_string(long double number)
 {
-  return lexical_cast<string>(number);
+  char buffer[64];
+  if (number == 0)
+  {
+    number = 0;		// so that it isn't shown as -0
+  }
+  snprintf(buffer, sizeof(buffer), "%.*Lg", ROUNDER_DIGITS, number);
+  if (!isfinite(number) || fabs(strtold(buffer, NULL) - number) <= fabs(number) * 2.0E-11)
+  {
+    return buffer;
+  }
+  snprintf(buffer, sizeof(buffer), "%.*Lg", MEANINGFUL_DIGITS, number);
+  return buffer;
+}
+
+/*--------------------------------------------------------------------------*/
+/* The same with a fixed number of decimal places. The rounding is done on  */
+/* the decimal digits, so that 1.005 with 2 decimals gives 1.01. Rounding   */
+/* the stored value would give 1.00, because that is 1.00499999999999989.   */
+/*--------------------------------------------------------------------------*/
+
+string float_to_string(long double number, int decimals)
+{
+  char buffer[64];
+  if (!isfinite(number))
+  {
+    return float_to_string(number);
+  }
+  
+  // 1.09 gives the digits 109000000000000 and the exponent 0
+  snprintf(buffer, sizeof(buffer), "%.*Le", MEANINGFUL_DIGITS - 1, fabs(number));
+  string text = buffer;
+  size_t e = text.find('e');
+  int exponent = atoi(text.c_str() + e + 1);
+  string digits = text.substr(0, 1) + text.substr(2, e - 2);
+  
+  // Make the digits start at the ones place or higher, and end at the last decimal place that is wanted
+  if (exponent < 0)
+  {
+    digits.insert(0, -exponent, '0');
+    exponent = 0;
+  }
+  size_t whole = exponent + 1;
+  size_t wanted = whole + max(decimals, 0);
+  bool round_up = digits.length() > wanted && digits[wanted] >= '5';
+  digits.resize(wanted, '0');
+  if (round_up)
+  {
+    int i = (int)wanted - 1;
+    while (i >= 0 && digits[i] == '9')
+    {
+      digits[i--] = '0';
+    }
+    if (i >= 0)
+    {
+      digits[i]++;
+    }
+    else
+    {
+      digits.insert(0, 1, '1');
+      whole++;
+    }
+  }
+  
+  bool is_zero = digits.find_first_not_of('0') == string::npos;
+  if (decimals > 0)
+  {
+    digits.insert(whole, 1, '.');
+  }
+  return (number < 0 && !is_zero ? "-" : "") + digits;
 }
 
 long double random_number(long double inner, long double outer)

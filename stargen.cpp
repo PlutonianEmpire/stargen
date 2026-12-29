@@ -314,7 +314,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
       cout << "Size of float: " << sizeof(float) << endl;
       cout << "Size of doubles: " << sizeof(double) << endl;
       cout << "Size of long doubles: " << sizeof(long double) << endl;
-      cout << "Earth Eff Temp: " << toString(tempE) << " K, " << toString(tempE - FREEZING_POINT_OF_WATER) << " C, Earth rel: " << toString(tempE - EARTH_AVERAGE_KELVIN) << " C" << endl;
+      cout << "Earth Eff Temp: " << toString(tempE) << " K, " << toString(tempE - FREEZING_POINT_OF_WATER) << " C, Earth rel: " << toString(difference(tempE, EARTH_AVERAGE_KELVIN)) << " C" << endl;
       cout << "Jupiter Eff Temp: " << toString(tempJ) << " K" << endl;
       cout << "Saturn Eff Temp: " << toString(tempS) << " K" << endl;
       cout << "Uranus Eff Temp: " << toString(tempU) << " K" << endl;
@@ -357,6 +357,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
   }
   
   flag_seed = seed_arg;
+  bool typed_mass = mass_arg != 0;
   if (use_solar_system && mass_arg == 1.0 && luminosity_arg == 0)
   {
     // the Sun itself, which is a little dimmer than the average G2V star
@@ -409,7 +410,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
   
   if (reuse_solar_system)
   {
-    system_count = 1 + (int) ((max_mass - min_mass) / inc_mass);
+    system_count = 1 + (int) (((max_mass - min_mass) / inc_mass) + 0.5);
     
     the_sun.setLuminosity(1.0);
     the_sun.setMass(1.0);
@@ -679,6 +680,10 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     else
     {
       stringstream ss;
+      // A typed mass is used in full, so that masses such as 1.0900001 and 1.0900002 don't share a file
+      ss << setprecision(typed_mass ? MEANINGFUL_DIGITS : 6) << the_sun.getMass();
+      string mass_name = ss.str();
+      ss.str("");
       if (!sys_name_arg.empty())
       {
 	system_name = sys_name_arg;
@@ -687,12 +692,12 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
       else
       {
 	ss.str("");
-	ss << prognam << " " << flag_seed << "-" << the_sun.getMass();
+	ss << prognam << " " << flag_seed << "-" << mass_name;
 	system_name = ss.str();
 	designation = prognam;
       }
       ss.str("");
-      ss << designation << "-" << flag_seed << "-" << the_sun.getMass();
+      ss << designation << "-" << flag_seed << "-" << mass_name;
       file_name = ss.str();
     }
     

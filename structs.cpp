@@ -268,7 +268,7 @@ ostream& operator<<(ostream &strm, star &obj)
   }
   
   strm << setprecision(4);
-  strm << left << setw(30 + obj.extra_spaces) << obj.name << fixed << right << setw(3) << is_in_celestia << setw(8) << obj.mass << setw(12) << obj.luminosity << setw(13) << obj.eff_temp << setw(11) << obj.spec_type;
+  strm << left << setw(30 + obj.extra_spaces) << obj.name << fixed << right << setw(3) << is_in_celestia << setw(8) << obj.mass << setprecision(obj.luminosity < 0.01 ? 6 : 4) << setw(12) << obj.luminosity << setprecision(4) << setw(13) << obj.eff_temp << setw(11) << obj.spec_type;
   if (obj.metallicity_known)
   {
     strm << setprecision(2) << showpos << setw(9) << obj.metallicity << noshowpos;
