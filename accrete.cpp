@@ -28,6 +28,8 @@ dust *dust_head = NULL;
 planet *planet_head = NULL;
 gen *hist_head = NULL;
 planet *seed_moons = NULL;
+string seed_letter;	// the known name of the planet that seed_moons belong to
+string seed_name;
 
 // Small stars have too little dust to grow a core that can hold gas before the gas is gone, so giants
 // are rare around red dwarfs. Models by Burn et al. 2021 (arXiv 2105.04596) make none below half the
@@ -82,8 +84,8 @@ long double gas_left(long double a, long double crit_mass)
 
 void set_initial_conditions(long double inner_limit_of_dust, long double outer_limit_of_dust)
 {
+  // hist_head keeps the planets of the first star while those of its companion form
   planet_head = NULL;
-  hist_head = NULL;
   
   dust_head = new dust();
   dust_head->next_band = NULL;
@@ -706,6 +708,10 @@ void coalesce_planetesimals(long double a, long double e, long double mass, long
     the_planet->setGasMass(gas_mass);
     the_planet->first_moon = seed_moons;
     the_planet->first_moon_backup = seed_moons;
+    if (is_seed)
+    {
+      the_planet->setKnownName(seed_letter, seed_name);
+    }
     // Known planets are made without gas mass, so for those only the total counts
     if (mass >= crit_mass && (is_seed || the_planet->getGasMass() > 0.0))
     {
@@ -825,7 +831,8 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
   }
   else
   {
-    planet_outer_bound = outer_planet_limit;
+    // A companion that is very far away doesn't let planets form farther out than around a single star
+    planet_outer_bound = min(outer_planet_limit, farthest_planet(stell_mass_ratio));
   }
   
   if (max_distance_arg < planet_outer_bound && !is_close(max_distance_arg, (long double)0))
@@ -865,6 +872,7 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
 	  {
 	    temp_moons = new planet;
 	  }
+	  temp_moons->setKnownName(moon->getKnownLetter(), moon->getProperName());
 	  temp_moons->setKnownMoonOrbit(moon->getKnownMoonA(), moon->getKnownMoonE());
 	  if (flag_verbose &0x0100)
 	  {
@@ -884,6 +892,8 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
       {
 	seed_moons = NULL;
       }
+      seed_letter = seeds->getKnownLetter();
+      seed_name = seeds->getProperName();
       seeds = seeds->next_planet;
       is_seed = true;
     }

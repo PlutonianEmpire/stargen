@@ -83,7 +83,7 @@ static const star_metallicity star_metallicities[] =
   {"HD 10647", -0.04},
   {"83 Leo A", +0.30},
   {"83 Leo B", +0.32},
-  {"MU Ari", +0.29},
+  {"MU Ara", +0.29},
   {"HD 28185", +0.22},
   {"HD 40307", -0.31},
   {"HD 197027", -0.01},
