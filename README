@@ -2,7 +2,7 @@ To build omega13a's version of Stargen on Linux,
 
 1. install cmake
 2. install compilers for C and C++
-3. install the GSL and Boost development packages (on Ubuntu and Debian: libgsl-dev and libboost-dev)
+3. install the Boost development package (on Ubuntu and Debian: libboost-dev)
 4. cd to the main Stargen directory (the one that contains the html directory)
 5. type the command
    cmake .
@@ -17,7 +17,7 @@ followed by what ever options you want. See below for more details about the opt
 
 To build omega13a's version of Stargen on Windows,
 
-1. install Cygwin. In its setup program, also install these packages: gcc-core, gcc-g++, make, cmake, libgsl-devel and libboost-devel
+1. install Cygwin. In its setup program, also install these packages: gcc-core, gcc-g++, make, cmake and libboost-devel
 2. cd to the main Stargen directory (the one that contains the html directory)
 3. type the command in the Cygwin terminal
    cmake .
