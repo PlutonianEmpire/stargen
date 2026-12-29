@@ -1040,6 +1040,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   int dwarf_planet_count = 0;
   int asteroid_belt_count = 0;
   int moon_count = 0;
+  int dwarf_moon_count = 0;
   int object_count = 0;
   stringstream ss;
   string planet_id;
@@ -1074,6 +1075,10 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
       for (moon = the_planet->first_moon; moon != NULL; moon = moon->next_planet)
       {
 	moon_count++;
+	if (is_dwarf_moon(moon))
+	{
+	  dwarf_moon_count++;
+	}
       }
     }
   }
@@ -1127,7 +1132,12 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
     belt_counts << asteroid_belt_count << " Asteroid Belts";
   }
   the_file << "<tr><td colspan=" << (innermost_planet != NULL ? object_count + belts.size() + 2 : 3) << " bgcolor='" << BGHEADER << "' align=center>\n";
-  the_file << "\t<font size='+1'  color='" << TXHEADER << "'><b>" << planet_count << " Planets,</b> <b>" << dwarf_planet_count << " Dwarf Planets,</b> <b>" << belt_counts.str() << "</b>, <b>" << moon_count << " Moons</b></font>\n";
+  the_file << "\t<font size='+1'  color='" << TXHEADER << "'><b>" << planet_count << " Planets,</b> <b>" << dwarf_planet_count << " Dwarf Planets,</b> <b>" << belt_counts.str() << "</b>, <b>" << moon_count << " Moons";
+  if (dwarf_moon_count > 0)
+  {
+    the_file << " (" << dwarf_moon_count << " Dwarf)";
+  }
+  the_file << "</b></font>\n";
   if (innermost_planet != NULL)
   {
     the_file << "\t(<font size='-1' color='" << TXHEADER << "'>size proportional to Sqrt(Radius)</font>)\n";
@@ -1208,6 +1218,8 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
     
     if (do_moons)
     {
+      // Dwarf moons are too small to make out, so they are only counted here
+      int dwarf_moons = 0;
       for (moon = the_planet->first_moon, moons = 1; do_moons && moon != NULL; moon = moon->next_planet, moons++)
       {
 	ss.str("");
@@ -1239,9 +1251,16 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
 	ss << " Zone = " << moon->getOrbitZone();
 	info = ss.str();
 	
-	the_file << "\n\t\t<br><a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "." << moons << "' title='" << html_quote(world_title(moon)) << " - " << info << "'>";
-	the_file << "<img alt='" << mtype << "' src='" << url_path << "ref/" << image_type_string(moon) << "Planet.gif' width=" << mpixels << " height=" << mpixels << " border=0>";
-	the_file << "</a>";
+	if (is_dwarf_moon(moon))
+	{
+	  dwarf_moons++;
+	}
+	else
+	{
+	  the_file << "\n\t\t<br><a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "." << moons << "' title='" << html_quote(world_title(moon)) << " - " << info << "'>";
+	  the_file << "<img alt='" << mtype << "' src='" << url_path << "ref/" << image_type_string(moon) << "Planet.gif' width=" << mpixels << " height=" << mpixels << " border=0>";
+	  the_file << "</a>";
+	}
 	
 	if (is_terrestrial(moon))
 	{
@@ -1257,6 +1276,10 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
 	{
 	  potentialy_habitables_seen = true;
 	}
+      }
+      if (dwarf_moons > 0)
+      {
+	the_file << "\n\t\t<div style='margin-top:4px;white-space:nowrap'><a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "' title='" << dwarf_moons << (dwarf_moons == 1 ? " dwarf moon" : " dwarf moons") << ", less than 900 km wide'><font size='-2' color='" << TXSPACE << "'>+" << dwarf_moons << " dwarf</font></a></div>";
       }
     }
     the_file << "</td>\n";

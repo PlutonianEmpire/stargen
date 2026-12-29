@@ -80,6 +80,7 @@ typedef enum body_class
 body_class;
 bool clears_orbit(planet *);
 body_class get_body_class(planet *);
+bool is_dwarf_moon(planet *);
 void gas_giant_temperature_albedo(planet *, long double, bool);
 long double getGasGiantAlbedo(string, string, long double);
 long double sunlight_albedo_ratio(planet *);
