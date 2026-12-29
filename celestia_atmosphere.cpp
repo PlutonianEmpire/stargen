@@ -46,6 +46,8 @@
 /*      arXiv:2201.04516 (haze of Uranus and Neptune)                     */
 /*  [27] Joseph, Wiscombe & Weinman 1976, J. Atmos. Sci. 33, 2452         */
 /*      (light that haze scatters nearly straight on)                     */
+/*  [28] Titos et al. 2021, Atmos. Chem. Phys. 21, 13031 (haze in humid   */
+/*      air)                                                              */
 /*------------------------------------------------------------------------*/
 #include "celestia_atmosphere.h"
 #include <cmath>
@@ -447,10 +449,17 @@ celestia_atmosphere get_celestia_atmosphere(planet *the_planet)
   // Celestia has one number for Mie scattering, so it is the scattering that all colors have in common.
   // The rest of the haze's scattering goes with the Rayleigh scattering, which has its own scale height.
   const long double original_haze_height = match->haze_scale_height > 0.0 ? match->haze_scale_height : original.scale_height;
+  // Haze like Earth's takes up water from humid air and scatters more light, but doesn't absorb more. The
+  // formula and the exponent, for haze that takes up a moderate amount, are from [28].
+  long double swelling = 1.0;
+  if (air.from_gases && match == &earth)
+  {
+    swelling = pow((1.0 - (calcRelHumidity(the_planet) / 100.0)) / (1.0 - EARTH_HUMIDITY), -0.6L);
+  }
   long double haze_scattering[3];
   for (int c = 0; c < 3; c++)
   {
-    haze_scattering[c] = haze * match->haze_depth[c] * match->haze_albedo[c] * (1.0 - straight_on);
+    haze_scattering[c] = swelling * haze * match->haze_depth[c] * match->haze_albedo[c] * (1.0 - straight_on);
   }
   long double common = min(haze_scattering[0], min(haze_scattering[1], haze_scattering[2]));
   air.mie = common / original_haze_height;

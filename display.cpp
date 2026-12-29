@@ -15,6 +15,12 @@
 
 using namespace std;
 
+// What to call a gas that there is too much of to breathe. Water vapor isn't poisonous, but see MAX_H2O_IPP.
+static string unbreathable_string(int gas_num)
+{
+  return gas_num == AN_H2O ? "too humid" : "poisonous";
+}
+
 #define RING_PICTURE_HEIGHT 0.3	// of its width, in ref/Rings-*.png
 
 void text_describe_system(planet* innermost_planet, bool do_gases, long int seed, bool do_moons)
@@ -174,7 +180,7 @@ void csv_row(fstream& the_file, planet* the_planet, bool do_gases, bool is_moon,
 	}
       }
       
-      ipp = inspired_partial_pressure(the_planet->getSurfPressure(), the_planet->getGas(i).getSurfPressure());
+      ipp = inspired_partial_pressure(the_planet, i);
       if (ipp < 0.0)
       {
 	ipp = 0.0;
@@ -186,7 +192,7 @@ void csv_row(fstream& the_file, planet* the_planet, bool do_gases, bool is_moon,
       ss << gases[index].getSymbol() << " " << toString(100.0 * (the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure())) << " " << toString(the_planet->getGas(i).getSurfPressure()) << " (" << toString(ipp) << ")";
       if (poisonous)
       {
-	ss << " poisonous";
+	ss << " " << unbreathable_string(gases[index].getNum());
       }
       ss << ";";
     }
@@ -1501,14 +1507,12 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
     the_file << "<td rowspan=2 valign=top>" << toString(celsius - EARTH_AVERAGE_CELSIUS) << "&deg; C Earth temperature";
     the_file << "<br>" << toString((celsius - EARTH_AVERAGE_CELSIUS) * 1.8) << "&deg; F Earth temperature";
     
-    if (the_planet->getGreenhsRise() > 0.1)
+    the_file << "<br>" << toString(the_planet->getGreenhsRise()) << "&deg; C greenhouse effect";
+    the_file << "<br>" << toString(the_planet->getGreenhsRise() * 1.8) << "&deg; F greenhouse effect";
+    
+    if (the_planet->getGreenhouseEffect() && the_planet->getSurfPressure() > 0.0)
     {
-      the_file << "<br>" << toString(the_planet->getGreenhsRise()) << "&deg; C greenhouse effect";
-      
-      if (the_planet->getGreenhouseEffect() && the_planet->getSurfPressure() > 0.0)
-      {
-	the_file << " (GH)";
-      }
+      the_file << " (GH)";
     }
     
     the_file << "</td></tr>\n";
@@ -1527,6 +1531,22 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
     the_file << "<td> - </td>";
     the_file << "<td>" << toString(the_planet->getMaxTemp() - FREEZING_POINT_OF_WATER) << "&deg; C<br>" << toString(32.0 + (1.8 * (the_planet->getMaxTemp() - FREEZING_POINT_OF_WATER))) << "&deg; F</td>";
     the_file << "</table></center></td></tr>\n";
+    
+    long double vapor = water_vapor_pressure(the_planet);
+    the_file << "<tr><th>Humidity</th>";
+    if (vapor > 0.0)
+    {
+      long double dew = dew_point(vapor) - FREEZING_POINT_OF_WATER;
+      stringstream humidity;
+      humidity << setprecision(3) << calcRelHumidity(the_planet);
+      the_file << "<td>" << humidity.str() << "% on average</td>";
+      the_file << "<td>" << toString(dew) << "&deg; C average " << (dew < 0.0 ? "frost" : "dew") << " point";
+      the_file << "<br>" << toString(32.0 + (dew * 1.8)) << "&deg; F average " << (dew < 0.0 ? "frost" : "dew") << " point</td></tr>\n";
+    }
+    else
+    {
+      the_file << "<td>No water vapor</td><td></td></tr>\n";
+    }
     
     the_file << "<tr><th>Standard Primary Habitability (SPH)</th><td>" << toString(the_planet->getSph()) << "</td><td></td></tr>\n";
   }
@@ -1578,7 +1598,7 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
 	}
       }
       
-      ipp = inspired_partial_pressure(the_planet->getSurfPressure(), the_planet->getGas(i).getSurfPressure());
+      ipp = inspired_partial_pressure(the_planet, i);
       if (ipp < 0.0)
       {
 	ipp = 0.0;
@@ -1595,7 +1615,7 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
 	the_file << "<td align=right>" << (100.0 * (the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure())) << "%&nbsp;</td>";
 	the_file << "<td align=right>" << the_planet->getGas(i).getSurfPressure() << " mb&nbsp;</td>";
 	the_file << "<td align=right>(ipp:" << ipp << ")</td>";
-	the_file << "<td align=right>&nbsp;" << (poisonous ? "poisonous" : "") << "</td></tr>\n";
+	the_file << "<td align=right>&nbsp;" << (poisonous ? unbreathable_string(gases[index].getNum()) : "") << "</td></tr>\n";
       }
     }
     the_file << "</table>\n";
@@ -1792,8 +1812,8 @@ void celestia_describe_system(planet* innermost_planet, string designation, stri
 /* warming was added on instead, as TempDiscrepancy, which Celestia no    */
 /* longer reads.)                                                         */
 /*                                                                        */
-/* getGreenhsRise() can't be used here. It is measured from est_temp(),   */
-/* which already has Earth's own greenhouse warming in it.                */
+/* getGreenhsRise() isn't used here, because StarGen moves a world's      */
+/* Earth-like distance with its mass, and Celestia doesn't.               */
 /*------------------------------------------------------------------------*/
 void display_emissivity(planet* the_planet, sun& the_sun)
 {
@@ -2109,7 +2129,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
 	}
       }
       
-      ipp = inspired_partial_pressure(the_planet->getSurfPressure(), the_planet->getGas(i).getSurfPressure());
+      ipp = inspired_partial_pressure(the_planet, i);
       if (ipp < 0.0 )
       {
 	ipp = 0.0;
@@ -2124,7 +2144,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
 	cout << "#           " << gases[index].getName() << ": " << toString((the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure()) * 100.0) << "% " << toString(the_planet->getGas(i).getSurfPressure()) << " mb (ipp: " << toString(ipp) << ")";
 	if (poisonous)
 	{
-	  cout << " poisonous";
+	  cout << " " << unbreathable_string(gases[index].getNum());
 	}
 	cout << endl;
       }
