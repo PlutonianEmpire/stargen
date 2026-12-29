@@ -12,6 +12,7 @@
 #include "elements.h"
 #include "enviro.h"
 #include "planets.h"
+#include "rings.h"
 #include "utils.h"
 #include "workers.h"
 
@@ -1047,6 +1048,8 @@ void generate_planets(sun &the_sun, bool random_tilt, string star_arg, string sy
     {
       generate_planet(the_planet, planet_no, the_sun, random_tilt, planet_id, do_gases, do_moons, false, the_sun.getCombinedMass());
     }
+    
+    generate_rings(the_planet, the_sun, planet_no, do_moons);
     
     check_planet(the_planet, planet_id, false);
     
