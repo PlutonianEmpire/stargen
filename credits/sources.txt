@@ -682,6 +682,114 @@ Pravec, P., Harris, A. W. and Michalowski, T. (2002). "Asteroid
   Press. doi:10.2307/j.ctv1v7zdn4.15
   Used for: how fast asteroids rotate.
 
+Comets
+------
+
+Rocher, P. (2007). "Database of the orbital elements of comets". IMCCE,
+  Bureau des Longitudes, Paris. VizieR catalogue B/comets, version of
+  2024-09-22.
+  Used for: the orbits of real comets, and checking that the orbits of
+  made-up ones are like them. The data may be used freely if the Bureau
+  des Longitudes and P. Rocher are cited.
+
+Nesvorny, D. et al. (2017). "Origin and Evolution of Short-Period Comets".
+  The Astrophysical Journal 845, 27. doi:10.3847/1538-4357/aa7cf6
+  arXiv:1706.07447
+  Used for: where short-period comets come from.
+
+Wyatt, M. C. et al. (2017). "How to design a planetary system for
+  different scattering outcomes: giant impact sweet spot, maximizing
+  exocomets, scattered discs". Monthly Notices of the Royal Astronomical
+  Society 464, 3385-3407. doi:10.1093/mnras/stw2633 arXiv:1610.00714
+  Used for: which planets make a cloud of far comets, and how planets
+  change the orbits of comets.
+
+Boe, B. et al. (2019). "The orbit and size-frequency distribution of long
+  period comets observed by Pan-STARRS1". Icarus 333, 252-272.
+  doi:10.1016/j.icarus.2019.05.034 arXiv:1905.13458
+  Used for: the orbits and sizes of long-period comets.
+
+Hopkins, M. J., Bannister, M. T. and Lintott, C. (2025). "Predicting
+  Interstellar Object Chemodynamics with Gaia". The Astronomical Journal
+  169, 78. doi:10.3847/1538-3881/ad9eb3 arXiv:2402.04904
+  Used for: the speeds of interstellar comets.
+
+Snodgrass, C. et al. (2011). "The size distribution of Jupiter Family
+  comet nuclei". Monthly Notices of the Royal Astronomical Society 414,
+  458-469. doi:10.1111/j.1365-2966.2011.18406.x arXiv:1101.4228
+  Used for: the sizes of short-period comets.
+
+Knight, M. M., Kokotanekova, R. and Samarasinha, N. H. (2024). "Physical
+  and Surface Properties of Comet Nuclei from Remote Observations". In
+  "Comets III". University of Arizona Press.
+  doi:10.2458/azu_uapress_9780816553631-ch012 arXiv:2304.09309
+  Used for: the albedos of comets, and the sizes and days of real ones.
+
+Groussin, O. et al. (2019). "The Thermal, Mechanical, Structural, and
+  Dielectric Properties of Cometary Nuclei After Rosetta". Space Science
+  Reviews 215, 29. doi:10.1007/s11214-019-0594-x arXiv:1905.01156
+  Used for: the densities of comets.
+
+Jewitt, D. (2015). "Color Systematics of Comets and Related Bodies". The
+  Astronomical Journal 150, 201. doi:10.1088/0004-6256/150/6/201
+  arXiv:1510.07069
+  Used for: the color of dust tails.
+
+Strom, P. A. et al. (2020). "Exocomets from a Solar System Perspective".
+  Publications of the Astronomical Society of the Pacific 132, 101001.
+  doi:10.1088/1538-3873/aba6a0 arXiv:2007.09155
+  Used for: why gas tails are blue.
+
+Rousselot, P. et al. (2024). "12CO+ and 13CO+ fluorescence models for
+  measuring the 12C/13C isotopic ratio in comets". Astronomy &
+  Astrophysics 683, A50. doi:10.1051/0004-6361/202348027 arXiv:2311.05700
+  Used for: the exact blue of gas tails.
+
+Cochran, A. L. and McKay, A. J. (2018). "Strong CO+ and N2+ Emission in
+  Comet C/2016 R2 (Pan-STARRS)". The Astrophysical Journal Letters 854,
+  L10. doi:10.3847/2041-8213/aaab57 arXiv:1801.01199
+  Used for: comets that are bright blue far from their star.
+
+Aravind, K. and Ganesh, S. (2024). "Optical Spectroscopy of Comets".
+  Bulletin de la Societe Royale des Sciences de Liege, 102-111.
+  doi:10.25518/0037-9565.11613 arXiv:2311.10493
+  Used for: how close to a star comets show sodium.
+
+Bischoff, R. and Mugrauer, M. (2021). "Follow-up spectroscopy of comet
+  C/2020 F3 (NEOWISE)". Astronomische Nachrichten 342, 833-839.
+  doi:10.1002/asna.202113961 arXiv:2105.02193
+  Used for: the sodium of comet NEOWISE.
+
+Borsovszky, J. et al. (2021). "Photodissociation of dicarbon: How nature
+  breaks an unusual multiple bond". Proceedings of the National Academy of
+  Sciences 118, e2113315118. doi:10.1073/pnas.2113315118
+  Used for: why the head of a comet can be green but not its tail.
+
+Cochran, A. L., Barker, E. S. and Gray, C. L. (2012). "Thirty years of
+  cometary spectroscopy from McDonald Observatory". Icarus 218, 144-168.
+  doi:10.1016/j.icarus.2011.12.010 arXiv:1112.4770
+  Used for: how many comets are not green.
+
+Jewitt, D. et al. (2020). "The Nucleus of Interstellar Comet 2I/Borisov".
+  The Astrophysical Journal Letters 888, L23. doi:10.3847/2041-8213/ab621b
+  arXiv:1912.05422
+  Used for: the size of 2I/Borisov.
+
+Seligman, D. Z. et al. (2025). "Discovery and Preliminary Characterization
+  of a Third Interstellar Object: 3I/ATLAS". The Astrophysical Journal
+  Letters 989, L36. doi:10.3847/2041-8213/adf49a arXiv:2507.02757
+  Used for: the orbit of 3I/ATLAS.
+
+Hui, M.-T. et al. (2026). "Nucleus and Postperihelion Activity of
+  Interstellar Object 3I/ATLAS Observed by the Hubble Space Telescope".
+  The Astrophysical Journal Letters 999, L37. doi:10.3847/2041-8213/ae471c
+  arXiv:2601.21569
+  Used for: the size of 3I/ATLAS.
+
+Minor Planet Center. "Designations".
+  https://docs.minorplanetcenter.net/mpc-ops-docs/designations/
+  Used for: the names of comets.
+
 Planetary rings
 ---------------
 
@@ -1092,6 +1200,14 @@ Park, S. K. and Miller, K. W. (1988). "Random number generators: good
   ones are hard to find". Communications of the ACM 31, 1192-1201.
   doi:10.1145/63039.63042
   Used for: random numbers.
+
+Meeus, J. "Astronomical Algorithms". Willmann-Bell.
+  Used for: calendar dates.
+
+Wyman, C., Sloan, P.-P. and Shirley, P. (2013). "Simple Analytic
+  Approximations to the CIE XYZ Color Matching Functions". Journal of
+  Computer Graphics Techniques 2, number 2.
+  Used for: turning the light of comet tails into colors.
 
 Fiction
 -------
