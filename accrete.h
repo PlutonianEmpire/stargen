@@ -63,6 +63,7 @@ bool is_in_kepler61(planet *);
 bool is_in_gliese422(planet *);
 bool is_in_kepler298(planet *);
 bool is_in_kepler174(planet *);
+bool is_in_kepler186(planet *);
 bool is_in_gliese682(planet *);
 bool is_in_hd38529(planet *);
 bool is_in_hd202206(planet *);

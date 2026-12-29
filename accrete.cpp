@@ -1138,6 +1138,10 @@ bool is_predefined_planet(planet *the_planet)
   {
     return true;
   }
+  else if (is_in_kepler186(the_planet))
+  {
+    return true;
+  }
   else if (is_in_gliese682(the_planet))
   {
     return true;
@@ -1867,6 +1871,31 @@ bool is_in_kepler174(planet *the_planet)
     return true;
   }
   else if (is_predified_planet_helper(the_planet, kepler174d))
+  {
+    return true;
+  }
+  return false;
+}
+
+bool is_in_kepler186(planet *the_planet)
+{
+  if (is_predified_planet_helper(the_planet, kepler186b))
+  {
+    return true;
+  }
+  else if (is_predified_planet_helper(the_planet, kepler186c))
+  {
+    return true;
+  }
+  else if (is_predified_planet_helper(the_planet, kepler186d))
+  {
+    return true;
+  }
+  else if (is_predified_planet_helper(the_planet, kepler186e))
+  {
+    return true;
+  }
+  else if (is_predified_planet_helper(the_planet, kepler186f))
   {
     return true;
   }
