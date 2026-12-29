@@ -189,11 +189,12 @@ Lodders, K. and Fegley, B. (2002). "Atmospheric Chemistry in Giant
 Fray, N. and Schmitt, B. (2009). "Sublimation of ices of astrophysical
   interest: A bibliographic review". Planetary and Space Science 57,
   2053-2080. doi:10.1016/j.pss.2009.09.011
-  Used for: how much methane stays a gas on cold planets.
+  Used for: which gases freeze on cold worlds, and how much of each
+  stays in the air.
 
 Lisse, C. M. et al. (2020). "On the Origin and Thermal Stability of
   Arrokoth's and Pluto's Ices". arXiv:2009.02277
-  Used for: Fray and Schmitt's numbers for methane, as listed there.
+  Used for: Fray and Schmitt's numbers, as listed there.
 
 Refractive Index common Liquids, Solids and Gases. The Engineering
   ToolBox. https://engineeringtoolbox.com/refractive-index-d_1264.html
@@ -263,7 +264,7 @@ Niemann, H. B. et al. (2010). "Composition of Titan's lower atmosphere
   and simple surface volatiles as measured by the Cassini-Huygens probe
   gas chromatograph mass spectrometer experiment". Journal of
   Geophysical Research 115, E12006. doi:10.1029/2010JE003659
-  Used for: the gases of Titan.
+  Used for: the gases of Titan, and the methane of icy worlds.
 
 Bird, M. K. et al. (2005). "The vertical profile of winds on Titan".
   Nature 438, 800-802. doi:10.1038/nature04060
