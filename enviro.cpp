@@ -2576,6 +2576,11 @@ bool clears_orbit(planet *the_planet)
   return the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES * 807.0 >= pow(star_mass, 5.0 / 8.0) * pow(the_planet->getA(), 9.0 / 8.0);
 }
 
+static bool is_too_small_for_planet(planet *the_planet)
+{
+  return the_planet->getType() == tAsteroids || the_planet->getRadius() < 450.0;
+}
+
 /*------------------------------------------------------------------------*/
 /* Only for bodies that orbit a star, not for moons. Planets and dwarf    */
 /* planets have to be round. Objects 400 to 1000 km wide are in between   */
@@ -2585,11 +2590,20 @@ bool clears_orbit(planet *the_planet)
 /*------------------------------------------------------------------------*/
 body_class get_body_class(planet *the_planet)
 {
-  if (the_planet->getType() == tAsteroids || the_planet->getRadius() < 450.0)
+  if (is_too_small_for_planet(the_planet))
   {
     return bcAsteroid;
   }
   return clears_orbit(the_planet) ? bcPlanet : bcDwarfPlanet;
+}
+
+/*------------------------------------------------------------------------*/
+/* Only for moons. There is no official size for dwarf moons, so this is  */
+/* the same limit as for dwarf planets.                                   */
+/*------------------------------------------------------------------------*/
+bool is_dwarf_moon(planet *the_moon)
+{
+  return is_too_small_for_planet(the_moon);
 }
 
 void gas_giant_temperature_albedo(planet* the_planet, long double parent_mass, bool is_moon)
