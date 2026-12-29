@@ -1220,6 +1220,7 @@ static void spaceengine_describe_comet(const comet_family &family, const comet &
   spaceengine_value("Radius", a_comet.diameter / 2.0);
   spaceengine_setting("AlbedoGeom", digits(a_comet.albedo, 2));
   spaceengine_setting("Color", spaceengine_color(0.46, 0.42, 0.38));
+  spaceengine_bare_body();
   spaceengine_value("RotationPeriod", a_comet.day);
   cout << "    CometTail {" << endl;
   spaceengine_setting("MaxLength", "0.7", 2);

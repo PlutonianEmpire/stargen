@@ -1115,6 +1115,8 @@ static void spaceengine_describe_body(const belt &a_belt, const belt_body &body,
   spaceengine_setting("AlbedoBond", digits(min(body.albedo * (0.359 + (0.47 * body.albedo)), 1.0L), 3));	// as in celestia_describe_body()
   spaceengine_setting("AlbedoGeom", digits(body.albedo, 3));
   spaceengine_setting("Color", spaceengine_color(red, green, blue));
+  spaceengine_bare_body();
+  spaceengine_setting("NoCometTail", "true");
   cout << "    Orbit {" << endl;
   spaceengine_setting("RefPlane", the_sun.getIsCircumbinary() ? "\"Extrasolar\"" : "\"Equator\"", 2);
   spaceengine_value("Period", body.period, 2);

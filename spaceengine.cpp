@@ -117,6 +117,16 @@ string spaceengine_color(long double red, long double green, long double blue)
   return ss.str();
 }
 
+// For small bodies, which SpaceEngine could otherwise give air, rings and so on
+void spaceengine_bare_body()
+{
+  const char *const missing[] = {"NoLife", "NoOcean", "NoClouds", "NoAtmosphere", "NoAurora", "NoRings"};
+  for (const char *name : missing)
+  {
+    spaceengine_setting(name, "true");
+  }
+}
+
 static void open_block(string name, int depth = 1)
 {
   cout << string(depth * 4, ' ') << name << " {" << endl;
@@ -303,52 +313,57 @@ void spaceengine_describe_place(spaceengine_system &system)
 }
 
 /*--------------------------------------------------------------------------*/
-/* Both stars of a pair, around the middle of their mass. StarGen doesn't   */
-/* know how their orbit is tilted, so it is in the same plane as the        */
-/* stars' equators, which the planets' orbits are measured from. Where the  */
-/* stars are in their orbit is made up.                                     */
+/* Both stars of a pair. The second one has their orbit, in a BinaryOrbit   */
+/* block, and SpaceEngine works out from their masses how each goes around  */
+/* the middle. That block isn't in the manual, but it is in catalogs that    */
+/* work in the game. Separation is the semi-major axis of the whole     */
+/* orbit. StarGen doesn't know how the orbit is tilted, so it is in the     */
+/* same plane as the stars' equators, which the planets' orbits are         */
+/* measured from. Where the stars are in their orbit is made up.            */
 /*--------------------------------------------------------------------------*/
 
-static void describe_pair_star(spaceengine_system &system, star_facts facts, sun &the_sun, long double other_mass, long double distance, long double eccentricity, bool second)
+static void describe_pair_star(spaceengine_system &system, star_facts facts, sun &the_sun)
 {
-  own_random random = system_random(system, 2);
-  const long double pericenter = random.number(0.0, 360.0);
-  const long double anomaly = random.number(0.0, 360.0);
-  const long double total_mass = facts.mass + other_mass;
-  
   cout << "Star \"" << spaceengine_name(facts.name) << "\" {" << endl;
   spaceengine_setting("ParentBody", "\"" + spaceengine_name(pair_name(system)) + "\"");
   cout << star_settings(facts, the_sun);
   spaceengine_value("Obliquity", 0);
   spaceengine_value("EqAscendNode", 0);
-  open_block("Orbit");
-  spaceengine_setting("RefPlane", "\"Extrasolar\"", 2);
-  spaceengine_value("Period", sqrt(pow3(distance) / total_mass), 2, "years");
-  spaceengine_value("SemiMajorAxis", distance * other_mass / total_mass, 2, "AU");
-  spaceengine_value("Eccentricity", eccentricity, 2);
-  spaceengine_value("Inclination", 0, 2);
-  spaceengine_value("AscendingNode", 0, 2);
-  spaceengine_value("ArgOfPericenter", fmod(pericenter + (second ? 180.0 : 0.0), 360.0L), 2);
-  spaceengine_value("MeanAnomaly", anomaly, 2);
-  close_block();
-  cout << "}" << endl << endl;
 }
 
 static void describe_pair(spaceengine_system &system)
 {
+  own_random random = system_random(system, 2);
   sun &first = system.stars[0].the_sun;
-  if (system.stars.size() > 1)
+  const bool wide = system.stars.size() > 1;
+  sun &second = wide ? system.stars[1].the_sun : first;
+  const star_facts first_facts = facts_of(first, false);
+  const star_facts second_facts = facts_of(second, !wide);
+  const long double distance = wide ? first.getWidePair().distance : first.getSeperation();
+  const long double eccentricity = wide ? first.getWidePair().eccentricity : first.getEccentricity();
+  const long double years = sqrt(pow3(distance) / (first_facts.mass + second_facts.mass));
+  
+  describe_pair_star(system, first_facts, first);
+  cout << "}" << endl << endl;
+  describe_pair_star(system, second_facts, second);
+  open_block("BinaryOrbit");
+  spaceengine_setting("RefPlane", "\"Extrasolar\"", 2);
+  if (years < 1.0)
   {
-    sun &second = system.stars[1].the_sun;
-    const wide_pair pair = first.getWidePair();
-    describe_pair_star(system, facts_of(first, false), first, second.getMass(), pair.distance, pair.eccentricity, false);
-    describe_pair_star(system, facts_of(second, false), second, first.getMass(), pair.distance, pair.eccentricity, true);
+    spaceengine_value("PeriodDays", years * DAYS_IN_A_JULIAN_YEAR, 2);
   }
   else
   {
-    describe_pair_star(system, facts_of(first, false), first, first.getSecondaryMass(), first.getSeperation(), first.getEccentricity(), false);
-    describe_pair_star(system, facts_of(first, true), first, first.getMass(), first.getSeperation(), first.getEccentricity(), true);
+    spaceengine_value("Period", years, 2, "years");
   }
+  spaceengine_value("Separation", distance, 2, "AU");
+  spaceengine_value("Eccentricity", eccentricity, 2);
+  spaceengine_value("Inclination", 0, 2);
+  spaceengine_value("AscendingNode", 0, 2);
+  spaceengine_value("ArgOfPericenter", random.number(0.0, 360.0), 2);
+  spaceengine_value("MeanAnomaly", random.number(0.0, 360.0), 2);
+  close_block();
+  cout << "}" << endl << endl;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -645,6 +660,7 @@ static void describe_air(planet *the_planet, sun &the_sun, string planet_class)
   {
     spaceengine_setting("NoClouds", "true");
     spaceengine_setting("NoAtmosphere", "true");
+    spaceengine_setting("NoAurora", "true");
     return;
   }
   if (!gas_planet)	// SpaceEngine makes the clouds of gas planets
@@ -701,6 +717,11 @@ static void describe_rings(planet *the_planet)
   open_block("Rings");
   spaceengine_value("InnerRadius", the_planet->getRingInner(), 2, "km");
   spaceengine_value("OuterRadius", the_planet->getRingOuter(), 2, "km");
+  // How much light the densest part stops. A catalog that works in the game has 0.0001 for the rings of Jupiter, which are fainter still.
+  const string depth = ring_opacity(the_planet);
+  const size_t last_number = depth.find_last_of(' ');
+  const long double densest = strtold(depth.substr(last_number == string::npos ? 0 : last_number + 1).c_str(), NULL);
+  spaceengine_value("Density", max(1.0L - exp(-densest), 0.0001L), 2);
   close_block();
 }
 
@@ -818,9 +839,13 @@ static void describe_world(planet *the_planet, string parent, sun &the_sun, bool
   spaceengine_setting("Class", "\"" + planet_class + "\"");
   spaceengine_value("Mass", the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES, 1, "Earth masses");
   spaceengine_value("Radius", the_planet->getEquatrorialRadius(), 1, "km");
-  if (is_gas_planet(the_planet))
+  if (the_planet->getOblateness() > 0)
   {
     spaceengine_value("Oblateness", the_planet->getOblateness());
+  }
+  if (the_sun.getAge() > 0)
+  {
+    spaceengine_value("Age", the_sun.getAge() / 1.0E9, 1, "billion years, the same as the star");
   }
   spaceengine_value("AlbedoBond", albedos.bond);
   spaceengine_value("AlbedoGeom", albedos.geometric);
@@ -837,6 +862,7 @@ static void describe_world(planet *the_planet, string parent, sun &the_sun, bool
   }
   describe_air(the_planet, the_sun, planet_class);
   describe_rings(the_planet);
+  spaceengine_setting("NoCometTail", "true");
   describe_orbit(the_planet, the_sun, is_moon);
   describe_rotation(the_planet);
   cout << "}" << endl << endl;
