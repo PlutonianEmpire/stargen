@@ -436,6 +436,23 @@ Sudarsky, D., Burrows, A. and Pinto, P. (2000). "Albedo and Reflection
   Used for: classes I to V of gas giants and how much light they
   reflect.
 
+SpaceEngine output
+------------------
+
+SpaceEngine. "Creating a planet" and "Creating a star", in its manual.
+  https://spaceengine.org/manual/making-addons/creating-a-planet/
+  https://spaceengine.org/manual/making-addons/creating-a-star/
+  Used for: how SpaceEngine's catalogs are written.
+
+SpaceEngine (2017). "New planet classification 2".
+  https://spaceengine.org/news/blog170924/
+  Used for: the limits between SpaceEngine's classes of planets.
+
+Asplund, M. et al. (2009). "The Chemical Composition of the Sun". Annual
+  Review of Astronomy and Astrophysics 47, 481-522.
+  doi:10.1146/annurev.astro.46.060407.145222 arXiv:0909.0948
+  Used for: the share of helium in the gas of giant planets.
+
 Brightness of worlds
 --------------------
 

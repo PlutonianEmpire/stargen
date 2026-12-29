@@ -87,7 +87,8 @@ sirus20x6
 
 Eugene, also known as PlutonianEmpire
   This version (2023 and 2026): improvements to the Celestia export,
-  habitable worlds around A and B stars, a corrected star table, and
+  habitable worlds around A and B stars, a corrected star table, the
+  SpaceEngine catalogs that the SpaceEngine output is modeled on, and
   the direction of all the work since.
 
 Claude (Anthropic)
