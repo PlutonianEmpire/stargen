@@ -535,6 +535,16 @@ Planck Collaboration (2020). "Planck 2018 results. VI. Cosmological
   Used for: the age of the universe (13.8 billion years), which is the
   highest age a star can have.
 
+Gliese, W. and Jahreiss, H. (1991). "Preliminary Version of the Third
+  Catalogue of Nearby Stars". Astronomisches Rechen-Institut,
+  Heidelberg. VizieR catalogue V/70A.
+  Used for: the types and brightness of some companion stars.
+
+Raghavan, D. et al. (2010). "A Survey of Stellar Families: Multiplicity
+  of Solar-type Stars". The Astrophysical Journal Supplement Series
+  190, 1-42. doi:10.1088/0067-0049/190/1/1  arXiv:1007.0414
+  Used for: the type of the star HD 102365 B.
+
 SolStation. http://www.solstation.com/stars.htm
   Used for: nearby stars, along with Wikipedia and research papers
   that were not recorded.
@@ -666,6 +676,11 @@ Anglada-Escude, G. et al. (2014). "Two planets around Kapteyn's star: a cold
   Notices of the Royal Astronomical Society: Letters 443, L89-L93.
   doi:10.1093/mnrasl/slu076 arXiv:1406.0818
   Used for: the mass of Kapteyn c.
+
+Neveu-VanMalle, M. et al. (2014). "WASP-94 A and B planets: hot-Jupiter
+  cousins in a twin-star system". Astronomy & Astrophysics 572, A49.
+  doi:10.1051/0004-6361/201424744  arXiv:1409.7566
+  Used for: making planets around both stars of a wide pair.
 
 The Solar System
 ----------------
