@@ -211,6 +211,7 @@ Gao, P. and Ohno, K. (2024). "Clouds and Hazes in the Atmospheres of
 Zhang, X., West, R. A., Banfield, D. and Yung, Y. L. (2013).
   "Stratospheric aerosols on Jupiter from Cassini observations". Icarus
   226, 159-171. doi:10.1016/j.icarus.2013.05.020
+  Erratum (2016): Icarus 266, 433-434. doi:10.1016/j.icarus.2015.12.002
   Used for: the haze of planets like Jupiter.
 
 Dahl, E. K. et al. (2021). "Vertical Structure and Color of Jovian
