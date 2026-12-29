@@ -71,6 +71,9 @@
 #define MAX_NH3_IPP	(100. * PPM_PRSSURE)		/* Dole, p. 18				*/
 #define MAX_O3_IPP	(0.1 * PPM_PRSSURE)		/* Dole, p. 18 umol/mol = 100 nmol/mol		*/
 #define MAX_CH4_IPP	(50000. * PPM_PRSSURE)		/* Dole, p. 18				*/
+/* Breath always holds H20_ASSUMED_PRESSURE of water vapor. With more than that in the air (a dew point above
+   37 C), water condenses in the lungs. */
+#define MAX_H2O_IPP	(H20_ASSUMED_PRESSURE)
 
 
 
@@ -317,6 +320,18 @@
 #define TXNOTE		TXCOLOR
 
 // Methane and oxygen on cold worlds
+/* Water vapor. See water_vapor_pressure() and water_greenhouse() in enviro.cpp. */
+#define WATER_TRIPLE_TEMP		(273.16)	/* Kelvin; Wagner and Pruss 1993, J. Phys. Chem. Ref. Data 22, 783 */
+#define WATER_CRITICAL_TEMP		(647.096)	/* Kelvin; same source */
+#define WATER_CRITICAL_PRESSURE		(220640.0)	/* millibars; same source */
+#define OCEAN_HUMIDITY			(0.80)		/* Relative humidity over oceans; Dai 2006, J. Climate 19, 3589 */
+#define EARTH_HUMIDITY			(0.77)		/* The same for all of Earth; Manabe and Wetherald 1967, J. Atmos. Sci. 24, 241 */
+#define VENUS_WATER_SHARE		(2.0E-5)	/* Share of Venus's air that is water vapor; NASA planetary fact sheet */
+#define VENUS_PRESSURE			(92000.0)	/* millibars; same source */
+#define WATER_LOSS_TEMP			(340.0)		/* Kelvin; warmer worlds lose their water to space. Kopparapu et al. 2013 (arXiv 1301.6674) */
+#define WATER_GREENHOUSE_EXPONENT	(0.4)		/* Set so that Earth's water vapor adds 0.36 degrees to each degree of warming,
+							   as in Sherwood et al. 2020, Rev. Geophys. 58, e2019RG000678 */
+#define METHANE_FADE_TEMP		(230.0)		/* Kelvin; a guess, see opacity() */
 #define METHANE_CRITICAL_TEMP		(190.56)	/* Kelvin; above this it can't be liquid */
 #define TITAN_METHANE_PER_NITROGEN	(0.0565 / 0.9435)	/* near Titan's surface. Niemann et al. 2010, J. Geophys. Res. 115, E12006 */
 /* Millibars for each cm/s2 of gravity. Callisto has the most oxygen of the icy moons, 4.0e15 molecules

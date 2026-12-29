@@ -1536,10 +1536,38 @@ long double planet_albedo(planet * the_planet)
 /* This function returns the dimensionless quantity of optical depth,  */
 /* which is useful in determining the amount of greenhouse effect on a */
 /* planet.                                                             */
+/*                                                                     */
+/* The table is Hart's. A world that can keep gases as light as water, */
+/* methane and ammonia gets 1.34 more than one that can't. On Earth    */
+/* that is 57% of the total, and water vapor is about half of Earth's  */
+/* greenhouse effect (39 to 62%, Schmidt et al. 2010, J. Geophys. Res. */
+/* 115, D20106). So that part now goes with the water vapor in the     */
+/* air, and is the same as before for as much as Earth has.            */
+/*                                                                     */
+/* The table's steps for thick air don't apply to the difference, as   */
+/* they stand for the other gases there.                               */
 /*---------------------------------------------------------------------*/
 
-long double opacity(long double molecular_weight, long double surf_pressure)
+static const long double WATER_OPTICAL_DEPTH = 2.34 - 1.0;
+
+// How much water vapor there is above each part of a world, compared with Earth, as its share of the
+// greenhouse effect. Gravity and temperature set how far up the water vapor reaches.
+static long double water_greenhouse(long double vapor, long double temp, long double surf_grav)
 {
+  const long double earth_vapor = EARTH_HUMIDITY * vapor_pressure(AN_H2O, EARTH_AVERAGE_KELVIN);
+  // Warmer worlds than WATER_LOSS_TEMP don't get more, or their oceans would always boil.
+  static const long double most = pow((OCEAN_HUMIDITY * vapor_pressure(AN_H2O, WATER_LOSS_TEMP) / earth_vapor) * (WATER_LOSS_TEMP / EARTH_AVERAGE_KELVIN), WATER_GREENHOUSE_EXPONENT);
+  if (!(vapor > 0.0 && temp > 0.0 && surf_grav > 0.0))
+  {
+    return 0.0;
+  }
+  return min(most, (long double)pow((vapor / earth_vapor) * (temp / EARTH_AVERAGE_KELVIN) / surf_grav, WATER_GREENHOUSE_EXPONENT));
+}
+
+long double opacity(planet *the_planet)
+{
+  long double molecular_weight = the_planet->getMolecWeight();
+  long double surf_pressure = the_planet->getSurfPressure();
   long double optical_depth;
   
   optical_depth = 0.0;
@@ -1597,6 +1625,17 @@ long double opacity(long double molecular_weight, long double surf_pressure)
     }
   }
   
+  long double temp = the_planet->getSurfTemp();
+  if (molecular_weight >= 0.0 && molecular_weight < 20.0 && temp > 0.0 && !is_gas_planet(the_planet))
+  {
+    long double share = water_greenhouse(water_vapor_pressure(the_planet), temp, the_planet->getSurfGrav());
+    // On cold worlds it is methane instead. That fades out above the temperature where it can no longer
+    // freeze or form lakes, because sunlight destroys what is in the air. How fast is a guess.
+    long double methane = (METHANE_FADE_TEMP - temp) / (METHANE_FADE_TEMP - METHANE_CRITICAL_TEMP);
+    share = max(share, min(1.0L, methane));
+    optical_depth += WATER_OPTICAL_DEPTH * (share - 1.0);
+  }
+  
   return optical_depth;
 }
 
@@ -1647,13 +1686,14 @@ void calculate_surface_temp(planet *the_planet, bool first, long double last_wat
   
   if (first)
   {
+    the_planet->setSurfTemp(0.0); // not known yet, so opacity() starts with as much water vapor as Earth has
     if (!is_gas_planet(the_planet))
     {
       the_planet->setAlbedo(EARTH_ALBEDO);
     }
     
     effective_temp = eff_temp(the_planet->getTheSun().getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES), the_planet->getA(), the_planet->getAlbedo());
-    greenhouse_temp = green_rise(opacity(the_planet->getMolecWeight(), the_planet->getSurfPressure()), effective_temp, the_planet->getSurfPressure());
+    greenhouse_temp = green_rise(opacity(the_planet), effective_temp, the_planet->getSurfPressure());
     the_planet->setSurfTemp(effective_temp + greenhouse_temp);
     set_temp_range(the_planet);
   }
@@ -1731,7 +1771,7 @@ void calculate_surface_temp(planet *the_planet, bool first, long double last_wat
     the_planet->setAlbedo(planet_albedo(the_planet));
   }
   effective_temp = eff_temp(the_planet->getTheSun().getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES), the_planet->getA(), the_planet->getAlbedo());
-  greenhouse_temp = green_rise(opacity(the_planet->getMolecWeight(), the_planet->getSurfPressure()), effective_temp, the_planet->getSurfPressure());
+  greenhouse_temp = green_rise(opacity(the_planet), effective_temp, the_planet->getSurfPressure());
   the_planet->setSurfTemp(effective_temp + greenhouse_temp);
   
   if (!first)
@@ -1799,7 +1839,9 @@ void iterate_surface_temp(planet* the_planet, bool do_gasses)
     }
   }
   
-  the_planet->setGreenhsRise(the_planet->getSurfTemp() - initial_temp);
+  // The greenhouse effect is the warming above the temperature that the world would have without air.
+  long double airless_temp = eff_temp(the_planet->getTheSun().getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES), the_planet->getA(), the_planet->getAlbedo());
+  the_planet->setGreenhsRise(the_planet->getSurfPressure() > 0.0 ? max(0.0L, the_planet->getSurfTemp() - airless_temp) : 0.0L);
   
   if (flag_verbose & 0x20000)
   {
@@ -1818,6 +1860,30 @@ long double inspired_partial_pressure(long double surf_pressure, long double gas
   long double fraction = gas_pressure / surf_pressure;
   
   return	(surf_pressure - pH2O) * fraction;
+}
+
+// The same for a gas of a world's own air. The lungs replace the air's own water vapor with theirs, so the
+// other gases share the rest in the same proportions as in dry air.
+long double inspired_partial_pressure(planet *the_planet, int gas_index)
+{
+  gas the_gas = the_planet->getGas(gas_index);
+  if (the_gas.getNum() == AN_H2O)
+  {
+    return the_gas.getSurfPressure();
+  }
+  long double dry_pressure = the_planet->getSurfPressure();
+  for (int i = 0; i < the_planet->getNumGases(); i++)
+  {
+    if (the_planet->getGas(i).getNum() == AN_H2O)
+    {
+      dry_pressure -= the_planet->getGas(i).getSurfPressure();
+    }
+  }
+  if (!(dry_pressure > 0.0))
+  {
+    return 0.0;
+  }
+  return (the_planet->getSurfPressure() - H20_ASSUMED_PRESSURE) * (the_gas.getSurfPressure() / dry_pressure);
 }
 
 /*------------------------------------------------------------------------*/
@@ -1842,7 +1908,7 @@ unsigned int breathability(planet *the_planet)
   {
     int gas_no = 0;
     
-    long double ipp = inspired_partial_pressure(the_planet->getSurfPressure(), the_planet->getGas(i).getSurfPressure());
+    long double ipp = inspired_partial_pressure(the_planet, i);
     for (int j = 0; j < gases.count(); j++)
     {
       if (gases[j].getNum() == the_planet->getGas(i).getNum())
@@ -2693,10 +2759,11 @@ long double getGasGiantAlbedo(string sudusky_class, string star_type, long doubl
 /* The highest pressure that a gas can have before it condenses, in       */
 /* millibars. The formulas and numbers for most gases are from Fray &     */
 /* Schmitt 2009, Planetary and Space Science 57, 2053. Those are for ice, */
-/* but are close enough for the liquids too on cold worlds. Water is the  */
-/* Clausius-Clapeyron equation from its triple point. All other gases get */
-/* the same curve as water vapor, scaled to their boiling points, as in   */
-/* calculate_gases().                                                     */
+/* but are close enough for the liquids too on cold worlds. Ice is the    */
+/* Clausius-Clapeyron equation from water's triple point, and liquid      */
+/* water is from Wagner & Pruss 1993, J. Phys. Chem. Ref. Data 22, 783.   */
+/* All other gases get the same curve as water vapor, scaled to their     */
+/* boiling points, as in calculate_gases().                               */
 /*------------------------------------------------------------------------*/
 long double vapor_pressure(int gas_num, long double temp)
 {
@@ -2720,6 +2787,16 @@ long double vapor_pressure(int gas_num, long double temp)
   if (!(temp > 0.0))
   {
     return 0.0;
+  }
+  if (gas_num == AN_H2O && temp >= WATER_CRITICAL_TEMP)
+  {
+    return WATER_CRITICAL_PRESSURE; // it can't condense any more, whatever the pressure
+  }
+  if (gas_num == AN_H2O && temp >= WATER_TRIPLE_TEMP)
+  {
+    long double x = 1.0 - (temp / WATER_CRITICAL_TEMP);
+    long double sum = (-7.85951783 * x) + (1.84408259 * pow(x, 1.5L)) - (11.7866497 * pow(x, 3.0L)) + (22.6807411 * pow(x, 3.5L)) - (15.9618719 * pow(x, 4.0L)) + (1.80122502 * pow(x, 7.5L));
+    return WATER_CRITICAL_PRESSURE * exp(sum * WATER_CRITICAL_TEMP / temp);
   }
   if (gas_num == AN_H2O)
   {
@@ -2752,6 +2829,86 @@ long double vapor_pressure(int gas_num, long double temp)
   return 0.0;
 }
 
+// Less of a gas than this isn't worth listing.
+static const long double MIN_GAS_SHARE = 1e-10;
+
+// The temperature, in Kelvin, at which water vapor of a certain pressure starts to condense. Below freezing
+// that makes frost instead of dew.
+long double dew_point(long double pressure)
+{
+  if (!(pressure > 0.0))
+  {
+    return 0.0;
+  }
+  long double low = 1.0;
+  long double high = WATER_CRITICAL_TEMP;
+  for (int i = 0; i < 60; i++)
+  {
+    long double middle = (low + high) / 2.0;
+    if (vapor_pressure(AN_H2O, middle) < pressure)
+    {
+      low = middle;
+    }
+    else
+    {
+      high = middle;
+    }
+  }
+  return (low + high) / 2.0;
+}
+
+// The average relative humidity, from 0 to 1, of a world with this share of its surface under water or ice.
+// The air over land gets its water from the oceans (Byrne & O'Gorman 2016, arXiv 1605.00380), so with less
+// water than Earth has, it is drier.
+static long double humidity_from_water(long double wet)
+{
+  const long double land_humidity = (EARTH_HUMIDITY - (EARTH_HYDROSPHERE * OCEAN_HUMIDITY)) / (1.0 - EARTH_HYDROSPHERE);
+  wet = max(0.0L, min(1.0L, wet));
+  return (wet * OCEAN_HUMIDITY) + ((1.0 - wet) * land_humidity * min(1.0L, wet / EARTH_HYDROSPHERE));
+}
+
+/*------------------------------------------------------------------------*/
+/* The average pressure of the water vapor at the surface, in millibars.  */
+/* It is part of the surface pressure, not added to it.                   */
+/*                                                                        */
+/* Above the boiling point, more and more of the water has been lost to   */
+/* space, until there is as little left as on Venus, or less in thin air. */
+/* That is from where water can't be a liquid at all, or 100 degrees      */
+/* above the boiling point if that is hotter. How fast it drops in        */
+/* between is a guess.                                                    */
+/*------------------------------------------------------------------------*/
+long double water_vapor_pressure(planet *the_planet)
+{
+  long double pressure = the_planet->getSurfPressure();
+  long double temp = the_planet->getSurfTemp();
+  
+  if (is_gas_planet(the_planet) || !(pressure > 0.0) || !(temp > 0.0) || the_planet->getMolecWeight() > WATER_VAPOR)
+  {
+    return 0.0;
+  }
+  
+  long double wet = the_planet->getHydrosphere() + the_planet->getIceCover();
+  if (temp >= FREEZING_POINT_OF_WATER - 3.0 && the_planet->getHydrosphere() <= 0.0)
+  {
+    // The oceans have boiled away, so this is what they would have covered. See hydro_fraction().
+    wet = EARTH_HYDROSPHERE * (pressure / EARTH_SURF_PRES_IN_MILLIBARS) / the_planet->getSurfGrav();
+  }
+  long double humidity = humidity_from_water(wet);
+  long double saturated = vapor_pressure(AN_H2O, temp);
+  if (saturated <= pressure && temp < WATER_CRITICAL_TEMP) // below the boiling point
+  {
+    long double vapor = humidity * saturated;
+    return vapor >= MIN_GAS_SHARE * pressure ? vapor : 0.0; // on very cold worlds, all of it is frozen
+  }
+  
+  long double boiling = dew_point(pressure);
+  long double dry_temp = max((long double)WATER_CRITICAL_TEMP, boiling + 100.0L);
+  long double lost = min(1.0L, (temp - boiling) / (dry_temp - boiling));
+  long double most = humidity * min(pressure, (long double)WATER_CRITICAL_PRESSURE);
+  long double least = min(most, VENUS_WATER_SHARE * min(pressure, (long double)VENUS_PRESSURE));
+  return most > 0.0 ? most * pow(least / most, lost) : 0.0;
+}
+
 /*------------------------------------------------------------------------*/
 /* On cold worlds, gases don't freeze completely. Each stays in the air   */
 /* up to the pressure at which it condenses, and the other gases make up  */
@@ -2760,11 +2917,10 @@ long double vapor_pressure(int gas_num, long double temp)
 /*                                                                        */
 /* Oxygen and ozone have a lower limit. The only free oxygen on real cold */
 /* worlds is what radiation frees from ice, and methane uses it up. See   */
-/* MAX_COLD_OXYGEN.                                                       */
+/* MAX_COLD_OXYGEN. Water vapor is limited to the average humidity.       */
 /*------------------------------------------------------------------------*/
-static void limit_cold_gases(vector<long double> &amount, long double surf_pressure, long double temp, long double max_oxygen)
+static void limit_cold_gases(vector<long double> &amount, long double surf_pressure, long double temp, long double max_oxygen, long double max_water)
 {
-  const long double MIN_SHARE = 1e-10; // less than this isn't worth listing
   vector<long double> limit(amount.size(), 0.0);
   vector<bool> limited(amount.size(), false);
   long double limited_pressure = 0.0; // total pressure of the gases at their limits
@@ -2778,6 +2934,10 @@ static void limit_cold_gases(vector<long double> &amount, long double surf_press
       if (gases[i].getNum() == AN_O || gases[i].getNum() == AN_O3)
       {
 	limit[i] = min(limit[i], max_oxygen);
+      }
+      else if (gases[i].getNum() == AN_H2O)
+      {
+	limit[i] = min(limit[i], max_water);
       }
       free_amount += amount[i];
     }
@@ -2815,7 +2975,7 @@ static void limit_cold_gases(vector<long double> &amount, long double surf_press
     {
       amount[i] *= (surf_pressure - limited_pressure) / (free_amount * surf_pressure);
     }
-    if (!(amount[i] >= MIN_SHARE))
+    if (!(amount[i] >= MIN_GAS_SHARE))
     {
       amount[i] = 0.0;
     }
@@ -2852,8 +3012,19 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
     // Below methane's critical temperature it can freeze or form lakes, so there can be more in the ground.
     bool cold = !is_gas_planet(the_planet) && the_planet->getSurfTemp() < METHANE_CRITICAL_TEMP;
     
+    // Water vapor is different on all other solid worlds, because most of the water is in oceans and ice. It is
+    // added after the other gases have been worked out for dry air.
+    bool separate_water = !is_gas_planet(the_planet) && !cold;
+    long double water_share = separate_water ? water_vapor_pressure(the_planet) / the_planet->getSurfPressure() : 0.0;
+    
     for (int i = 0; i < gases.count(); i++)
     {
+      if (separate_water && gases[i].getNum() == AN_H2O)
+      {
+	amount[i] = 0.0;
+	continue;
+      }
+      
       long double yp = gases[i].getBoil() / (373. * ((log((pressure) + 0.001) / -5050.5) + (1.0 / 373.0)));
       //cout << planet_id << endl;
       //cout << gases[i].getName() << " boiling point: " << yp << endl;
@@ -2946,7 +3117,7 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
       // Triton, but not where one side is always dark. There, gases freeze on the dark side.
       bool dark_side = !(the_planet->getMoonA() > 0.0) && ((int)the_planet->getDay() == (int)(the_planet->getOrbPeriod() * 24.0) || the_planet->getResonantPeriod());
       vector<long double> amounts(amount, amount + gases.count());
-      limit_cold_gases(amounts, the_planet->getSurfPressure(), dark_side ? the_planet->getLowTemp() : the_planet->getSurfTemp(), MAX_COLD_OXYGEN * the_planet->getSurfAccel());
+      limit_cold_gases(amounts, the_planet->getSurfPressure(), dark_side ? the_planet->getLowTemp() : the_planet->getSurfTemp(), MAX_COLD_OXYGEN * the_planet->getSurfAccel(), water_vapor_pressure(the_planet));
       n = 0;
       totalamount = 0.0;
       for (int i = 0; i < gases.count(); i++)
@@ -3094,11 +3265,11 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
 	  substance.setNum(gases[i].getNum());
 	  if (new_values[i] > 0.0)
 	  {
-	    substance.setSurfPressure(the_planet->getSurfPressure() * new_values[i]);
+	    substance.setSurfPressure(the_planet->getSurfPressure() * (1.0 - water_share) * new_values[i]);
 	  }
 	  else
 	  {
-	    substance.setSurfPressure(the_planet->getSurfPressure() * amount[i] / totalamount);
+	    substance.setSurfPressure(the_planet->getSurfPressure() * (1.0 - water_share) * amount[i] / totalamount);
 	  }
 	  the_planet->addGas(substance);
 	  
@@ -3111,6 +3282,14 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
 	  }
 	}
 	n++;
+      }
+      
+      if (water_share > 0.0)
+      {
+	gas water;
+	water.setNum(AN_H2O);
+	water.setSurfPressure(the_planet->getSurfPressure() * water_share);
+	the_planet->addGas(water);
       }
     }
     delete [] amount;
@@ -3604,22 +3783,11 @@ bool is_potentialy_habitable_optimistic(planet* the_planet)
   return true;
 }
 
+// The average relative humidity, in percent. Below freezing it is compared with ice.
 long double calcRelHumidity(planet *the_planet)
 {
-  long double surf_area, hydro_mass, staturated_mass, water_vapor_in_kg, max_possible_water_vapor_in_kg;
-  if (the_planet->getMolecWeight() > WATER_VAPOR)
-  {
-    return 0.0;
-  }
-  else
-  {
-    surf_area = 4.0 * PI * pow2(the_planet->getRadius());
-    hydro_mass = the_planet->getHydrosphere() * surf_area * EARTH_WATER_MASS_PER_AREA;
-    staturated_mass = 1.0 * surf_area * EARTH_WATER_MASS_PER_AREA;
-    water_vapor_in_kg = (0.00000001 * hydro_mass) * exp(Q2_36 * (the_planet->getSurfTemp() - EARTH_AVERAGE_KELVIN));
-    max_possible_water_vapor_in_kg = (0.00000001 * staturated_mass) * exp(Q2_36 * (the_planet->getSurfTemp() - EARTH_AVERAGE_KELVIN));
-    return (water_vapor_in_kg / max_possible_water_vapor_in_kg) * 100.0;
-  }
+  long double most = vapor_pressure(AN_H2O, the_planet->getSurfTemp());
+  return most > 0.0 ? 100.0 * water_vapor_pressure(the_planet) / most : 0.0;
 }
 
 long double getPlantLifeAlbedo(string star_type, long double luminosity)
