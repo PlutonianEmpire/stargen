@@ -161,8 +161,12 @@ static bool is_fictional_star(string table, string designation)
 
 // Why the systems can't be shared between cores, or empty if they can. A system
 // must not depend on the ones before it.
-static string one_core_reason(int system_count, int seed_increment, bool reuse_solar_system, bool no_generate)
+static string one_core_reason(int system_count, int seed_increment, bool reuse_solar_system, bool no_generate, int out_format)
 {
+  if (out_format == ffSPACEENGINE || out_format == ffSPACEENGINE_STARS)
+  {
+    return "the lines of SpaceEngine files are counted from system to system";
+  }
   if (reuse_solar_system)
   {
     return "-a changes the Solar System a little at a time";
@@ -481,7 +485,9 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     redirect_worker_output(thumbnails, csv_file);
   }
   
-  if (!is_worker() && system_count > 1 && out_format != ffCSVdl)
+  // SpaceEngine files can go straight into its own folder, where a web page has no use
+  const bool for_spaceengine_only = out_format == ffSPACEENGINE || out_format == ffSPACEENGINE_STARS;
+  if (!is_worker() && system_count > 1 && out_format != ffCSVdl && !for_spaceengine_only)
   {
     if (filename_arg.size() > 0)
     {
@@ -511,7 +517,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
   
   if (!is_worker() && cores_arg != 1 && system_count > 1)
   {
-    string reason = one_core_reason(system_count, seed_increment, reuse_solar_system, no_generate);
+    string reason = one_core_reason(system_count, seed_increment, reuse_solar_system, no_generate, out_format);
     int count = 1;
     
     if (reason.empty())
@@ -1214,7 +1220,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     cerr << "Max moon mass: " << toString(max_moon_mass * SUN_MASS_IN_EARTH_MASSES) << " Earth Masses" << endl;
   }
   
-  if (system_count > 1)
+  if (system_count > 1 && !for_spaceengine_only)
   {
     if (out_format == ffHTML)
     {

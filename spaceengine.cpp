@@ -1,7 +1,10 @@
 #include <algorithm>
 #include <cmath>
+#include <dirent.h>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <set>
 #include <sstream>
 #include "albedo.h"
 #include "belts.h"
@@ -37,13 +40,15 @@ using namespace std;
 
 #define MIN_ATMOSPHERE		1.0E-6	/* atmospheres. Less than this is written as none. */
 #define MIN_OCEAN		0.0005	/* fraction of the surface */
-#define SMALLEST_ROUND_BODY	200.0	/* km. SpaceEngine calls smaller moons DwarfMoon and their class Asteroid. */
+#define SMALLEST_ROUND_BODY	200.0	/* km. SpaceEngine gives smaller worlds the class Asteroid. */
+#define MOST_LINES		9999	/* SpaceEngine crashes when a file has more */
 /* Of the hydrogen and helium that the Sun formed from, by mass: 0.2703 / (0.7154 + 0.2703). Asplund et al. 2009
    (arXiv:0909.0948), table 4. */
 #define HELIUM_SHARE		0.2742
 /* km for an ocean that covers everything. Our own choice: 71% then gives 8.3 km. */
 #define OCEAN_DEPTH		11.7
 #define SUN_EFF_TEMP		5772.0	/* Kelvin, IAU 2015 */
+#define SUN_RADIUS_KM		695700.0	/* IAU 2015 */
 
 /*--------------------------------------------------------------------------*/
 /* Writing                                                                  */
@@ -216,6 +221,12 @@ static string star_line(string name, string value)
   return ss.str();
 }
 
+// In solar radii
+static long double star_radius(const star_facts &facts)
+{
+  return sqrt(facts.luminosity) * pow(SUN_EFF_TEMP / facts.temperature, 2.0);
+}
+
 static string star_settings(star_facts facts, sun &the_sun)
 {
   string text;
@@ -228,7 +239,7 @@ static string star_settings(star_facts facts, sun &the_sun)
   text += star_line("Lum", number_string(facts.luminosity / visual_to_total_luminosity(1.0, facts.temperature)));
   text += star_line("LumBol", number_string(facts.luminosity));
   text += star_line("MassSol", number_string(facts.mass));
-  text += star_line("RadSol", number_string(sqrt(facts.luminosity) * pow(SUN_EFF_TEMP / facts.temperature, 2.0)));
+  text += star_line("RadSol", number_string(star_radius(facts)));
   text += star_line("Teff", number_string(facts.temperature));
   if (the_sun.getAge() > 0)
   {
@@ -318,9 +329,164 @@ static void use_names_of(spaceengine_system &system)
   world_suffix = system.world_suffix;
 }
 
-void spaceengine_describe_place(spaceengine_system &system)
+/*--------------------------------------------------------------------------*/
+/* Several files. SpaceEngine crashes when a file has more than 9999 lines, */
+/* so the asteroids, the comets and the dwarf moons of each planet have     */
+/* their own. All of them are split when they are still too long.           */
+/*--------------------------------------------------------------------------*/
+
+string spaceengine_folder;
+static int lines_in_stdout = 0;
+static set<string> written_files;
+
+// What this function writes to stdout
+template <typename function> static string output_of(function write)
 {
-  use_names_of(system);
+  stringstream ss;
+  streambuf *const old = cout.rdbuf(ss.rdbuf());
+  write();
+  cout.rdbuf(old);
+  return ss.str();
+}
+
+static int count_lines(const string &text)
+{
+  return (int)count(text.begin(), text.end(), '\n');
+}
+
+static int count_lines(const vector<string> &blocks)
+{
+  int lines = 0;
+  for (const string &block : blocks)
+  {
+    lines += count_lines(block);
+  }
+  return lines;
+}
+
+// "Hadeus - asteroids" for a file. Windows doesn't allow some characters.
+static string file_title(spaceengine_system &system, string title)
+{
+  title = spaceengine_name(pair_name(system)) + " - " + title;
+  for (char &letter : title)
+  {
+    if ((unsigned char)letter < ' ' || string("<>:\"/\\|?*").find(letter) != string::npos)
+    {
+      letter = '_';
+    }
+  }
+  return title;
+}
+
+static string in_folder(string name)
+{
+  if (spaceengine_folder.empty() || spaceengine_folder.back() == '/' || spaceengine_folder.back() == '\\')
+  {
+    return spaceengine_folder + name;
+  }
+  return spaceengine_folder + "/" + name;
+}
+
+static bool is_ours(string name)
+{
+  ifstream the_file(in_folder(name).c_str());
+  string line;
+  getline(the_file, line);
+  return line.compare(0, 11, "// Stargen ") == 0;
+}
+
+static void write_file(string name, const string &text, bool more)
+{
+  const string path = in_folder(name);
+  if (!more && ifstream(path.c_str()).good() && !is_ours(name))
+  {
+    cerr << "There is a file " << path << " already that StarGen didn't make, so it isn't replaced. Use -p for another folder." << endl;
+    exit(EXIT_FAILURE);
+  }
+  ofstream the_file(path.c_str(), more ? ios::app : ios::trunc);
+  the_file << text;
+  the_file.close();
+  if (!the_file)
+  {
+    cerr << "StarGen can't write the file " << path << ". Use -p for another folder." << endl;
+    exit(EXIT_FAILURE);
+  }
+  written_files.insert(name);
+}
+
+static string file_header(spaceengine_system &system, string folder)
+{
+  stringstream ss;
+  ss << "// Stargen - " << stargen_revision << "; seed=" << system.seed << "\n";
+  ss << "// Part of " << spaceengine_name(pair_name(system)) << ". This file goes into SpaceEngine's addons/catalogs/" << folder << " folder, with the others.\n\n";
+  return ss.str();
+}
+
+// Writes as many files as it takes, and adds their names to the list
+static void write_files(spaceengine_system &system, string title, const vector<string> &blocks, size_t first, int number, vector<string> &names)
+{
+  title = file_title(system, title);
+  const string header = file_header(system, "planets");
+  while (first < blocks.size())
+  {
+    string text = header;
+    int lines = count_lines(header);
+    do
+    {
+      text += blocks[first];
+      lines += count_lines(blocks[first]);
+      first++;
+    }
+    while (first < blocks.size() && lines + count_lines(blocks[first]) <= MOST_LINES);
+    string name;
+    do
+    {
+      name = title + (number > 1 ? " " + toString(number) : "") + ".sc";
+      number++;
+    }
+    while (written_files.count(name) > 0);
+    write_file(name, text, false);
+    names.push_back(name);
+  }
+}
+
+// Files from another run would add worlds that don't belong to this system
+static void warn_about_old_files(spaceengine_system &system)
+{
+  const string start = file_title(system, "");
+  DIR *folder = opendir(spaceengine_folder.empty() ? "." : spaceengine_folder.c_str());
+  if (folder == NULL)
+  {
+    return;
+  }
+  while (dirent *entry = readdir(folder))
+  {
+    const string name = entry->d_name;
+    if (name.compare(0, start.length(), start) == 0 && written_files.count(name) == 0 && is_ours(name))
+    {
+      cerr << "Delete " << in_folder(name) << " if you don't need it. It is from an earlier run and not part of this one." << endl;
+    }
+  }
+  closedir(folder);
+}
+
+// Everything between two empty lines
+static vector<string> blocks_of(const string &text)
+{
+  vector<string> blocks;
+  size_t start = 0;
+  while (start < text.length())
+  {
+    size_t end = text.find("\n\n", start);
+    end = end == string::npos ? text.length() : end + 2;
+    blocks.push_back(text.substr(start, end - start));
+    start = end;
+  }
+  return blocks;
+}
+
+static void describe_place(spaceengine_system &system)
+{
   cout << "// Stargen - " << stargen_revision << "; seed=" << system.seed << endl;
   cout << "// This file goes into SpaceEngine's addons/catalogs/stars folder. The one from -SE goes into addons/catalogs/planets." << endl;
   if (system.real_star)
@@ -337,23 +503,111 @@ void spaceengine_describe_place(spaceengine_system &system)
   cout << endl;
 }
 
+// With very many systems, the stars go on in other files too
+void spaceengine_describe_place(spaceengine_system &system)
+{
+  static string file_name;
+  static int lines_in_file = 0;
+  use_names_of(system);
+  const string text = output_of([&] { describe_place(system); });
+  const int lines = count_lines(text);
+  if (file_name.empty() && lines_in_stdout + lines <= MOST_LINES)
+  {
+    cout << text;
+    lines_in_stdout += lines;
+    return;
+  }
+  if (file_name.empty() || lines_in_file + lines > MOST_LINES)
+  {
+    file_name = file_title(system, "stars and later.sc");
+    lines_in_file = 0;
+    cerr << "SpaceEngine can't read files with more than " << MOST_LINES << " lines, so the stars go on in " << in_folder(file_name) << endl;
+  }
+  write_file(file_name, text, lines_in_file > 0);
+  lines_in_file += lines;
+}
+
 /*--------------------------------------------------------------------------*/
 /* Both stars of a pair. The second one has their orbit, in a BinaryOrbit   */
 /* block, and SpaceEngine works out from their masses how each goes around  */
 /* the middle. That block isn't in the manual, but it is in catalogs that   */
 /* work in the game. Separation is the semi-major axis of the whole         */
-/* orbit. StarGen doesn't know how the orbit is tilted, so it is in the     */
-/* same plane as the stars' equators, which the planets' orbits are         */
-/* measured from. Where the stars are in their orbit is made up.            */
+/* orbit, which is the reference plane here. The planets of each star are   */
+/* measured from its equator, so they are tilted with it. Where the stars   */
+/* are in their orbit is made up.                                           */
 /*--------------------------------------------------------------------------*/
 
-static void describe_pair_star(spaceengine_system &system, star_facts facts, sun &the_sun)
+/*--------------------------------------------------------------------------*/
+/* Whether a star of a close pair always shows the other the same side.     */
+/* Most stars with orbits shorter than 10 days do (Lurie et al. 2017,       */
+/* arXiv:1710.07339; 79% of theirs). Hot stars need to be closer: a radius  */
+/* of a fifth of the distance (arXiv:2405.17608, B stars in 30 Doradus).    */
+/* On eccentric orbits, stars turn faster than that. The limit for the      */
+/* eccentricity is our own choice.                                          */
+/*--------------------------------------------------------------------------*/
+
+static bool is_locked_star(star_facts facts, long double distance, long double eccentricity, long double years)
+{
+  if (eccentricity > 0.1)
+  {
+    return false;
+  }
+  if (facts.temperature >= 10000.0)
+  {
+    return star_radius(facts) * SUN_RADIUS_KM / KM_PER_AU >= 0.2 * distance;
+  }
+  return years * DAYS_IN_A_JULIAN_YEAR < 10.0;
+}
+
+/*--------------------------------------------------------------------------*/
+/* How far the equator of a star is tilted from the orbit of the pair. The  */
+/* tilts have a Fisher distribution, and a smaller kappa means more tilt:   */
+/* - 48 (most often about 8 degrees) up to 35 AU, and 6 (about 23 degrees)  */
+/*   up to 300 AU (Poon et al. 2026, arXiv:2604.18921). That is from only   */
+/*   33 pairs, and Justesen & Albrecht 2020 (arXiv:2008.12068) found the    */
+/*   same data too imprecise for a trend.                                   */
+/* - Random beyond 1000 AU, like the outflows of nine very young systems    */
+/*   (Lee et al. 2016, arXiv:1602.07397). In between is our own estimate.   */
+/* - More tilt on eccentric orbits: 46 degrees on average with an           */
+/*   eccentricity above 0.7 (Marcussen et al. 2024, arXiv:2408.03072, for   */
+/*   0.3 to 2.7 AU). Smith et al. 2024 (arXiv:2408.05329) found alignment   */
+/*   only below 0.4, so that is where it starts here. That wider pairs do   */
+/*   the same is our own estimate.                                          */
+/*--------------------------------------------------------------------------*/
+
+#define CLOSE_PAIR_KAPPA	48.0
+#define WIDE_PAIR_KAPPA		6.0
+#define ECCENTRIC_PAIR_KAPPA	2.7
+
+static long double random_star_tilt(own_random &random, long double distance, long double eccentricity)
+{
+  long double kappa = distance < 35.0 ? CLOSE_PAIR_KAPPA : WIDE_PAIR_KAPPA;
+  if (distance > 300.0)
+  {
+    kappa *= max(1.0L - (log(distance / 300.0L) / log(1000.0L / 300.0L)), 0.0L);
+  }
+  const long double part = min(max((eccentricity - 0.4L) / 0.3L, 0.0L), 1.0L);
+  kappa = min(kappa, CLOSE_PAIR_KAPPA * pow(ECCENTRIC_PAIR_KAPPA / CLOSE_PAIR_KAPPA, part));
+  const long double chance = random.number(0.0, 1.0);
+  long double cosine = 1.0 - (2.0 * chance);
+  if (kappa > 0.001)
+  {
+    cosine = 1.0 + (log(1.0 - chance + (chance * exp(-2.0 * kappa))) / kappa);
+  }
+  return acos(min(max(cosine, -1.0L), 1.0L)) * 180.0 / PI;
+}
+
+static void describe_pair_star(spaceengine_system &system, star_facts facts, sun &the_sun, bool locked, long double tilt, long double node)
 {
   cout << "Star \"" << spaceengine_name(facts.name) << "\" {" << endl;
   spaceengine_setting("ParentBody", "\"" + spaceengine_name(pair_name(system)) + "\"");
   cout << star_settings(facts, the_sun);
-  spaceengine_value("Obliquity", 0);
-  spaceengine_value("EqAscendNode", 0);
+  if (locked)
+  {
+    spaceengine_setting("TidalLocked", "true");
+  }
+  spaceengine_value("Obliquity", locked ? 0 : tilt, 1, "degrees from the orbit of the two stars");
+  spaceengine_value("EqAscendNode", locked ? 0 : node);
 }
 
 static void describe_pair(spaceengine_system &system)
@@ -367,10 +621,15 @@ static void describe_pair(spaceengine_system &system)
   const long double distance = wide ? first.getWidePair().distance : first.getSeperation();
   const long double eccentricity = wide ? first.getWidePair().eccentricity : first.getEccentricity();
   const long double years = sqrt(pow3(distance) / (first_facts.mass + second_facts.mass));
+  own_random tilts = system_random(system, 3);
+  const long double first_tilt = random_star_tilt(tilts, distance, eccentricity);
+  const long double first_node = tilts.number(0.0, 360.0);
+  const long double second_tilt = random_star_tilt(tilts, distance, eccentricity);
+  const long double second_node = tilts.number(0.0, 360.0);
   
-  describe_pair_star(system, first_facts, first);
+  describe_pair_star(system, first_facts, first, is_locked_star(first_facts, distance, eccentricity, years), first_tilt, first_node);
   cout << "}" << endl << endl;
-  describe_pair_star(system, second_facts, second);
+  describe_pair_star(system, second_facts, second, is_locked_star(second_facts, distance, eccentricity, years), second_tilt, second_node);
   open_block("BinaryOrbit");
   spaceengine_setting("RefPlane", "\"Extrasolar\"", 2);
   spaceengine_period(years);
@@ -472,7 +731,7 @@ static string kind_of(planet *the_planet, bool is_moon)
 {
   if (is_moon)
   {
-    return the_planet->getRadius() < SMALLEST_ROUND_BODY ? "DwarfMoon" : "Moon";
+    return is_dwarf_moon(the_planet) ? "DwarfMoon" : "Moon";
   }
   switch (get_body_class(the_planet))
   {
@@ -928,9 +1187,8 @@ static void describe_star_facts(sun &the_sun)
   cout << "//   Habitable zone: " << toString(habitable_zone_distance(the_sun, RECENT_VENUS, 1.0)) << " AU to " << toString(habitable_zone_distance(the_sun, EARLY_MARS, 1.0)) << " AU" << endl;
 }
 
-void spaceengine_describe_system(spaceengine_system &system, bool do_gases, bool do_moons)
+static void describe_header(spaceengine_system &system, bool do_gases, const vector<string> &names)
 {
-  use_names_of(system);
   cout << "// Stargen - " << stargen_revision << "; seed=" << system.seed << endl;
   cout << "// This file goes into SpaceEngine's addons/catalogs/planets folder." << endl;
   if (system.real_star)
@@ -945,6 +1203,14 @@ void spaceengine_describe_system(spaceengine_system &system, bool do_gases, bool
     cout << "//" << endl;
     print_commented(place_entry(system));
   }
+  if (!names.empty())
+  {
+    cout << "//" << endl << "// These files belong to it, and go into the same folder:" << endl;
+    for (const string &name : names)
+    {
+      cout << "//   " << name << endl;
+    }
+  }
   if (!do_gases)
   {
     cout << "//" << endl << "// Without -g, there are no gases in this file, and SpaceEngine makes them up." << endl;
@@ -955,9 +1221,16 @@ void spaceengine_describe_system(spaceengine_system &system, bool do_gases, bool
     describe_star_facts(a_star.the_sun);
   }
   cout << endl;
+}
+
+void spaceengine_describe_system(spaceengine_system &system, bool do_gases, bool do_moons)
+{
+  use_names_of(system);
+  vector<string> main_blocks, asteroids, comets, names;
+  main_blocks.push_back("");	// for the header, which needs the names of the other files
   if (!system.real_star && is_pair(system))
   {
-    describe_pair(system);
+    main_blocks.push_back(output_of([&] { describe_pair(system); }));
   }
   
   for (spaceengine_star &a_star : system.stars)
@@ -968,21 +1241,69 @@ void spaceengine_describe_system(spaceengine_system &system, bool do_gases, bool
     the_sun_clone = the_sun;
     if (a_star.planets == NULL)
     {
-      cout << "// " << spaceengine_name(star_name) << " has no planets." << endl << endl;
+      main_blocks.push_back("// " + spaceengine_name(star_name) + " has no planets.\n\n");
       continue;
     }
     for (planet *the_planet = a_star.planets; the_planet != NULL; the_planet = the_planet->next_planet)
     {
-      describe_world(the_planet, spaceengine_name(star_name), the_sun, false);
+      const string text = output_of([&] { describe_world(the_planet, spaceengine_name(star_name), the_sun, false); });
+      (get_body_class(the_planet) == bcAsteroid ? asteroids : main_blocks).push_back(text);
+      vector<string> dwarf_moons;
       if (do_moons)
       {
 	for (planet *moon = the_planet->first_moon; moon != NULL; moon = moon->next_planet)
 	{
-	  describe_world(moon, world_name(the_planet), the_sun, true);
+	  const string moon_text = output_of([&] { describe_world(moon, world_name(the_planet), the_sun, true); });
+	  (is_dwarf_moon(moon) ? dwarf_moons : main_blocks).push_back(moon_text);
 	}
       }
+      // "Hadeus - b dwarf moons", without the system's name twice
+      const string system_name = spaceengine_name(pair_name(system)) + " ";
+      string short_name = world_name(the_planet);
+      if (short_name.compare(0, system_name.length(), system_name) == 0)
+      {
+	short_name = short_name.substr(system_name.length());
+      }
+      write_files(system, short_name + " dwarf moons", dwarf_moons, 0, 1, names);
     }
-    spaceengine_describe_belts(a_star.planets, star_name);
-    spaceengine_describe_comets(a_star.planets, star_name);
+    for (const string &block : blocks_of(output_of([&] { spaceengine_describe_belts(a_star.planets, star_name); })))
+    {
+      (block.compare(0, 11, "DwarfPlanet") == 0 ? main_blocks : asteroids).push_back(block);
+    }
+    for (const string &block : blocks_of(output_of([&] { spaceengine_describe_comets(a_star.planets, star_name); })))
+    {
+      comets.push_back(block);
+    }
   }
+  write_files(system, "asteroids", asteroids, 0, 1, names);
+  write_files(system, "comets", comets, 0, 1, names);
+  
+  // Few systems need more than stdout for the rest
+  main_blocks[0] = output_of([&] { describe_header(system, do_gases, names); });
+  size_t written = 0;
+  if (lines_in_stdout == 0 || lines_in_stdout + count_lines(main_blocks) <= MOST_LINES)
+  {
+    while (written < main_blocks.size() && lines_in_stdout + count_lines(main_blocks[written]) < MOST_LINES)
+    {
+      cout << main_blocks[written];
+      lines_in_stdout += count_lines(main_blocks[written]);
+      written++;
+    }
+    if (written < main_blocks.size())
+    {
+      cout << "// This goes on in " << file_title(system, "planets 2.sc") << endl;
+      lines_in_stdout = MOST_LINES;
+    }
+  }
+  write_files(system, "planets", main_blocks, written, written > 0 ? 2 : 1, names);
+  
+  if (!names.empty())
+  {
+    cerr << "Files for " << spaceengine_name(pair_name(system)) << " beside the main one" << (spaceengine_folder.empty() ? "" : ", in " + spaceengine_folder) << ":" << endl;
+    for (const string &name : names)
+    {
+      cerr << "  " << name << endl;
+    }
+  }
+  warn_about_old_files(system);
 }

@@ -1304,7 +1304,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
       }
       if (dwarf_moons > 0)
       {
-	the_file << "\n\t\t<div style='margin-top:4px;white-space:nowrap'><a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "' title='" << dwarf_moons << (dwarf_moons == 1 ? " dwarf moon" : " dwarf moons") << ", less than 900 km wide'><font size='-2' color='" << TXSPACE << "'>+" << dwarf_moons << " dwarf</font></a></div>";
+	the_file << "\n\t\t<div style='margin-top:4px;white-space:nowrap'><a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "' title='" << dwarf_moons << (dwarf_moons == 1 ? " dwarf moon" : " dwarf moons") << ", less than 600 km wide'><font size='-2' color='" << TXSPACE << "'>+" << dwarf_moons << " dwarf</font></a></div>";
       }
     }
     the_file << "</td>\n";

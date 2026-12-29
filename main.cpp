@@ -18,6 +18,7 @@
 #include "rings.h"
 #include "ring_universe.h"
 #include "solstation.h"
+#include "spaceengine.h"
 #include "stargen.h"
 #include "star_metallicities.h"
 #include "star_trek.h"
@@ -345,6 +346,7 @@ int main(int argc, char **argv)
 	{
 	  return EXIT_FAILURE;
 	}
+	spaceengine_folder = path;
 	skip = true;
       }
       else if (compare_string_char(temp_string, 1, "u"))

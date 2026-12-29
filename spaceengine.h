@@ -26,7 +26,11 @@ struct spaceengine_system
   vector<spaceengine_star> stars;	// one, or both stars of a wide pair
 };
 
-// The planets catalog, for addons/catalogs/planets
+// Where the files go that don't fit into stdout. Empty for the current folder, or what -p says
+extern string spaceengine_folder;
+
+// The planets catalog, for addons/catalogs/planets. The planets and large moons go to stdout, and the
+// asteroids, comets and dwarf moons to files of their own.
 void spaceengine_describe_system(spaceengine_system &system, bool do_gases, bool do_moons);
 // The stars catalog, for addons/catalogs/stars. It says where the system is.
 void spaceengine_describe_place(spaceengine_system &system);

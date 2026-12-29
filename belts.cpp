@@ -64,8 +64,8 @@ using namespace std;
 /* al. 2023, arXiv:2309.01530), with Ceres and Pluto as the largest. Stony  */
 /* bodies are inside the snow line and dark carbon-rich ones outside it     */
 /* (DeMeo & Carry 2013, arXiv:1307.2424, which also has their densities and */
-/* albedos). Bodies above 900 km are dwarf planets: those of 400 to 1000 km */
-/* are still between porous and solid (Grundy et al. 2019, Icarus 334, 30). */
+/* albedos). Bodies of 400 to 1000 km are between porous and solid (Grundy  */
+/* et al. 2019, Icarus 334, 30). For dwarf planets, see get_body_class().   */
 /*                                                                          */
 /* Our own belts have masses of 0.0004 and 0.0197 Earths (Pitjeva & Pitjev  */
 /* 2018, arXiv:1811.05191).                                                 */
@@ -104,7 +104,7 @@ using namespace std;
 #define BELT_LARGEST_BODY	2400.0	/* km; Pluto is 2377 */
 #define BELT_SMALLEST_BODY	1.0	/* km, for adding up the mass */
 #define BELT_BREAK		100.0	/* km; the number of larger bodies falls faster with size */
-#define DWARF_PLANET_DIAMETER	900.0	/* km; Grundy et al. 2019 */
+#define BELT_SOLID_DIAMETER	900.0	/* km; smaller bodies have holes inside, Grundy et al. 2019 */
 #define BELT_BODIES_ON_PAGE	10
 
 bool do_belts = false;
@@ -172,7 +172,7 @@ static long double body_density(belt_material material, long double diameter)
   }
   long double porous = material == beltCarbon ? 1.33 : 1.0;
   long double solid = material == beltCarbon ? 2.16 : 1.9;	// Ceres and Pluto
-  long double part = min(max((diameter - 400.0L) / (DWARF_PLANET_DIAMETER - 400.0L), 0.0L), 1.0L);
+  long double part = min(max((diameter - 400.0L) / (BELT_SOLID_DIAMETER - 400.0L), 0.0L), 1.0L);
   return porous + ((solid - porous) * part);
 }
 
@@ -652,7 +652,7 @@ void generate_belts(planet *innermost_planet, sun &the_sun, bool made_disk, long
     planet *inside = NULL;
     for (planet *the_planet = innermost_planet; the_planet != NULL; the_planet = the_planet->next_planet)
     {
-      if (get_body_class(the_planet) != bcPlanet)
+      if (!shapes_belts(the_planet))
       {
 	continue;
       }
@@ -680,7 +680,7 @@ void generate_belts(planet *innermost_planet, sun &the_sun, bool made_disk, long
     int number = 1;
     for (planet *the_planet = innermost_planet; the_planet != NULL; the_planet = the_planet->next_planet, number++)
     {
-      if (is_in_belt(belts[i], the_planet) && get_body_class(the_planet) != bcPlanet)
+      if (is_in_belt(belts[i], the_planet) && !shapes_belts(the_planet))
       {
 	stringstream ss;
 	ss << the_sun.getWidePair().letter << number;
@@ -800,7 +800,7 @@ string belt_body_name(const belt &a_belt, const belt_body &body, sun &the_sun)
 
 bool is_dwarf_planet(const belt_body &body)
 {
-  return body.diameter >= DWARF_PLANET_DIAMETER;
+  return body.diameter / 2.0 >= SMALLEST_DWARF_PLANET;
 }
 
 // A number with this many digits that matter

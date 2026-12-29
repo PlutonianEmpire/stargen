@@ -557,7 +557,7 @@ static comet_sources find_sources(planet *innermost_planet, sun &the_sun, long d
   long double nearest = 0.8 * COMET_SHORT_LIMIT * sqrt(star_light(the_sun));
   for (planet *the_planet = innermost_planet; the_planet != NULL; the_planet = the_planet->next_planet)
   {
-    if (get_body_class(the_planet) != bcPlanet)
+    if (!shapes_belts(the_planet))
     {
       continue;
     }

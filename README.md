@@ -136,6 +136,7 @@ File specs:
 Output formats: (only one is generated) default HTML to file
     -c   Celestia .ssc to stdout
     -SE  SpaceEngine planets catalog (.sc) to stdout, best with -g and -M
+         The asteroids, comets and dwarf moons go to files of their own, in the current folder or the one after -p
     -SEs SpaceEngine stars catalog (.sc) to stdout, which says where the system is
     -C   Excel .csv [dl: no thumbnail html] to file
     -JS  JSON .json [dl: no thumbnail html] to file
@@ -162,7 +163,8 @@ Other:
 The .ssc files (-c) need Celestia 1.7, because they give units, such as `Radius<km>` and `Period<y>`.
 Each world has a BondAlbedo (sets its temperature), a GeomAlbedo (sets how bright it looks from far away)
 and a SphAlbedo. Celestia builds from before June 2026 call the last one Reflectivity, so both names are there.
-Dwarf planets are at least 900 km wide and too light to clear their orbits. Smaller worlds are asteroids.
+Dwarf planets have a radius from 300 to 2000 km and are too light to clear their orbits. Smaller worlds are
+asteroids, and larger ones are planets. Moons with a radius below 300 km are dwarf moons.
 
 ## SpaceEngine files
 
@@ -175,6 +177,15 @@ Put system.sc into SpaceEngine's addons/catalogs/planets folder and star.sc into
 The place of the star is made up, so change RA, Dec and Dist in star.sc as you like. Real stars from
 StarGen's tables only need the first file, because SpaceEngine should have them already. Both stars of a pair
 are in it, and -belts and -comets work too. Without -g, SpaceEngine makes up the gases.
+
+SpaceEngine crashes when a catalog file has more than 9999 lines. So system.sc only has the stars, planets,
+dwarf planets and large moons, and StarGen writes the rest to more files, such as "Hadeus - asteroids.sc",
+"Hadeus - comets.sc" and "Hadeus - b dwarf moons.sc" (one for each planet). Files that are still too long
+are split again. They go into the current folder, or the one after -p, and all of them belong in
+addons/catalogs/planets. StarGen replaces its own files from an earlier run, but no others.
+
+The stars of a pair are tilted at random, more so in wide and eccentric pairs, and their planets with them.
+Stars that are close enough always show each other the same side (TidalLocked).
 
 ## Rings in Celestia
 

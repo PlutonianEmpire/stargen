@@ -48,6 +48,7 @@ Output formats: (only one is generated)
 (default) HTML to file
     -c   Celestia .ssc to stdout
     -SE  SpaceEngine planets catalog (.sc) to stdout, best with -g and -M
+         The asteroids, comets and dwarf moons go to files of their own, in the current folder or the one after -p
     -SEs SpaceEngine stars catalog (.sc) to stdout, which says where the system is
     -C   Excel .csv [dl: no thumbnail html] to file
     -e   Excel .csv to file
