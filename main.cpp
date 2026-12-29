@@ -721,6 +721,9 @@ void usage(string program)
   cout << "    -N   Spectral type of the companion star (optional and required if the -CB option is used)" << endl;
   cout << "    -d#  The distance to a companion star (optional and required if the -CB option is used)" << endl;
   cout << "    -f#  The eccentricity of the orbit of the companion star (optional and required if the -CB option is used)" << endl;
+  cout << "         Without -CB, -w and -d make a wide pair, where each star has planets of its own. Only -w and -d are" << endl;
+  cout << "         needed then, and what else you leave out is filled in from the main sequence table. -CB instead" << endl;
+  cout << "         makes planets that go around both stars together" << endl;
   cout << "         With -CB, planets only form beyond 9 times the distance in -d, as they do around one star. Nearer" << endl;
   cout << "         than that, there can only be a planet with gas that formed farther out and moved in" << endl;
   cout << "    -CBr The same as -CB, but rocky worlds can form anywhere that is stable, for science fiction. It also" << endl;
@@ -732,6 +735,8 @@ void usage(string program)
   cout << "    -F#  Use AU system #" << endl;    
   cout << "    -W   Use all " << solstation.count() << " nearby stars taken from the Web" << endl;
   cout << "    -W#  Use Web system #" << endl;
+  cout << "         A star with a known companion, such as Alpha Centauri A, comes with the companion's planets too." << endl;
+  cout << "         That goes for the other tables as well" << endl;
   cout << "    -R   Use all " << ring_universe.count() << " fictious stars in the fictious Ring Universe galaxy" << endl;
   cout << "    -R#  Use Ring Universe system #" << endl;
   cout << "    -I   Use all " << ic3094.count() << " fictious stars in IC 3094 that cham generated" << endl;
@@ -791,8 +796,8 @@ void usage(string program)
   cout << program << " -m1.09 -y1.12609 -BG0V -b6215 -CB -w0.75 -j0.178473 -X4493 -NK3V -d0.11146 -f0.011 -M -r -s1 -n10000 -E" << endl;
   cout << "10000 systems with 1 as the seed for the first system around a predefined star:" << endl;
   cout << program << " -W73 -M -r -s1 -n10000 -E" << endl;
-  cout << "10000 systems with 1 as the seed for the first system around a custom star with a distant companion star with moons and migrated planets and only save ones with an earthlike planet:" << endl;
-  cout << program << " -m1.09 -y1.12609 -BG0V -b6215 -w0.75 -d1114.6 -f0.011 -M -r -s1 -n10000 -E" << endl;
+  cout << "10000 systems with 1 as the seed for the first system around both a custom star and its distant companion star with moons and migrated planets and only save ones with an earthlike planet:" << endl;
+  cout << program << " -m1.09 -y1.12609 -BG0V -b6215 -w0.75 -NK3V -d1114.6 -f0.011 -M -r -s1 -n10000 -E" << endl;
   cout << endl;
   cout << "        Web systems (-W) taken from" << endl;
   cout << "          http://www.solstation.com/stars.htm, Wikipedia, and various research papers" << endl;

@@ -82,8 +82,8 @@ long double gas_left(long double a, long double crit_mass)
 
 void set_initial_conditions(long double inner_limit_of_dust, long double outer_limit_of_dust)
 {
+  // hist_head keeps the planets of the first star while those of its companion form
   planet_head = NULL;
-  hist_head = NULL;
   
   dust_head = new dust();
   dust_head->next_band = NULL;
@@ -825,7 +825,8 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
   }
   else
   {
-    planet_outer_bound = outer_planet_limit;
+    // A companion that is very far away doesn't let planets form farther out than around a single star
+    planet_outer_bound = min(outer_planet_limit, farthest_planet(stell_mass_ratio));
   }
   
   if (max_distance_arg < planet_outer_bound && !is_close(max_distance_arg, (long double)0))
