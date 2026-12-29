@@ -1588,7 +1588,7 @@ void initPlanets()
   kapteync = new planet();
   kapteync->setA(0.311);
   kapteync->setE(0.23);
-  kepler11c->setDustMass(EM(7.0));
+  kapteync->setDustMass(EM(7.0));
   
   kapteynb = new planet();
   kapteynb->setA(0.168);
