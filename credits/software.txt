@@ -45,10 +45,10 @@ Sorting and searching, in utils.h
 
 moon_orbits.f
   Copyright (c) Selden Ball 2012. A separate program, in the source
-  code only, but stargen uses its way of picking the masses of moons
-  (in stargen.cpp) and its random numbers (randf, above). It may be
-  freely distributed for educational purposes, but any commercial use
-  requires written permission from its author.
+  code only, but stargen contains its random numbers (randf, above). Its
+  way of picking the masses of moons was used in stargen until 2026. It
+  may be freely distributed for educational purposes, but any commercial
+  use requires written permission from its author.
 
 A picture from Celestia
 -----------------------

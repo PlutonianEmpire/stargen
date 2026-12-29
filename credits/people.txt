@@ -68,7 +68,7 @@ Versions of StarGen
 Selden Ball
   In 2011 and 2012: the detailed Celestia export, axial tilts, more
   options, the Alliance-Union star table and the moon_orbits program.
-  His changes are marked "seb" in the source code.
+  These changes are marked "seb" in the source code.
 
 Grant Hutchison
   The example that the flattening of gas giants was adapted from.
