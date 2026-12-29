@@ -129,7 +129,7 @@ void initGases()
   Chemicle uus(		117,		"Uus",		"Uus",								"Ununseptium",		294,		AVE(573, 773),			823,					AVE(7.1, 7.3),	0,		0,		0,	0,		0,		0,	0,		0);
   Chemicle uuo(		118,		"Uuo",		"Uuo",								"Ununoctium",		294,		0,				350,					13.65,		0,		0,		0,	0,		0,		0,	0,		0);
   Chemicle nh3(		AN_NH3,		"NH3",		"NH<sub><small>3</small></sub>",				"Ammonia",		17,		195.46,				239.66,					0.00073,	0,		0,		0,	0.002,		0.001,		1,	MAX_NH3_IPP,	0);
-  Chemicle h2o(		AN_H2O,		"H2O",		"H<sub><small>2</small></sub>",					"Water",		18,		FREEZING_POINT_OF_WATER,	(FREEZING_POINT_OF_WATER + 100.0),	1,		4100,		0.00161,	0.541,	0.03,		0.001,		0.0,	0,		0);
+  Chemicle h2o(		AN_H2O,		"H2O",		"H<sub><small>2</small></sub>",					"Water",		18,		FREEZING_POINT_OF_WATER,	(FREEZING_POINT_OF_WATER + 100.0),	1,		4100,		0.00161,	0.541,	0.03,		0.001,		0.0,	MAX_H2O_IPP,	0);
   Chemicle co2(		AN_CO2,		"CO2",		"CO<sub><small>2</small></sub>",				"Carbon Dioxide",	44,		194.66,				194.66,					0.001977,	0,		0,		0,	0.01,		0.0005,		0,	MAX_CO2_IPP,	MIN_CO2_IPP);
   Chemicle o3(		AN_O3,		"O3",		"O<sub><small>3</small></sub>",					"Ozone",		48,		80.16,				161.16,					0.002144,	0,		0,		0,	0.001,		0.000001,	2,	MAX_O3_IPP,	0);
   Chemicle ch4(		AN_CH4,		"CH4",		"CH<sub><small>4</small></sub>",				"Methane",		16,		90.16,				109.16,					0.000656,	0,		0,		0,	0.005,		0.0001,		1,	MAX_CH4_IPP,	0);

@@ -19,6 +19,7 @@ void refresh_file_stream(fstream&, string, string, string);
 void open_html_file(string, long, string, string, string, string, string, fstream&);
 void close_html_file(fstream&);
 void print_description(fstream&, string, planet *, string);
+string unbreathable_string(int);
 void list_molecules(fstream&, long double);
 void html_thumbnails(planet *, fstream&, string, string, string, string, string, bool, bool, bool, bool, int, bool);
 void html_thumbnail_totals(fstream&);
