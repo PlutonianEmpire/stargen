@@ -1016,6 +1016,8 @@ sun::sun()
   secondaryEffTemp = 0;
   secondarySpecType = "";
   combinedEffTemp = 0;
+  metallicityKnown = false;
+  metallicity = 0;
 }
 
 sun::sun(long double l, long double m, long double t, string s, long double a, string n)
@@ -1032,6 +1034,8 @@ sun::sun(long double l, long double m, long double t, string s, long double a, s
   secondaryEffTemp = 0;
   secondarySpecType = "";
   combinedEffTemp = 0;
+  metallicityKnown = false;
+  metallicity = 0;
   if (luminosity == 0)
   {
     luminosity = mass_to_luminosity(mass, specType);
@@ -1066,6 +1070,8 @@ sun::sun(sun& right)
   seperation = right.seperation;
   eccentricity = right.eccentricity;
   combinedEffTemp = right.combinedEffTemp;
+  metallicityKnown = right.metallicityKnown;
+  metallicity = right.metallicity;
   if (luminosity == 0)
   {
     luminosity = mass_to_luminosity(mass, specType);
@@ -1100,6 +1106,8 @@ sun::sun(const sun& right)
   seperation = right.seperation;
   eccentricity = right.eccentricity;
   combinedEffTemp = right.combinedEffTemp;
+  metallicityKnown = right.metallicityKnown;
+  metallicity = right.metallicity;
   if (luminosity == 0)
   {
     luminosity = mass_to_luminosity(mass, specType);
@@ -1186,6 +1194,29 @@ string sun::getSpecType()
     specType = eff_temp_to_spec_type(effTemp, luminosity);
   }
   return specType;
+}
+
+// Metallicity is [Fe/H]: 0 for the Sun, 0.3 for twice its metals, -0.3 for half
+void sun::setMetallicity(long double m)
+{
+  metallicity = m;
+  metallicityKnown = true;
+}
+
+void sun::forgetMetallicity()
+{
+  metallicity = 0;
+  metallicityKnown = false;
+}
+
+bool sun::hasMetallicity()
+{
+  return metallicityKnown;
+}
+
+long double sun::getMetallicity()
+{
+  return metallicity;
 }
 
 void sun::setAge(long double a)

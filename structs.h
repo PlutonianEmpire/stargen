@@ -66,6 +66,8 @@ private:
   string secondarySpecType;
   long double seperation;
   long double eccentricity;
+  bool metallicityKnown;
+  long double metallicity;
 public:
   sun();
   sun(long double, long double, long double, string, long double, string);
@@ -82,6 +84,10 @@ public:
   long double getLife();
   void setAge(long double);
   long double getAge();
+  void setMetallicity(long double);
+  void forgetMetallicity();
+  bool hasMetallicity();
+  long double getMetallicity();
   void setName(string);
   string getName();
   long double getREcosphere(long double);

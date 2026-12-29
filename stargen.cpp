@@ -988,6 +988,8 @@ void generate_stellar_system(sun &the_sun, bool use_seed_system, planet *seed_sy
   }
   if (use_seed_system)
   {
+    // No planets are made here, so there is no disk to give the star a metallicity
+    the_sun.forgetMetallicity();
     innermost_planet = seed_system;
     the_sun.setAge(random_number(min_age, max_age));
   }

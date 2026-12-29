@@ -129,6 +129,15 @@
 #define K						(50.0)			/* K = gas/dust ratio		*/
 #define B						(1.2E-5)		/* Used in Crit_mass calc	*/
 #define DUST_DENSITY_COEFF		(2.0E-3)		/* A in Dole's paper		*/
+/* The disk a system is made from. See start_disk() and gas_left() in accrete.cpp. */
+#define METALLICITY_SPREAD		0.2	/* dex; nearby stars, Allende Prieto et al. 2004 (astro-ph/0403108) */
+#define USUAL_DISK_MASS			0.7	/* Median, compared with StarGen's old disk; set to match surveys of giants */
+#define DISK_MASS_SPREAD		0.5	/* dex; disks around stars of the same mass differ about this much */
+#define LARGEST_DISK_MASS		3.0	/* Compared with StarGen's old disk */
+#define GAS_LIFETIME			2.5E6	/* Years, on average; Mamajek 2009 (arXiv 0906.5011) */
+#define GAS_LIFETIME_BIG_STAR		1.2E6	/* The same for stars above BIG_STAR_MASS */
+#define BIG_STAR_MASS			1.3	/* Solar masses */
+#define CORE_MASS_BEFORE_GAS		10.0	/* Mass a core needs to pull in gas quickly, in gas limits; set to match surveys */
 #define ALPHA					(5.0)			/* Used in density calcs	*/
 #define N						(3.0)			/* Used in density calcs	*/
 #define J						(1.46E-19)		/* Used in day-length calcs (cm2/sec2 g) */

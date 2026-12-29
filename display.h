@@ -31,6 +31,7 @@ void celestia_describe_world(planet *, string, string, long, long double, long d
 void moongen_describe_system(planet *, string, string, long);
 void lprint(fstream&, bool&, string);
 string image_type_string(planet *);
+string metallicity_string(sun &);
 string printSpinResonanceFactor(long double);
 void mol_print(fstream&, bool&, int&, int, long double, string, long double);
 string texture_name(planet_type);
