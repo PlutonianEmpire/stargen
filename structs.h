@@ -371,7 +371,6 @@ public:
   void setNames(string, string);
   string getName();
   string getDesignation();
-  void sortMoons();
   bool operator<(planet &);
   bool operator==(planet &);
   planet *first_moon;

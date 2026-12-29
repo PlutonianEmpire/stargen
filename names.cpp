@@ -109,8 +109,7 @@ static bool is_nearer_moon(planet *a, planet *b)
   return a->getMoonA() < b->getMoonA();
 }
 
-// generate_planet() only sorts the moons of planets that got more moons after they formed
-static void put_moons_in_order(planet *the_planet)
+void put_moons_in_order(planet *the_planet)
 {
   vector<planet *> moons;
   for (planet *moon = the_planet->first_moon; moon != NULL; moon = moon->next_planet)
