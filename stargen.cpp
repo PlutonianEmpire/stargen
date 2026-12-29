@@ -154,9 +154,16 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
   string file_name = "StarGen";
   string subdir = "";
   string csv_file_name = "StarGen.csv";
+  // Pages are saved in a few large pieces, because each write takes long on Windows
+  vector<char> html_buffer(1024 * 1024);
+  vector<char> thumbnails_buffer(1024 * 1024);
+  vector<char> csv_buffer(1024 * 1024);
   fstream html_file;
   fstream thumbnails; 
   fstream csv_file;
+  html_file.rdbuf()->pubsetbuf(&html_buffer[0], html_buffer.size());
+  thumbnails.rdbuf()->pubsetbuf(&thumbnails_buffer[0], thumbnails_buffer.size());
+  csv_file.rdbuf()->pubsetbuf(&csv_buffer[0], csv_buffer.size());
   int index = 0;
   bool workers_made_systems = false;
   long double min_age_arg = min_age;
@@ -322,7 +329,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
       cout << "\t20000\tTrace Surface temp interations" << endl;
       cout << "\t40000\tDisplay Roche Limits and Hill Sphere distances" << endl;
       cout << "\t80000\tDisplay mass-radius maps" << endl;
-      cout << "\t100000\tTime the steps of a run with -cores" << endl;
+      cout << "\t100000\tTime the steps of a run" << endl;
       return EXIT_SUCCESS;
     }
     case aGenerate:
@@ -827,10 +834,14 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
 	    create_svg_file(innermost_planet, path, file_name, ".svg", prognam, do_moons);
 	  }
 	  html_thumbnails(innermost_planet, thumbnails, system_name, url_path, system_url, svg_url, file_name, false, true, false, do_moons, graphic_format, do_gases);
+	  start_saving();
 	  open_html_file(system_name, flag_seed, path, url_path, file_name, ".html", prognam, html_file);
+	  stop_saving();
 	  html_thumbnails(innermost_planet, html_file, system_name, url_path, system_url, svg_url, file_name, true, false, true, do_moons, graphic_format, do_gases);
 	  html_describe_system(innermost_planet, do_gases, do_moons, url_path, html_file);
+	  start_saving();
 	  close_html_file(html_file);
+	  stop_saving();
 	  break;
 	case ffTEXT:
 	  text_describe_system(innermost_planet, do_gases, flag_seed, do_moons);
@@ -909,8 +920,12 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
   
   if (is_worker())
   {
-    finish_worker();
+    report_times();
     return EXIT_SUCCESS;
+  }
+  if (!workers_made_systems)
+  {
+    report_times();
   }
   
   if (flag_verbose & 0x0001 || flag_verbose & 0x0002)

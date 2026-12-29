@@ -297,12 +297,35 @@ static double processor_seconds()
   return usage.ru_utime.tv_sec + usage.ru_stime.tv_sec + ((usage.ru_utime.tv_usec + usage.ru_stime.tv_usec) / 1.0E6);
 }
 
-// cerr goes to the main process, so this writes to stderr itself
-void finish_worker()
+static long long saving_started = 0;
+static long long saving_time = 0;
+static int pages_saved = 0;
+
+void start_saving()
 {
-  if (flag_verbose & FLAG_TIMES)
+  saving_started = current_time();
+}
+
+void stop_saving()
+{
+  saving_time += current_time() - saving_started;
+  pages_saved++;
+}
+
+// A worker's cerr goes to the main process, so this writes to stderr itself
+void report_times()
+{
+  if (!(flag_verbose & FLAG_TIMES))
   {
-    fprintf(stderr, "Copy %d: running at %.2f s, ready at %.2f s, done at %.2f s. Made %d systems, used %.2f s of processor time and spent %.2f s sending.\n", worker_number + 1, seconds(process_started - run_started), seconds(worker_ready - run_started), seconds(current_time() - run_started), systems_sent, processor_seconds(), seconds(sending_time));
+    return;
+  }
+  if (is_worker())
+  {
+    fprintf(stderr, "Copy %d: running at %.2f s, ready at %.2f s, done at %.2f s. Made %d systems, used %.2f s of processor time, spent %.2f s opening and saving %d pages and %.2f s sending.\n", worker_number + 1, seconds(process_started - run_started), seconds(worker_ready - run_started), seconds(current_time() - run_started), systems_sent, processor_seconds(), seconds(saving_time), pages_saved / 2, seconds(sending_time));
+  }
+  else
+  {
+    fprintf(stderr, "One core: done at %.2f s, used %.2f s of processor time and spent %.2f s opening and saving %d pages.\n", seconds(current_time() - run_started), processor_seconds(), seconds(saving_time), pages_saved / 2);
   }
 }
 
@@ -679,7 +702,7 @@ int collect_systems(int system_count, bool solar_system_first, fstream &thumbnai
   workers.clear();
   if (flag_verbose & FLAG_TIMES)
   {
-    cerr << "All systems done at " << seconds(current_time() - run_started) << " s." << endl;
+    cerr << "All systems done at " << seconds(current_time() - run_started) << " s. Putting them in order used " << processor_seconds() << " s of processor time." << endl;
   }
   return EXIT_SUCCESS;
 }
@@ -696,7 +719,15 @@ void send_system()
 {
 }
 
-void finish_worker()
+void start_saving()
+{
+}
+
+void stop_saving()
+{
+}
+
+void report_times()
 {
 }
 
