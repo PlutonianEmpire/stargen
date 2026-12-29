@@ -439,6 +439,7 @@ static belt empty_belt()
 {
   belt a_belt;
   a_belt.kind = beltAsteroid;
+  a_belt.number = 0;
   a_belt.known = false;
   a_belt.inner = a_belt.outer = a_belt.nearest = a_belt.farthest = 0;
   a_belt.mass = a_belt.tilt = a_belt.bodies_100km = 0;
@@ -639,6 +640,17 @@ void generate_belts(planet *innermost_planet, sun &the_sun, bool made_disk, long
       }
     }
   }
+  // Belts are numbered through a whole system, which can have two stars with planets of their own
+  int number = 1;
+  for (map<planet *, vector<belt> >::const_iterator it = belts_of_planets.begin(); it != belts_of_planets.end(); ++it)
+  {
+    number += it->second.size();
+  }
+  for (size_t i = 0; i < belts.size(); i++)
+  {
+    belts[i].number = number++;
+  }
+  
   // Belts of the same kind take turns with the numbers, so that each body has a name of its own,
   // and the same name for any -belts#
   int belts_of_kind[2] = {0, 0};
@@ -760,34 +772,34 @@ static long double orbit_days(sun &the_sun, long double a)
 /* Web pages                                                                */
 /*--------------------------------------------------------------------------*/
 
-void html_belt_thumbnail(const belt &a_belt, int belt_no, string url_path, string page, fstream &the_file)
+void html_belt_thumbnail(const belt &a_belt, string url_path, string page, fstream &the_file)
 {
   // As large as the picture that small worlds get for their mass
   int pixels = (int)(25.0 + (5.0 * log(a_belt.mass / ASTEROID_MASS_LIMIT)));
   pixels = min(max(pixels, 10), 63);
-  the_file << "\t<td bgcolor='" << BGSPACE << "' align=center><a href='" << page << "#belt" << belt_no << "' title='B" << belt_no << " - " << belt_name(a_belt) << ": " << digits(a_belt.mass, 3) << " EM, " << digits(a_belt.inner, 3) << " to " << digits(a_belt.outer, 3) << " AU'>";
+  the_file << "\t<td bgcolor='" << BGSPACE << "' align=center><a href='" << page << "#belt" << a_belt.number << "' title='Belt " << a_belt.number << " - " << belt_name(a_belt) << ": " << digits(a_belt.mass, 3) << " EM, " << digits(a_belt.inner, 3) << " to " << digits(a_belt.outer, 3) << " AU'>";
   the_file << "<img alt='" << belt_name(a_belt) << "' src='" << url_path << "ref/AsteroidsPlanet-old.gif' width=" << pixels << " height=" << pixels << " border=0></a></td>\n";
 }
 
-void html_belt_overview(const belt &a_belt, int belt_no, string url_path, fstream &the_file)
+void html_belt_overview(const belt &a_belt, string url_path, fstream &the_file)
 {
-  the_file << "<tr align=right>\n\t<td><a href='#belt" << belt_no << "'>B" << belt_no << "</a></td>\n";
+  the_file << "<tr align=right>\n\t<td><a href='#belt" << a_belt.number << "'>Belt&nbsp;" << a_belt.number << "</a></td>\n";
   the_file << "\t<td width=1 style='padding:0'><img alt='" << belt_name(a_belt) << "' src='" << url_path << "ref/Asteroids-old.gif' width=20 height=20 style='display:block'></td>\n";
   the_file << "\t<td colspan=3>" << belt_name(a_belt) << "</td>\n";
   the_file << "\t<td>" << toString(a_belt.inner, 4) << " to " << toString(a_belt.outer, 4) << "  AU</td>\n";
   the_file << "\t<td>" << digits(a_belt.mass, 4) << " EM</td>\n\t<td>&nbsp;</td></tr>\n";
 }
 
-void html_describe_belt(const belt &a_belt, int belt_no, sun &the_sun, string url_path, fstream &the_file)
+void html_describe_belt(const belt &a_belt, sun &the_sun, string url_path, fstream &the_file)
 {
   // The same columns as the tables of planets
-  the_file << "<p>\n<a name='belt" << belt_no << "'></a><table border=3 cellspacing=2 cellpadding=2 align=center ";
+  the_file << "<p>\n<a name='belt" << a_belt.number << "'></a><table border=3 cellspacing=2 cellpadding=2 align=center ";
   the_file << "bgcolor='" << BGTABLE << "' width='95%' style='table-layout:fixed;min-width:1080px'>\n";
   the_file << "<colgroup span=1 width='17%' align=left valign=middle>\n";
   the_file << "<colgroup span=1 width='38%' align=left valign=middle>\n";
   the_file << "<colgroup span=1 width='45%' align=left valign=middle>\n";
   the_file << "<tr><th colspan=3 bgcolor='" << BGHEADER << "' align=center>\n";
-  the_file << "<font size='+2' color='" << TXHEADER << "'>Belt #B" << belt_no << " Statistics</font></th></tr>\n";
+  the_file << "<font size='+2' color='" << TXHEADER << "'>Belt " << a_belt.number << " Statistics</font></th></tr>\n";
   the_file << "<tr><th>Belt type</th><td colspan=2><img alt='" << belt_name(a_belt) << "' src='" << url_path << "ref/Asteroids-old.gif' align=middle width=20 height=20>" << belt_name(a_belt) << "</td></tr>\n";
   the_file << "<tr><th>Inner edge</th><td>" << toString(a_belt.inner * KM_PER_AU) << " KM</td><td>" << toString(a_belt.inner) << " AU</td></tr>\n";
   the_file << "<tr><th>Outer edge</th><td>" << toString(a_belt.outer * KM_PER_AU) << " KM</td><td>" << toString(a_belt.outer) << " AU</td></tr>\n";
@@ -837,7 +849,7 @@ void text_describe_belts(planet *innermost_planet)
   for (size_t i = 0; i < belts.size(); i++)
   {
     const belt &a_belt = belts[i];
-    cout << "Belt B" << (i + 1) << "\t" << belt_name(a_belt) << endl;
+    cout << "Belt " << a_belt.number << "\t" << belt_name(a_belt) << endl;
     cout << "   Inner edge:\t\t\t" << toString(a_belt.inner) << " AU" << endl;
     cout << "   Outer edge:\t\t\t" << toString(a_belt.outer) << " AU" << endl;
     cout << "   Mass:\t\t\t" << toString(a_belt.mass) << " Earth masses" << endl;
@@ -875,7 +887,7 @@ void csv_describe_belts(fstream &the_file, planet *innermost_planet)
   {
     const belt &a_belt = belts[i];
     // Like the planets, this has its mass in solar masses
-    the_file << "'" << the_sun.getName() << " B" << (i + 1) << "', '" << belt_name(a_belt) << "', " << toString(a_belt.inner) << ", " << toString(a_belt.outer) << ", " << toString(a_belt.mass / SUN_MASS_IN_EARTH_MASSES) << ", '" << belt_composition(a_belt, the_sun) << "', " << toString(a_belt.bodies_100km) << ", " << toString(a_belt.tilt) << ", '" << belt_body_name(a_belt, a_belt.bodies[0]) << "', " << toString(a_belt.bodies[0].diameter) << ", '" << gap_list(a_belt) << "'\n";
+    the_file << "'" << the_sun.getName() << " Belt " << a_belt.number << "', '" << belt_name(a_belt) << "', " << toString(a_belt.inner) << ", " << toString(a_belt.outer) << ", " << toString(a_belt.mass / SUN_MASS_IN_EARTH_MASSES) << ", '" << belt_composition(a_belt, the_sun) << "', " << toString(a_belt.bodies_100km) << ", " << toString(a_belt.tilt) << ", '" << belt_body_name(a_belt, a_belt.bodies[0]) << "', " << toString(a_belt.bodies[0].diameter) << ", '" << gap_list(a_belt) << "'\n";
   }
 }
 
@@ -963,7 +975,7 @@ void celestia_describe_belts(planet *innermost_planet, string designation)
   {
     const belt &a_belt = belts[i];
     size_t count = min(a_belt.bodies.size(), (size_t)belt_bodies_arg);
-    cout << "# Belt B" << (i + 1) << ": " << belt_name(a_belt) << endl;
+    cout << "# Belt " << a_belt.number << ": " << belt_name(a_belt) << endl;
     cout << "#   Edges:                " << digits(a_belt.inner, 6) << " to " << digits(a_belt.outer, 6) << " AU" << endl;
     cout << "#   Mass:                 " << digits(a_belt.mass, 6) << " Earth masses" << endl;
     cout << "#   Composition:          " << belt_composition(a_belt, the_sun) << endl;

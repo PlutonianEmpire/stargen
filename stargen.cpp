@@ -7,10 +7,10 @@
 #include <sstream>
 #include <vector>
 #include "accrete.h"
-#include "belts.h"
 #include "const.h"
 #include "display.h"
 #include "elements.h"
+#include "belts.h"
 #include "enviro.h"
 #include "planets.h"
 #include "rings.h"

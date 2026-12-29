@@ -40,6 +40,7 @@ struct belt_body
 
 struct belt
 {
+  int number;			// in the system, from the star outward
   belt_kind kind;
   bool known;			// a belt of the Solar System
   long double inner;		// AU
@@ -65,9 +66,9 @@ string belt_material_name(belt_material material);
 string belt_body_name(const belt &a_belt, const belt_body &body);
 bool is_dwarf_planet(const belt_body &body);
 
-void html_belt_thumbnail(const belt &a_belt, int belt_no, string url_path, string page, fstream &the_file);
-void html_belt_overview(const belt &a_belt, int belt_no, string url_path, fstream &the_file);
-void html_describe_belt(const belt &a_belt, int belt_no, sun &the_sun, string url_path, fstream &the_file);
+void html_belt_thumbnail(const belt &a_belt, string url_path, string page, fstream &the_file);
+void html_belt_overview(const belt &a_belt, string url_path, fstream &the_file);
+void html_describe_belt(const belt &a_belt, sun &the_sun, string url_path, fstream &the_file);
 void text_describe_belts(planet *innermost_planet);
 void csv_describe_belts(fstream &the_file, planet *innermost_planet);
 void celestia_describe_belts(planet *innermost_planet, string designation);

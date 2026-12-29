@@ -1070,7 +1070,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   {
     for (; next_belt < belts.size() && belt_middle(belts[next_belt]) < the_planet->getA(); next_belt++)
     {
-      html_belt_thumbnail(belts[next_belt], next_belt + 1, url_path, belt_page, the_file);
+      html_belt_thumbnail(belts[next_belt], url_path, belt_page, the_file);
     }
     ss.str("");
     int ppixels = ((int)(sqrt(convert_km_to_eu(the_planet->getRadius())) * 30.0)) + 1;
@@ -1192,7 +1192,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   }
   for (; next_belt < belts.size(); next_belt++)
   {
-    html_belt_thumbnail(belts[next_belt], next_belt + 1, url_path, belt_page, the_file);
+    html_belt_thumbnail(belts[next_belt], url_path, belt_page, the_file);
   }
   the_file << "<td bgcolor='" << BGSPACE << "' align=right valign=bottom>";
   the_file << "<a href='" << url_path << "ref/Key.html'><font size='-3' color='" << TXSPACE << "'>See<br>Key</font></a></td>\n";
@@ -1730,7 +1730,7 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
   {
     for (; next_belt < belts.size() && belt_middle(belts[next_belt]) < the_planet->getA(); next_belt++)
     {
-      html_belt_overview(belts[next_belt], next_belt + 1, url_path, the_file);
+      html_belt_overview(belts[next_belt], url_path, the_file);
     }
     typeString = type_string(the_planet);
     
@@ -1766,7 +1766,7 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
   }
   for (; next_belt < belts.size(); next_belt++)
   {
-    html_belt_overview(belts[next_belt], next_belt + 1, url_path, the_file);
+    html_belt_overview(belts[next_belt], url_path, the_file);
   }
   the_file << "</table>\n<br clear=all>\n";
   
@@ -1784,7 +1784,7 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
   }
   for (size_t i = 0; i < belts.size(); i++)
   {
-    html_describe_belt(belts[i], i + 1, innermost_planet->getTheSun(), url_path, the_file);
+    html_describe_belt(belts[i], innermost_planet->getTheSun(), url_path, the_file);
   }
 }
 
