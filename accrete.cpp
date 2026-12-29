@@ -18,10 +18,24 @@ long double r_outer;
 long double reduced_mass;
 long double dust_density;
 long double cloud_eccentricity;
+long double gas_limit_factor = 1.0;	/* How much harder it is to collect gas than around the Sun */
 dust *dust_head = NULL;
 planet *planet_head = NULL;
 gen *hist_head = NULL;
 planet *seed_moons = NULL;
+
+// Small stars have too little dust to grow a core that can hold gas before the gas is gone, so giants
+// are rare around red dwarfs. Models by Burn et al. 2021 (arXiv 2105.04596) make none below half the
+// Sun's mass. The power is set so that StarGen's red dwarfs have about as many planets above 30 Earth
+// masses as Mignon et al. 2025 (arXiv 2502.06553) found.
+long double small_star_gas_limit(long double stell_mass_ratio)
+{
+  if (stell_mass_ratio >= 1.0)
+  {
+    return 1.0;
+  }
+  return pow(stell_mass_ratio, -4.0);
+}
 
 void set_initial_conditions(long double inner_limit_of_dust, long double outer_limit_of_dust)
 {
@@ -199,10 +213,8 @@ void update_dust_lanes(long double min, long double max, long double mass, long 
 	  }
 	  else
 	  {
-	    if (node1->getOuterEdge() < min || node1->getInnerEdge() > max)
-	    {
-	      node1 = node1->next_band;
-	    }
+	    // The band is outside the lane, or only touches its edge
+	    node1 = node1->next_band;
 	  }
 	}
       }
@@ -326,7 +338,8 @@ long double collect_dust(long double last_mass, long double &new_dust, long doub
 /*	Orbital radius is in AU, eccentricity is unitless, and the stellar      */
 /*	luminosity ratio is with respect to the sun.  The value returned is the */
 /*	mass at which the planet begins to accrete gas as well as dust, and is  */
-/*	in units of solar masses.                                               */
+/*	in units of solar masses.  It depends on how warm the gas is, so a      */
+/*	brighter star moves the same limit outward (Fogg 1985, equation 7).     */
 /*------------------------------------------------------------------------------*/
 
 long double critical_limit(long double orb_radius, long double eccentricity, long double stell_luminosity_ratio)
@@ -335,91 +348,180 @@ long double critical_limit(long double orb_radius, long double eccentricity, lon
   long double perihelion_dist;
   
   perihelion_dist = orb_radius - (orb_radius * eccentricity);
-  temp = perihelion_dist * sqrt(stell_luminosity_ratio);
-  return B * pow(temp, -0.75);
+  temp = perihelion_dist / sqrt(stell_luminosity_ratio);
+  return gas_limit_factor * B * pow(temp, -0.75);
 }
 
 void accrete_dust(long double &seed_mass, long double &new_dust, long double &new_gas, long double a, long double e, long double crit_mass, long double body_inner_bound, long double body_outer_bound)
 {
   long double new_mass = seed_mass;
-  long double temp_mass, temp_mass2;
+  long double temp_mass;
   
   do
   {
-    //cout << "test1" << endl;
     temp_mass = new_mass;
-    new_mass = collect_dust(new_mass, new_dust, new_gas, a, e, crit_mass, dust_head);
-    //cout << "test2" << endl;
-    //cout << "Old mass: " << (temp_mass * SUN_MASS_IN_EARTH_MASSES) << endl;
-    //cout << "New mass: " << (new_mass * SUN_MASS_IN_EARTH_MASSES) << endl;
-    if (new_mass < temp_mass)
-    {
-      new_mass = temp_mass;
-      break;
-    }
+    new_mass = seed_mass + collect_dust(temp_mass, new_dust, new_gas, a, e, crit_mass, dust_head);
   }
-  while (!((new_mass - temp_mass) < (0.0001 * temp_mass)));
+  while ((new_mass - temp_mass) >= (0.0001 * temp_mass));
   
-  seed_mass += new_mass;
+  seed_mass += new_dust + new_gas;
   update_dust_lanes(r_inner, r_outer, seed_mass, crit_mass, body_inner_bound, body_outer_bound);
-  //cout << "test" << endl;
 }
 
-void coalesce_planetesimals(long double a, long double e, long double mass, long double crit_mass, long double dust_mass, long double gas_mass, long double stell_luminosity_ratio, long double body_inner_bound, long double body_outer_bound, bool do_moons)
+// How far a body's gravity reaches past its orbit, as a fraction of its distance
+long double capture_reach(long double mass)
+{
+  return pow(mass / (1.0 + mass), 1.0 / 4.0);
+}
+
+// Two bodies collide if the reach of one overlaps the orbit of the other, from its nearest to its
+// farthest point (Dole 1970).
+bool bodies_collide(long double a1, long double e1, long double mass1, long double a2, long double e2, long double mass2)
+{
+  long double near1 = a1 * (1.0 - e1);
+  long double far1 = a1 * (1.0 + e1);
+  long double near2 = a2 * (1.0 - e2);
+  long double far2 = a2 * (1.0 + e2);
+  long double reach1 = capture_reach(mass1);
+  long double reach2 = capture_reach(mass2);
+  
+  return (near1 * (1.0 - reach1) <= far2 && far1 * (1.0 + reach1) >= near2) || (near2 * (1.0 - reach2) <= far1 && far2 * (1.0 + reach2) >= near1);
+}
+
+// The orbit of two bodies after they merge, which keeps their energy and angular momentum
+void merge_orbits(long double &a, long double &e, long double mass, long double other_a, long double other_e, long double other_mass)
+{
+  long double new_a = (other_mass + mass) / ((other_mass / other_a) + (mass / a));
+  long double temp = other_mass * sqrt(other_a) * sqrt(1.0 - pow(other_e, 2.0));
+  temp = temp + (mass * sqrt(a) * sqrt(1.0 - pow(e, 2.0)));
+  temp = temp / ((other_mass + mass) * sqrt(new_a));
+  temp = 1.0 - pow(temp, 2.0);
+  if (temp < 0.0 || temp >= 1.0)
+  {
+    temp = 0.0;
+  }
+  a = new_a;
+  e = sqrt(temp);
+}
+
+void remove_planet(planet *the_planet)
+{
+  if (the_planet == planet_head)
+  {
+    planet_head = the_planet->next_planet;
+  }
+  else
+  {
+    planet *node = planet_head;
+    while (node->next_planet != the_planet)
+    {
+      node = node->next_planet;
+    }
+    node->next_planet = the_planet->next_planet;
+  }
+  the_planet->next_planet = NULL;
+}
+
+// Keeps the planets in order of distance
+void insert_planet(planet *the_planet)
+{
+  if (planet_head == NULL || the_planet->getA() < planet_head->getA())
+  {
+    the_planet->next_planet = planet_head;
+    planet_head = the_planet;
+  }
+  else
+  {
+    planet *node = planet_head;
+    while (node->next_planet != NULL && node->next_planet->getA() < the_planet->getA())
+    {
+      node = node->next_planet;
+    }
+    the_planet->next_planet = node->next_planet;
+    node->next_planet = the_planet;
+  }
+}
+
+// Adds another body to a planet, then lets the planet sweep up the dust and gas it can now reach
+void merge_into_planet(planet *the_planet, long double a, long double e, long double dust_mass, long double gas_mass, long double stell_luminosity_ratio, long double body_inner_bound, long double body_outer_bound)
+{
+  long double new_dust = 0;
+  long double new_gas = 0;
+  long double mass = dust_mass + gas_mass;
+  
+  merge_orbits(a, e, mass, the_planet->getA(), the_planet->getE(), the_planet->getMass());
+  mass += the_planet->getMass();
+  long double crit_mass = critical_limit(a, e, stell_luminosity_ratio);
+  accrete_dust(mass, new_dust, new_gas, a, e, crit_mass, body_inner_bound, body_outer_bound);
+  
+  remove_planet(the_planet);
+  the_planet->setA(a);
+  the_planet->setE(e);
+  the_planet->setDustMass(the_planet->getDustMass() + dust_mass + new_dust);
+  the_planet->setGasMass(the_planet->getGasMass() + gas_mass + new_gas);
+  if (mass >= crit_mass)
+  {
+    the_planet->setGasGiant(true);
+  }
+  insert_planet(the_planet);
+}
+
+// A merged planet has a new orbit and a longer reach, so it can collide with its neighbors in turn
+void merge_colliding_neighbors(planet *the_planet, long double stell_luminosity_ratio, long double body_inner_bound, long double body_outer_bound)
+{
+  planet *node = planet_head;
+  while (node != NULL)
+  {
+    if (node == the_planet || !bodies_collide(the_planet->getA(), the_planet->getE(), the_planet->getMass(), node->getA(), node->getE(), node->getMass()))
+    {
+      node = node->next_planet;
+    }
+    else if (is_predefined_planet(node))
+    {
+      // Known planets keep their mass and orbit, so what hits them is lost
+      remove_planet(the_planet);
+      delete the_planet;
+      return;
+    }
+    else
+    {
+      remove_planet(node);
+      if (node->first_moon != NULL)
+      {
+	planet *last_moon = node->first_moon;
+	while (last_moon->next_planet != NULL)
+	{
+	  last_moon = last_moon->next_planet;
+	}
+	last_moon->next_planet = the_planet->first_moon;
+	the_planet->first_moon = node->first_moon;
+	node->first_moon = NULL;
+      }
+      merge_into_planet(the_planet, node->getA(), node->getE(), node->getDustMass(), node->getGasMass(), stell_luminosity_ratio, body_inner_bound, body_outer_bound);
+      delete node;
+      node = planet_head;
+    }
+  }
+}
+
+void coalesce_planetesimals(long double a, long double e, long double mass, long double crit_mass, long double dust_mass, long double gas_mass, long double stell_luminosity_ratio, long double body_inner_bound, long double body_outer_bound, bool do_moons, bool is_seed)
 {
   planet *the_planet;
-  planet *next_planet;
-  planet *prev_planet;
   bool finished;
-  long double temp;
-  long double diff;
-  long double dist1;
-  long double dist2;
   
   do_moons = (flags_arg_clone & fDoMoons) != 0;
   
   finished = false;
-  prev_planet = NULL;
-  next_planet = NULL;
   
   int count;
   
   // First we try to find an existing planet with an over-lapping orbit.
-  for (the_planet = planet_head, count = 1; the_planet != NULL; the_planet = the_planet->next_planet, count++)
+  // Known planets go in first, and never collide with each other.
+  for (the_planet = planet_head, count = 1; the_planet != NULL && !is_seed; the_planet = the_planet->next_planet, count++)
   {
     //cout << "test2" << count << endl;
-    diff = the_planet->getA() - a;
-    
-    if ((diff > 0.0))
+    if (bodies_collide(a, e, mass, the_planet->getA(), the_planet->getE(), the_planet->getMass()))
     {
-      dist1 = (a * (1.0 + e) * (1.0 + reduced_mass)) - a;
-      /* x aphelion */
-      reduced_mass = pow(the_planet->getMass() / (1.0 + the_planet->getMass()), 1.0 / 4.0);
-      dist2 = the_planet->getA() - (the_planet->getA() * (1.0 - the_planet->getE()) * (1.0 - reduced_mass));
-    }
-    else
-    {
-      dist1 = a - (a * (1.0 - e) * (1.0 - reduced_mass));
-      /* x perihelion */
-      reduced_mass = pow((the_planet->getMass() / (1.0 + the_planet->getMass())), 1.0 / 4.0);
-      dist2 = (the_planet->getA() * (1.0 + the_planet->getE()) * (1.0 + reduced_mass)) - the_planet->getA();
-    }
-    
-    if (fabs(diff) <= fabs(dist1) || fabs(diff) <= fabs(dist2))
-    {
-      long double new_dust = 0;
-      long double new_gas = 0;
-      long double new_a = (the_planet->getMass() + mass) / ((the_planet->getMass() / the_planet->getA()) + (mass / a));
-      
-      temp = the_planet->getMass() * sqrt(the_planet->getA()) * sqrt(1.0 - pow(the_planet->getE(), 2.0));
-      temp = temp + (mass * sqrt(a) * sqrt(sqrt(1.0 - pow(e, 2.0))));
-      temp = temp / ((the_planet->getMass() + mass) * sqrt(new_a));
-      temp = 1.0 - pow(temp, 2.0);
-      if (temp < 0.0 || temp >= 1.0)
-      {
-	temp = 0.0;
-      }
-      e = sqrt(temp);
       if (do_moons || is_predefined_planet(the_planet))
       {
 	long double existing_mass = 0;
@@ -510,46 +612,15 @@ void coalesce_planetesimals(long double a, long double e, long double mass, long
       {
 	if (flag_verbose & 0x0100)
 	{
-	  cerr << "Collision between two planetesimals! " << toString(the_planet->getA()) << " AU (" << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) << " EM) + " << toString(a) << " AU (" << toString(mass * SUN_MASS_IN_EARTH_MASSES) << " EM = " << toString(dust_mass * SUN_MASS_IN_EARTH_MASSES) << " EMd + " << toString(gas_mass * SUN_MASS_IN_EARTH_MASSES) << " EMg [" << toString(crit_mass * SUN_MASS_IN_EARTH_MASSES) << " EM])-> " << toString(new_a) << " AU (" << toString(e) << ")" << endl;
+	  cerr << "Collision between two planetesimals! " << toString(the_planet->getA()) << " AU (" << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) << " EM) + " << toString(a) << " AU (" << toString(mass * SUN_MASS_IN_EARTH_MASSES) << " EM = " << toString(dust_mass * SUN_MASS_IN_EARTH_MASSES) << " EMd + " << toString(gas_mass * SUN_MASS_IN_EARTH_MASSES) << " EMg [" << toString(crit_mass * SUN_MASS_IN_EARTH_MASSES) << " EM])" << endl;
 	}
 	
-	temp = the_planet->getMass() + mass;
-	accrete_dust(temp, new_dust, new_gas, new_a, e, stell_luminosity_ratio, body_inner_bound, body_outer_bound);
-	
-	the_planet->setA(new_a);
-	the_planet->setE(e);
-	the_planet->setDustMass(the_planet->getDustMass() + dust_mass + new_dust);
-	the_planet->setGasMass(the_planet->getGasMass() + gas_mass + new_gas);
-	if (temp >= crit_mass)
-	{
-	  the_planet->setGasGiant(true);
-	}
-	
-	while (the_planet->next_planet != NULL && the_planet->next_planet->getA() < new_a)
-	{
-	  next_planet = the_planet->next_planet;
-	  
-	  if (the_planet == planet_head)
-	  {
-	    planet_head = next_planet;
-	  }
-	  else
-	  {
-	    prev_planet->next_planet = next_planet;
-	  }
-	  
-	  the_planet->next_planet = next_planet->next_planet;
-	  next_planet->next_planet = the_planet;
-	  prev_planet = next_planet;
-	}
+	merge_into_planet(the_planet, a, e, dust_mass, gas_mass, stell_luminosity_ratio, body_inner_bound, body_outer_bound);
+	merge_colliding_neighbors(the_planet, stell_luminosity_ratio, body_inner_bound, body_outer_bound);
       }
       
       finished = true;
       break;
-    }
-    else
-    {
-      prev_planet = the_planet;
     }
   }
   
@@ -572,32 +643,7 @@ void coalesce_planetesimals(long double a, long double e, long double mass, long
       the_planet->setGasGiant(false);
     }
     
-    if (planet_head == NULL)
-    {
-      planet_head = the_planet;
-      the_planet->next_planet = NULL;
-    }
-    else if (a < planet_head->getA())
-    {
-      the_planet->next_planet = planet_head;
-      planet_head = the_planet;
-    }
-    else if (planet_head->next_planet == NULL)
-    {
-      planet_head->next_planet = the_planet;
-      the_planet->next_planet = NULL;
-    }
-    else
-    {
-      next_planet = planet_head;
-      while (next_planet != NULL && next_planet->getA() < a)
-      {
-	prev_planet = next_planet;
-	next_planet = next_planet->next_planet;
-      }
-      the_planet->next_planet = next_planet;
-      prev_planet->next_planet = the_planet;
-    }
+    insert_planet(the_planet);
   }
   // The start of the list changes when a planet forms or moves inside the innermost one,
   // so keep this up to date or free_generations() will miss every planet before the old start.
@@ -641,6 +687,7 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
     planet_inner_bound = the_sun.getMinStableDistance();
   }
   
+  gas_limit_factor = small_star_gas_limit(stell_mass_ratio);
   set_initial_conditions(inner_dust, outer_dust);
   
   if (the_sun.getIsCircumbinary())
@@ -850,7 +897,7 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
 	  }
 	}
 	//cout << "test 1" << endl;
-	coalesce_planetesimals(a,e,total_mass,crit_mass, dust_mass, gas_mass, stell_luminosity_ratio, planet_inner_bound,planet_outer_bound, do_moons);
+	coalesce_planetesimals(a,e,total_mass,crit_mass, dust_mass, gas_mass, stell_luminosity_ratio, planet_inner_bound,planet_outer_bound, do_moons, is_seed);
 	//cout << "test 2" << endl;
       }
       else if (flag_verbose & 0x0100)
