@@ -948,13 +948,13 @@ static string atmosphere_model(planet *the_planet, string planet_class, long dou
 /*   Journal of Astrobiology 13, 141).                                      */
 /* - Mountains: the highest are as high as rock can carry, so height times  */
 /*   gravity is about the same on Earth, Venus and Mars, and lower on dead  */
-/*   worlds (arXiv:1511.04297; Guimond et al. 2022, arXiv:2201.05636). The  */
-/*   values for ice, dead worlds and Io were worked out from the heights in */
+/*   worlds (Caplan 2015, arXiv:1511.04297; Guimond et al. 2022,            */
+/*   arXiv:2201.05636). The values for ice, dead worlds and Io were worked  */
+/*   out from the heights in                                                */
 /*   https://en.wikipedia.org/wiki/Tallest_mountains_in_the_Solar_System    */
 /* - Clouds: levels of the WMO's International Cloud Atlas; the 0.1 bar     */
 /*   tropopause of Robinson and Catling 2014 (arXiv:1312.6859); the decks   */
-/*   of Venus and the CO2 clouds of Mars in Sanchez-Lavega and others'      */
-/*   review (arXiv:1804.08340).                                             */
+/*   of Venus and the CO2 clouds of Mars in Grassi 2018 (arXiv:1804.08340). */
 /* - Winds: on the ground, the heat engine of Koll and Abbot 2016           */
 /*   (arXiv:1605.01066), scaled to 3.28 m/s over land on Earth (Archer and  */
 /*   Jacobson 2005, Journal of Geophysical Research 110, D12110); higher    */
