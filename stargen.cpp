@@ -322,6 +322,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
       cout << "\t20000\tTrace Surface temp interations" << endl;
       cout << "\t40000\tDisplay Roche Limits and Hill Sphere distances" << endl;
       cout << "\t80000\tDisplay mass-radius maps" << endl;
+      cout << "\t100000\tTime the steps of a run with -cores" << endl;
       return EXIT_SUCCESS;
     }
     case aGenerate:
@@ -908,6 +909,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
   
   if (is_worker())
   {
+    finish_worker();
     return EXIT_SUCCESS;
   }
   
@@ -1994,7 +1996,8 @@ void check_planet(planet* the_planet, string planet_id, bool is_moon)
       }
     }
     
-    if (min_breathable_p > the_planet->getSurfPressure() || min_breathable_p == 0.0)
+    // A world without air has no pressure to report. 0 also means that there is no minimum yet.
+    if (the_planet->getSurfPressure() > 0.0 && (min_breathable_p > the_planet->getSurfPressure() || min_breathable_p == 0.0))
     {
       min_breathable_p = the_planet->getSurfPressure();
       
@@ -2169,7 +2172,7 @@ void check_planet(planet* the_planet, string planet_id, bool is_moon)
       }
     }
     
-    if (min_potential_p > the_planet->getSurfPressure() || min_potential_p == 0.0)
+    if (the_planet->getSurfPressure() > 0.0 && (min_potential_p > the_planet->getSurfPressure() || min_potential_p == 0.0))
     {
       min_potential_p = the_planet->getSurfPressure();
       

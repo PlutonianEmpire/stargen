@@ -30,5 +30,6 @@ int collect_systems(int system_count, bool solar_system_first, fstream &thumbnai
 
 void redirect_worker_output(fstream &thumbnails, fstream &csv_file);
 void send_system();
+void finish_worker();
 
 #endif
