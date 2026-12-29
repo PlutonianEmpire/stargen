@@ -502,6 +502,134 @@ SolStation. http://www.solstation.com/stars.htm
   Used for: nearby stars, along with Wikipedia and research papers
   that were not recorded.
 
+Metallicities of real stars
+---------------------------
+
+Soubiran, C., Brouillet, N. and Casamiquela, L. (2022). "Assessment of
+  [Fe/H] determinations for FGK stars in spectroscopic surveys". Astronomy &
+  Astrophysics 663, A4. doi:10.1051/0004-6361/202142409 arXiv:2112.07545
+  Used for: most of these stars.
+
+Soubiran, C. et al. (2024). "Gaia FGK benchmark stars: Fundamental Teff and
+  log g of the third version". Astronomy & Astrophysics 682, A145.
+  doi:10.1051/0004-6361/202347136 arXiv:2310.11302
+  Used for: Aldebaran and Procyon.
+
+Soubiran, C. et al. (2016). "The PASTEL catalogue: 2016 version". Astronomy
+  & Astrophysics 591, A118. doi:10.1051/0004-6361/201628497 arXiv:1605.07384
+  Used for: Canopus, and the values that Soubiran et al. (2022) averaged.
+
+Mann, A. W. et al. (2015). "How to Constrain Your M Dwarf: Measuring
+  Effective Temperature, Bolometric Luminosity, Mass, and Radius". The
+  Astrophysical Journal 804, 64. doi:10.1088/0004-637X/804/1/64
+  arXiv:1501.01635
+  Used for: red dwarfs.
+
+Neves, V. et al. (2014). "Metallicity of M dwarfs. IV. A high-precision
+  [Fe/H] and Teff technique from high-resolution optical spectra for M
+  dwarfs". Astronomy & Astrophysics 568, A121.
+  doi:10.1051/0004-6361/201424139 arXiv:1406.6127
+  Used for: red dwarfs.
+
+Rojas-Ayala, B. et al. (2012). "Metallicity and Temperature Indicators in M
+  Dwarf K-band Spectra: Testing New and Updated Calibrations with
+  Observations of 133 Solar Neighborhood M Dwarfs". The Astrophysical
+  Journal 748, 93. doi:10.1088/0004-637X/748/2/93 arXiv:1112.4567
+  Used for: red dwarfs.
+
+Schweitzer, A. et al. (2019). "The CARMENES search for exoplanets around M
+  dwarfs: Different roads to radii and masses of the target stars".
+  Astronomy & Astrophysics 625, A68. doi:10.1051/0004-6361/201834965
+  arXiv:1904.03231
+  Used for: red dwarfs.
+
+Kervella, P. et al. (2016). "The red dwarf pair GJ65 AB: inflated, spinning
+  twins of Proxima". Astronomy & Astrophysics 593, A127.
+  doi:10.1051/0004-6361/201628631 arXiv:1607.04351
+  Used for: Luyten 726-8 A and B.
+
+Rajpurohit, A. S. et al. (2012). "The very low mass multiple system LHS
+  1070. A testbed for model atmospheres for the lower end of the main
+  sequence". Astronomy & Astrophysics 545, A85.
+  doi:10.1051/0004-6361/201219029 arXiv:1208.0452
+  Used for: GJ 2005 A, B and C.
+
+Bonomo, A. S. et al. (2023). "Cold Jupiters and improved masses in 38 Kepler
+  and K2 small planet systems from 3661 HARPS-N radial velocities. No excess
+  of cold Jupiters in small planet systems". Astronomy & Astrophysics 677,
+  A33. doi:10.1051/0004-6361/202346211 arXiv:2304.05773
+  Used for: Kepler-22.
+
+Fulton, B. J. and Petigura, E. A. (2018). "The California-Kepler Survey.
+  VII. Precise Planet Radii Leveraging Gaia DR2 Reveal the Stellar Mass
+  Dependence of the Planet Radius Gap". The Astronomical Journal 156, 264.
+  doi:10.3847/1538-3881/aae828 arXiv:1805.01453
+  Used for: Kepler-11 and Kepler-174.
+
+Borucki, W. J. et al. (2013). "Kepler-62: A Five-Planet System with Planets
+  of 1.4 and 1.6 Earth Radii in the Habitable Zone". Science 340, 587-590.
+  doi:10.1126/science.1234702 arXiv:1304.7387
+  Used for: Kepler-62.
+
+Ballard, S. et al. (2013). "Exoplanet Characterization by Proxy: A
+  Transiting 2.15 R_Earth Planet near the Habitable Zone of the Late K Dwarf
+  Kepler-61". The Astrophysical Journal 773, 98.
+  doi:10.1088/0004-637X/773/2/98 arXiv:1304.6726
+  Used for: Kepler-61.
+
+Torres, G. et al. (2015). "Validation of 12 Small Kepler Transiting Planets
+  in the Habitable Zone". The Astrophysical Journal 800, 99.
+  doi:10.1088/0004-637X/800/2/99 arXiv:1501.01101
+  Used for: Kepler-186 and Kepler-296.
+
+Morton, T. D. et al. (2016). "False Positive Probabilities for All Kepler
+  Objects of Interest: 1284 Newly Validated Planets and 428 Likely False
+  Positives". The Astrophysical Journal 822, 86.
+  doi:10.3847/0004-637X/822/2/86 arXiv:1605.02825
+  Used for: Kepler-283 and Kepler-298.
+
+Erspamer, D. and North, P. (2003). "Automated spectroscopic abundances of A
+  and F-type stars using echelle spectrographs. II. Abundances of 140 A-F
+  stars from ELODIE and CORALIE". Astronomy & Astrophysics 398, 1121-1135.
+  doi:10.1051/0004-6361:20021711 arXiv:astro-ph/0210065
+  Used for: Altair and Beta Cassiopeiae.
+
+Holmberg, J., Nordstrom, B. and Andersen, J. (2009). "The Geneva-Copenhagen
+  survey of the solar neighbourhood. III. Improved distances, ages, and
+  kinematics". Astronomy & Astrophysics 501, 941-947.
+  doi:10.1051/0004-6361/200811191 arXiv:0811.3982
+  Used for: Iota Leonis.
+
+Bond, H. E. et al. (2017). "The Sirius System and Its Astrophysical Puzzles:
+  Hubble Space Telescope and Ground-based Astrometry". The Astrophysical
+  Journal 840, 70. doi:10.3847/1538-4357/aa6af8 arXiv:1703.10625
+  Used for: Sirius.
+
+Ochsenbein, F., Bauer, P. and Marcout, J. (2000). "The VizieR database of
+  astronomical catalogues". Astronomy and Astrophysics Supplement Series
+  143, 23-32. doi:10.1051/aas:2000169
+  Used for: looking up these values. This research has made use of the
+  VizieR catalogue access tool, CDS, Strasbourg, France (DOI:
+  10.26093/cds/vizier), through its copy at the Harvard-Smithsonian Center
+  for Astrophysics.
+
+Christiansen, J. L. et al. (2025). "The NASA Exoplanet Archive and Exoplanet
+  Follow-up Observing Program: Data, Tools, and Usage". The Planetary
+  Science Journal 6, 186. doi:10.3847/PSJ/ade3c2 arXiv:2506.03299
+  Used for: looking up these values. This research has made use of the NASA
+  Exoplanet Archive, which is operated by the California Institute of
+  Technology, under contract with the National Aeronautics and Space
+  Administration under the Exoplanet Exploration Program.
+
+Planets of real stars
+---------------------
+
+Anglada-Escude, G. et al. (2014). "Two planets around Kapteyn's star: a cold
+  and a temperate super-Earth orbiting the nearest halo red dwarf". Monthly
+  Notices of the Royal Astronomical Society: Letters 443, L89-L93.
+  doi:10.1093/mnrasl/slu076 arXiv:1406.0818
+  Used for: the mass of Kapteyn c.
+
 The Solar System
 ----------------
 
