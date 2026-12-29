@@ -41,7 +41,7 @@ using namespace std;
 /*              Measured: 0.015 to 0.035 through 29 +- 10 km (PMC12827049)  */
 /*   Enceladus  0.028 through 31 km of ice. Measured: up to 0.068 through   */
 /*              21 to 28 km (PMC12594170)                                   */
-/*   Mimas      0.18 through 5 km, which is too much: 20 to 30 km is likely */
+/*   Mimas      0.18 through 5 km of ice, too much: 20 to 30 km is likely   */
 /*                                                                          */
 /* The eccentricity is taken as it is. Tides also make orbits rounder, but  */
 /* that is up to the code that makes the orbits.                            */

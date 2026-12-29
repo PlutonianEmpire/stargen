@@ -194,7 +194,7 @@ Planets that SpaceEngine knows by the same name are replaced. -belts and -comets
 SpaceEngine makes up the gases.
 
 Some of what is in these files is estimated for SpaceEngine only, and isn't on StarGen's own pages: the heights
-of the landscape (Surface), up to three cloud layers, the wind speeds (Climate) and the heat from tides. Worlds
+of the landscape (Surface), up to three cloud layers and the wind speeds (Climate). Worlds
 get life only where they have a place for it (Marine, Terrestrial or Subglacial), and none if tides heat them
 with more than 2 W/m2, about as much as Io. The sources are in spaceengine.cpp.
 

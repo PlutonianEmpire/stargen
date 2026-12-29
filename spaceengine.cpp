@@ -938,13 +938,11 @@ static string atmosphere_model(planet *the_planet, string planet_class, long dou
 /*--------------------------------------------------------------------------*/
 /* Tides, surfaces, clouds and winds                                        */
 /*                                                                          */
-/* StarGen has none of these itself, so they are estimates, for SpaceEngine */
+/* StarGen has only the tides itself. The rest is estimated, for SpaceEngine */
 /* only. Sources:                                                           */
-/* - Tidal heat: constant time lag model with Love number 0.3 and a lag of  */
-/*   638 s, for low eccentricities, as in Heller and Barnes 2013            */
-/*   (arXiv:1209.5323). They mark 2 W/m2 (Io's) as a level that could make  */
-/*   a moon uninhabitable, and 295 W/m2 in all as a runaway greenhouse for  */
-/*   a moon of Earth's mass. For Io this gives 1.2 W/m2.                    */
+/* - Oceans boil away as a runaway greenhouse above 295 W/m2 in all, for a  */
+/*   moon of Earth's mass (Heller and Barnes 2013, arXiv:1209.5323). The    */
+/*   heat of tides comes from tides.cpp.                                    */
 /* - Heat and life: complex life at 0 to 50 C, Silva et al. 2017            */
 /*   (arXiv:1604.08864); any life up to 122 C, Clarke 2014 (International   */
 /*   Journal of Astrobiology 13, 141).                                      */
@@ -964,9 +962,6 @@ static string atmosphere_model(planet *the_planet, string planet_class, long dou
 /*--------------------------------------------------------------------------*/
 
 #define STEFAN_BOLTZMANN	5.670374E-8	/* W/(m2 K4) */
-#define TIDAL_LOVE_NUMBER	0.3
-#define TIDAL_TIME_LAG		638.0	/* seconds */
-#define MOST_TIDAL_HEAT		2.0	/* W/m2 that life can stand */
 #define RUNAWAY_FLUX		295.0	/* W/m2 that an ocean can stand */
 #define MOST_HEAT_FOR_ANIMALS	(FREEZING_POINT_OF_WATER + 50.0)
 #define MOST_HEAT_FOR_LIFE	(FREEZING_POINT_OF_WATER + 122.0)
@@ -1012,24 +1007,6 @@ static long double equilibrium_temp(planet *the_planet, sun &the_sun)
   return SUN_EQUILIBRIUM_TEMP_AT_1_AU * pow1_4(luminosity * absorbed) / sqrt(the_planet->getA());
 }
 
-// W/m2 through the surface. The primary is the planet of a moon, or NULL for a planet.
-static long double tidal_heat(planet *the_planet, planet *primary, sun &the_sun)
-{
-  const long double distance = (primary ? the_planet->getMoonA() : the_planet->getA()) * KM_PER_AU * 1000.0L;
-  const long double eccentricity = primary ? the_planet->getMoonE() : the_planet->getE();
-  const long double mass = (primary ? primary->getMass() : the_sun.getMass()) * SOLAR_MASS_IN_KILOGRAMS;
-  const long double radius = the_planet->getRadius() * 1000.0L;
-  if (is_gas_planet(the_planet) || !(distance > 0) || !(mass > 0) || !(radius > 0))
-  {
-    return 0;
-  }
-  const long double gravity = GRAV_CONSTANT / 1000.0L;	// SI units
-  const long double motion_squared = gravity * mass / pow(distance, 3.0L);
-  const long double power = 10.5L * TIDAL_LOVE_NUMBER * TIDAL_TIME_LAG * gravity * pow(mass * eccentricity, 2.0L) * pow(radius, 5.0L)
-    * motion_squared / pow(distance, 6.0L);
-  return power / (4.0L * PI * radius * radius);
-}
-
 static long double pressure_in_atmospheres(planet *the_planet)
 {
   return the_planet->getSurfPressure() / EARTH_SURF_PRES_IN_MILLIBARS;
@@ -1042,7 +1019,7 @@ static bool has_ocean(planet *the_planet, sun &the_sun, long double tides)
   {
     return false;
   }
-  return tides <= MOST_TIDAL_HEAT || tides + (STEFAN_BOLTZMANN * pow(equilibrium_temp(the_planet, the_sun), 4.0L)) <= RUNAWAY_FLUX;
+  return !is_too_volcanic(the_planet) || tides + (STEFAN_BOLTZMANN * pow(equilibrium_temp(the_planet, the_sun), 4.0L)) <= RUNAWAY_FLUX;
 }
 
 // m/s2
@@ -1272,13 +1249,13 @@ static string temperature_profile(planet *the_planet, sun &the_sun, string model
   return model == "Thick" ? "" : model;
 }
 
-static void describe_climate(planet *the_planet, sun &the_sun, string model, long double tides)
+static void describe_climate(planet *the_planet, sun &the_sun, string model)
 {
   const string profile = temperature_profile(the_planet, the_sun, model);
   open_block("Climate");
   spaceengine_value("GlobalWindSpeed", rounded(wind_speed(the_planet, the_sun), 0.01L), 2, "m/s, estimated");
-  // StarGen's temperatures don't know of tides, and SpaceEngine's do
-  if (!is_gas_planet(the_planet) && the_planet->getMinTemp() > 0 && the_planet->getMaxTemp() >= the_planet->getMinTemp() && tides <= MOST_TIDAL_HEAT)
+  // SpaceEngine adds the heat of tides itself, so it must not get temperatures that already have it
+  if (!is_gas_planet(the_planet) && the_planet->getMinTemp() > 0 && the_planet->getMaxTemp() >= the_planet->getMinTemp() && !has_noticeable_tides(the_planet))
   {
     spaceengine_value("MinSurfaceTemp", rounded(the_planet->getMinTemp(), 0.01L), 2, "Kelvin");
     spaceengine_value("MaxSurfaceTemp", rounded(the_planet->getMaxTemp(), 0.01L), 2, "Kelvin");
@@ -1290,9 +1267,10 @@ static void describe_climate(planet *the_planet, sun &the_sun, string model, lon
   close_block();
 }
 
+// Without the warmth from tides, which SpaceEngine adds itself
 static long double greenhouse_warming(planet *the_planet, sun &the_sun)
 {
-  return max(the_planet->getSurfTemp() - equilibrium_temp(the_planet, the_sun), 0.0L);
+  return max(the_planet->getSurfTemp() - warm_by_tides(the_planet, equilibrium_temp(the_planet, the_sun)), 0.0L);
 }
 
 static void describe_ocean(planet *the_planet, const relief &ground)
@@ -1318,7 +1296,7 @@ static void describe_ocean(planet *the_planet, const relief &ground)
   close_block();
 }
 
-static void describe_air(planet *the_planet, sun &the_sun, string planet_class, long double tides)
+static void describe_air(planet *the_planet, sun &the_sun, string planet_class)
 {
   const long double pressure = the_planet->getSurfPressure() / EARTH_SURF_PRES_IN_MILLIBARS;
   const bool gas_planet = is_gas_planet(the_planet);
@@ -1343,22 +1321,23 @@ static void describe_air(planet *the_planet, sun &the_sun, string planet_class, 
   }
   describe_gases(the_planet);
   close_block();
-  describe_climate(the_planet, the_sun, model, tides);
+  describe_climate(the_planet, the_sun, model);
 }
 
 // Air that people can breathe needs plants to make its oxygen. Nothing is said if the gases aren't known.
 // SpaceEngine's domains are Subglacial, Marine, Terrestrial and Aerial. Empty if there is nowhere to live.
-static string life_domains(planet *the_planet, bool ocean, long double tides)
+static string life_domains(planet *the_planet, bool ocean)
 {
   const long double ice = min(max(the_planet->getIceCover(), 0.0L), 1.0L);
   const long double land = 1.0L - ice - (ocean ? min(the_planet->getHydrosphere(), 1.0L) : 0.0L);
   const bool thaws = the_planet->getMaxTemp() >= FREEZING_POINT_OF_WATER;
   string domains;
-  if (tides > MOST_TIDAL_HEAT || the_planet->getSurfTemp() > MOST_HEAT_FOR_LIFE)
+  if (is_too_volcanic(the_planet) || the_planet->getSurfTemp() > MOST_HEAT_FOR_LIFE)
   {
     return "";
   }
-  if (ice >= 0.5 && !ocean)
+  // Seas that froze over count too, on worlds without so much ice inside that StarGen looks for an ocean there
+  if (the_planet->getIceShell() > 0 || (ice >= 0.5 && !ocean && the_planet->getImf() <= 0))
   {
     domains = "Subglacial";
   }
@@ -1373,10 +1352,10 @@ static string life_domains(planet *the_planet, bool ocean, long double tides)
   return domains;
 }
 
-static void describe_life(planet *the_planet, bool ocean, long double tides)
+static void describe_life(planet *the_planet, bool ocean)
 {
   const bool breathable = the_planet->getNumGases() > 0 && !is_gas_planet(the_planet) && breathability(the_planet) == BREATHABLE;
-  const string domains = breathable ? life_domains(the_planet, ocean, tides) : "";
+  const string domains = breathable ? life_domains(the_planet, ocean) : "";
   if (!domains.empty())
   {
     const bool simple = domains == "Subglacial" || the_planet->getSurfTemp() > MOST_HEAT_FOR_ANIMALS;
@@ -1531,7 +1510,7 @@ static void describe_world(planet *the_planet, string parent, sun &the_sun, plan
   const string planet_class = class_of(the_planet, inside);
   const world_albedos albedos = get_albedos(the_planet);
   const string color = color_of(the_planet);
-  const long double tides = tidal_heat(the_planet, primary, the_sun);
+  const long double tides = the_planet->getTidalHeat();
   const bool ocean = has_ocean(the_planet, the_sun, tides);
   
   cout << kind_of(the_planet, is_moon) << " \"" << world_name(the_planet) << "\" {" << endl;
@@ -1554,19 +1533,15 @@ static void describe_world(planet *the_planet, string parent, sun &the_sun, plan
     spaceengine_setting("Color", color);
   }
   describe_facts(the_planet);
-  if (tides >= 0.01)
-  {
-    fact("Heat from tides", toString(rounded(tides, 0.01L)), "W/m2, estimated");
-  }
   describe_interior(inside);
-  describe_life(the_planet, ocean, tides);
+  describe_life(the_planet, ocean);
   if (!is_gas_planet(the_planet))
   {
     const relief ground = relief_of(the_planet, inside, ocean, tides);
     describe_surface(ground);
     describe_ocean(the_planet, ground);
   }
-  describe_air(the_planet, the_sun, planet_class, tides);
+  describe_air(the_planet, the_sun, planet_class);
   describe_rings(the_planet);
   spaceengine_setting("NoCometTail", "true");
   describe_orbit(the_planet, the_sun, is_moon);
