@@ -1507,7 +1507,7 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
     the_file << "<td rowspan=2 valign=top>" << toString(celsius - EARTH_AVERAGE_CELSIUS) << "&deg; C Earth temperature";
     the_file << "<br>" << toString((celsius - EARTH_AVERAGE_CELSIUS) * 1.8) << "&deg; F Earth temperature";
     
-    the_file << "<br>" << toString(the_planet->getGreenhsRise()) << "&deg; C greenhouse effect";
+    the_file << "<br><br>" << toString(the_planet->getGreenhsRise()) << "&deg; C greenhouse effect";
     the_file << "<br>" << toString(the_planet->getGreenhsRise() * 1.8) << "&deg; F greenhouse effect";
     
     if (the_planet->getGreenhouseEffect() && the_planet->getSurfPressure() > 0.0)
