@@ -1,4 +1,5 @@
 #include "display.h"
+#include "albedo.h"
 #include <cmath>
 #include <iomanip>
 #include <iostream>
@@ -10,23 +11,66 @@
 #include "const.h"
 #include "elements.h"
 #include "enviro.h"
+#include "names.h"
 #include "rings.h"
 #include "stargen.h"
 #include "utils.h"
 
 using namespace std;
 
+static string pair_description(const wide_pair &pair);
+static sun star_of(planet *innermost_planet);
+static string why_no_planets(sun &the_sun);
+
 #define RING_PICTURE_HEIGHT 0.3	// of its width, in ref/Rings-*.png
+
+// The star of these planets. If it has none, it is the star that is being shown.
+static sun star_of(planet *innermost_planet)
+{
+  return innermost_planet != NULL ? innermost_planet->getTheSun() : the_sun_clone;
+}
+
+static string why_no_planets(sun &the_sun)
+{
+  if (the_sun.getWidePair().disk_lost)
+  {
+    return "No planets formed here, because the companion star is so close that this star lost its disk of gas and dust too early.";
+  }
+  return "No planets formed here.";
+}
+
+// Such as "Companion star: Foo B, 100 AU away, with an orbital eccentricity of 0.5"
+static string pair_description(const wide_pair &pair)
+{
+  stringstream ss;
+  ss << "Companion star: ";
+  if (!pair.companion.empty())
+  {
+    ss << pair.companion << ", ";
+  }
+  ss << toString(pair.distance) << " AU away, with an orbital eccentricity of " << toString(pair.eccentricity);
+  if (!pair.no_planets.empty())
+  {
+    ss << ". No planets are made for it here, because " << pair.no_planets;
+  }
+  return ss.str();
+}
 
 void text_describe_system(planet* innermost_planet, bool do_gases, long int seed, bool do_moons)
 {
   do_gases = (flags_arg_clone & fDoGases) != 0;
   planet *the_planet;
-  sun the_sun = innermost_planet->getTheSun();
+  sun the_sun = star_of(innermost_planet);
   int counter;
   
   cout << "Stargen - V" << stargen_revision << "; seed=" << seed << endl;
   cout << "                          SYSTEM  CHARACTERISTICS" << endl;
+  if (the_sun.getWidePair().known)
+  {
+    cout << "Star: " << the_sun.getName() << endl;
+    cout << pair_description(the_sun.getWidePair()) << endl;
+    cout << "Farthest stable orbit: " << toString(the_sun.getWidePair().stable_limit) << " AU" << endl;
+  }
   if (!the_sun.getIsCircumbinary())
   {
     cout << "Stellar mass: " << toString(the_sun.getMass()) << " solar masses" << endl;
@@ -49,15 +93,20 @@ void text_describe_system(planet* innermost_planet, bool do_gases, long int seed
   cout << "Habitable zone: " << toString(min_r_ecosphere) << " AU to " << toString(max_r_ecosphere) << " AU (middle at " << toString(AVE(min_r_ecosphere, max_r_ecosphere)) << " AU)" << endl;
   cout << "Earth-like distance: " << toString(habitable_zone_distance(the_sun, EARTH_LIKE, 1.0)) << " AU" << endl;
   cout << endl;
+  if (innermost_planet == NULL)
+  {
+    cout << why_no_planets(the_sun) << endl << endl << endl << endl;
+    return;
+  }
   cout << "Planets present at:" << endl;
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
   {
-    cout << counter << "\t" << toString(the_planet->getA()) << " AU\t" << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) << " EM\t" << (((the_planet->getGreenhouseEffect()) && (the_planet->getSurfPressure() > 0.0)) ? '+' : ((the_planet->getHydrosphere() > .05) && (the_planet->getHydrosphere() < 0.8)) ? '*' : ((the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) > .1) ? 'o' : '.') << endl;
+    cout << left << setw(12) << the_planet->getLabel() << right << toString(the_planet->getA()) << " AU\t" << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) << " EM\t" << (((the_planet->getGreenhouseEffect()) && (the_planet->getSurfPressure() > 0.0)) ? '+' : ((the_planet->getHydrosphere() > .05) && (the_planet->getHydrosphere() < 0.8)) ? '*' : ((the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) > .1) ? 'o' : '.') << endl;
   }
   cout << endl << endl << endl;
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
   {
-    cout << "Planet " << counter;
+    cout << "Planet " << world_title(the_planet);
     if (is_gas_planet(the_planet))
     {
       cout << "\t*gas giant*";
@@ -114,10 +163,9 @@ void csv_describe_system(fstream& the_file, planet* innermost_planet, bool do_ga
 {
   do_gases = (flags_arg_clone & fDoGases) != 0;
   planet *the_planet;
-  sun the_sun = innermost_planet->getTheSun();
+  sun the_sun = star_of(innermost_planet);
   int counter;
   stringstream ss;
-  string id;
   planet *moon;
   int moons;
   
@@ -131,21 +179,15 @@ void csv_describe_system(fstream& the_file, planet* innermost_planet, bool do_ga
     the_file << "'Seed', 'Star Name', 'Luminosity of Primary', 'Mass of Primary', 'Temperature of Primary', 'Spectral Type of Primary', 'Luminosity of Secondary', 'Mass of Secondary', 'Temperature of Secondary', 'Spectral Type of Secondary', 'Seperation', 'Eccentricity', 'Combined Temperature', 'Primary's Total Time on Main Sequence', 'Age', 'Earth-like Distance', 'Metallicity'\n";
     the_file << seed << ", '" << the_sun.getName() << "', " << toString(the_sun.getLuminosity()) << ", " << toString(the_sun.getMass()) << ", " << toString(the_sun.getEffTemp()) << ", '" << the_sun.getSpecType() << "', " << toString(the_sun.getSecondaryLuminosity()) << ", " << toString(the_sun.getSecondaryMass()) << ", " << toString(the_sun.getSecondaryEffTemp()) << ", '" << the_sun.getSecondarySpecType() << "', " << toString(the_sun.getSeperation()) << ", " << toString(the_sun.getEccentricity()) << ", " << toString(the_sun.getCombinedEffTemp()) << ", " << toString(the_sun.getLife()) << ", " << toString(the_sun.getAge()) << ", " << toString(the_sun.getREcosphere(1.0)) << ", " << (the_sun.hasMetallicity() ? toString(the_sun.getMetallicity()) : "") << "\n";
   }
-  the_file << "'Planet #', 'Distance', 'Eccentricity', 'Inclination', 'Longitude of the Ascending Node', 'Longitude of the Pericenter', 'Mean Longitude', 'Axial Tilt', 'Ice Mass Fraction', 'Rock Mass Fraction', 'Carbon Mass Fraction', 'Total Mass', 'Is Gas Giant', 'Dust Mass', 'Gas Mass', 'Radius of Core', 'Total Radius', 'Orbit Zone', 'Density', 'Orbit Period', 'Rotation Period', 'Has Spin Orbit Resonance', 'Escape Velocity', 'Surface Acceleration', 'Surface Gravity', 'RMS Velocity', 'Minimum Molecular Weight', 'Volatile Gas Inventory', 'Surface Pressure', 'Greenhouse Effect', 'Boiling Point', 'Albedo', 'Exospheric Temperature', 'Estimated Temperature', 'Estimated Terran Temperature', 'Surface Temperature', 'Greenhouse Rise', 'High Temperature', 'Low Temperature', 'Maximum Temperature', 'Minimum Temperature', 'Hydrosphere', 'Cloud Cover', 'Ice Cover', 'Atmosphere', 'Type', 'Minor Moons', 'Rings', 'Inner Edge of Rings', 'Outer Edge of Rings', 'Optical Depth of Rings'\n";
+  the_file << "'Name', 'Distance', 'Eccentricity', 'Inclination', 'Longitude of the Ascending Node', 'Longitude of the Pericenter', 'Mean Longitude', 'Axial Tilt', 'Ice Mass Fraction', 'Rock Mass Fraction', 'Carbon Mass Fraction', 'Total Mass', 'Is Gas Giant', 'Dust Mass', 'Gas Mass', 'Radius of Core', 'Total Radius', 'Orbit Zone', 'Density', 'Orbit Period', 'Rotation Period', 'Has Spin Orbit Resonance', 'Escape Velocity', 'Surface Acceleration', 'Surface Gravity', 'RMS Velocity', 'Minimum Molecular Weight', 'Volatile Gas Inventory', 'Surface Pressure', 'Greenhouse Effect', 'Boiling Point', 'Albedo', 'Exospheric Temperature', 'Estimated Temperature', 'Estimated Terran Temperature', 'Surface Temperature', 'Greenhouse Rise', 'High Temperature', 'Low Temperature', 'Maximum Temperature', 'Minimum Temperature', 'Hydrosphere', 'Cloud Cover', 'Ice Cover', 'Atmosphere', 'Type', 'Minor Moons', 'Rings', 'Inner Edge of Rings', 'Outer Edge of Rings', 'Optical Depth of Rings'\n";
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
   {
-    ss << the_sun.getName() << " " << counter;
-    id = ss.str();
-    ss.str("");
-    csv_row(the_file, the_planet, do_gases, false, id, ss);
+    csv_row(the_file, the_planet, do_gases, false, world_title(the_planet), ss);
     if (do_moons)
     {
       for (moon = the_planet->first_moon, moons = 1; moon != NULL; moon = moon->next_planet, moons++)
       {
-	ss << the_sun.getName() << " " << counter << "." << moons;
-	id = ss.str();
-	ss.str("");
-	csv_row(the_file, moon, do_gases, true, id, ss);
+	csv_row(the_file, moon, do_gases, true, world_title(moon), ss);
       }
     }
   }
@@ -331,6 +373,11 @@ void create_svg_file(planet* innermost_planet, string path, string file_name, st
   string the_file_spec;
   stringstream ss;
   
+  if (innermost_planet == NULL)
+  {
+    return;
+  }
+  
   ss.str("");
   ss << path << file_name << svg_ext;
   the_file_spec = ss.str();
@@ -391,7 +438,7 @@ void create_svg_file(planet* innermost_planet, string path, string file_name, st
     output << "     xmlns='http://www.w3.org/2000/svg'\n";
     output << "     viewBox='-" << margin << " -" << margin << " " << (max_x + (margin * 2.0)) << " " << (max_y + (margin * 2.0)) << "' >\n";
     output << "\n";
-    output << "<title>" << innermost_planet->getTheSun().getName() << "</title>\n";
+    output << "<title>" << star_of(innermost_planet).getName() << "</title>\n";
     output << "<desc>Created by: " << prognam << " - " << stargen_revision << "</desc>\n";
     output << "\n";
     output << "<g stroke='black' stroke-width='1'>\n";
@@ -421,11 +468,11 @@ void create_svg_file(planet* innermost_planet, string path, string file_name, st
     
     output << "</g>\n\n";
     
-    sun the_sun = innermost_planet->getTheSun();
+    sun the_sun = star_of(innermost_planet);
     long double min_r_ecosphere = habitable_zone_distance(the_sun, RECENT_VENUS, 1.0);
     long double max_r_ecosphere = habitable_zone_distance(the_sun, EARLY_MARS, 1.0);
     
-    output << "<line x1='" << ((offset + mult) + (log10(innermost_planet->getTheSun().getREcosphere(1.0)) * mult)) << "' y1='" << ((max_y - margin) - 5) << "' x2='" << ((offset + mult) + (log10(innermost_planet->getTheSun().getREcosphere(1.0)) * mult)) << "' y2='" << ((max_y - margin) + 5) << "' stroke='blue' stroke-width='1' />\n";
+    output << "<line x1='" << ((offset + mult) + (log10(star_of(innermost_planet).getREcosphere(1.0)) * mult)) << "' y1='" << ((max_y - margin) - 5) << "' x2='" << ((offset + mult) + (log10(star_of(innermost_planet).getREcosphere(1.0)) * mult)) << "' y2='" << ((max_y - margin) + 5) << "' stroke='blue' stroke-width='1' />\n";
     
     output << "<line x1='" << ((offset + mult) + (log10(min_r_ecosphere) * mult)) << "' y1='" << (max_y - margin) << "' x2='" << ((offset + mult) + (log10(max_r_ecosphere) * mult)) << "' y2='" << (max_y - margin) << "' stroke='#66c' stroke-width='10' stroke-opacity='0.5' />\n";
     
@@ -583,7 +630,7 @@ void print_description(fstream& the_file, string opening, planet* the_planet, st
     lprint(the_file, first, "Long Day");
   }
   
-  if (the_planet->getMoonA() == 0 && calcLambda(the_planet->getA(), the_planet->getMass()) < 1.0 && the_planet->getType() != tAsteroids)
+  if (the_planet->getMoonA() == 0 && get_body_class(the_planet) == bcDwarfPlanet)
   {
     lprint(the_file, first, "Dwarf planet");
   }
@@ -963,10 +1010,21 @@ void html_star_details_helper(fstream& the_file, const string &header, long doub
   the_file << "\t<td>" << toString(age / 1.0E9) << " billion years<br>(" << toString((life - age) / 1.0E9) << " billion left on main sequence)<br></td></tr>";
 }
 
+// For text between single quotes in a tag, such as the title of a link
+static string html_quote(string text)
+{
+  for (size_t i = text.find('\''); i != string::npos; i = text.find('\'', i))
+  {
+    text.replace(i, 1, "&#39;");
+  }
+  return text;
+}
+
 void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_name, string url_path, string system_url, string svg_url, string file_name, bool details, bool terrestrials, bool int_link, bool do_moons, int graphic_format, bool do_gases)
 {
   planet *the_planet;
-  sun the_sun = innermost_planet->getTheSun();
+  sun the_sun = star_of(innermost_planet);
+  const string letter = the_sun.getWidePair().letter;	// tells the planets of two stars on one page apart
   int counter;
   int planet_count = 0;
   bool terrestrials_seen = false;
@@ -992,11 +1050,12 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   
   for (the_planet = innermost_planet; the_planet != NULL; the_planet = the_planet->next_planet)
   {
-    if (the_planet->getType() == tAsteroids)
+    body_class kind = get_body_class(the_planet);
+    if (kind == bcAsteroid)
     {
       asteroid_belt_count++;
     }
-    else if (calcLambda(the_planet->getA(), the_planet->getMass()) < 1.0)
+    else if (kind == bcDwarfPlanet)
     {
       dwarf_planet_count++;
     }
@@ -1017,6 +1076,10 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   the_file << "<p>\n\n";
   the_file << "<table border=3 cellspacing=2 cellpadding=2 align=center ";
   the_file << "bgcolor='" << BGTABLE << "' width='90%'>\n";
+  if (details && !letter.empty())
+  {
+    the_file << "<colgroup><col width='33%'><col width='67%'></colgroup>\n";	// so that the tables of both stars line up
+  }
   the_file << "<tr><th colspan=2 bgcolor='" << BGTABLE << "' align=center>\n";
   the_file << "\t<font size='+2' color='" << TXTABLE << "'>";
   
@@ -1032,7 +1095,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   the_file << "</font></th></tr>\n";
   the_file << "<tr bgcolor='" << BGTABLE << "'><td colspan=2>\n";
   
-  if (graphic_format == gfSVG)
+  if (graphic_format == gfSVG && innermost_planet != NULL)
   {
     the_file << "<object data='" << svg_url << "' type='image/svg+xml'\n";
     the_file << "        width='100%' height='100%' border=1 style='background-color:white;'>\n";
@@ -1058,9 +1121,12 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   {
     belt_counts << asteroid_belt_count << " Asteroid Belts";
   }
-  the_file << "<tr><td colspan=" << (object_count + belts.size() + 2) << " bgcolor='" << BGHEADER << "' align=center>\n";
+  the_file << "<tr><td colspan=" << (innermost_planet != NULL ? object_count + belts.size() + 2 : 3) << " bgcolor='" << BGHEADER << "' align=center>\n";
   the_file << "\t<font size='+1'  color='" << TXHEADER << "'><b>" << planet_count << " Planets,</b> <b>" << dwarf_planet_count << " Dwarf Planets,</b> <b>" << belt_counts.str() << "</b>, <b>" << moon_count << " Moons</b></font>\n";
-  the_file << "\t(<font size='-1' color='" << TXHEADER << "'>size proportional to Sqrt(Radius)</font>)\n";
+  if (innermost_planet != NULL)
+  {
+    the_file << "\t(<font size='-1' color='" << TXHEADER << "'>size proportional to Sqrt(Radius)</font>)\n";
+  }
   the_file << "</td></tr>\n";
   the_file << "<tr valign=middle bgcolor='" << BGSPACE << "'>\n";
   the_file << "<td bgcolor='" << BGSPACE << "'><img alt='Sun' src='" << url_path << "ref/Sun.gif' ";
@@ -1116,7 +1182,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
     }
     info = ss.str();
     
-    the_file << "\t<td bgcolor='" << BGSPACE << "' align=center><a href='" << (int_link ? "" : system_url) << "#" << counter << "' title='#" << counter << " - " << info << "'>";
+    the_file << "\t<td bgcolor='" << BGSPACE << "' align=center><a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "' title='" << html_quote(world_title(the_planet)) << " - " << info << "'>";
     html_planet_image(the_planet, ppixels, false, ptype, url_path, the_file);
     the_file << "</a>";
     
@@ -1168,7 +1234,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
 	ss << " Zone = " << moon->getOrbitZone();
 	info = ss.str();
 	
-	the_file << "\n\t\t<br><a href='" << (int_link ? "" : system_url) << "#" << counter << "." << moons << "' title='#" << counter << "." << moons << " - " << info << "'>";
+	the_file << "\n\t\t<br><a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "." << moons << "' title='" << html_quote(world_title(moon)) << " - " << info << "'>";
 	the_file << "<img alt='" << mtype << "' src='" << url_path << "ref/" << image_type_string(moon) << "Planet.gif' width=" << mpixels << " height=" << mpixels << " border=0>";
 	the_file << "</a>";
 	
@@ -1194,11 +1260,15 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   {
     html_belt_thumbnail(belts[next_belt], url_path, belt_page, the_file);
   }
+  if (innermost_planet == NULL)
+  {
+    the_file << "\t<td bgcolor='" << BGSPACE << "' align=center width='100%'><font color='" << TXSPACE << "'>" << why_no_planets(the_sun) << "</font></td>\n";
+  }
   the_file << "<td bgcolor='" << BGSPACE << "' align=right valign=bottom>";
   the_file << "<a href='" << url_path << "ref/Key.html'><font size='-3' color='" << TXSPACE << "'>See<br>Key</font></a></td>\n";
   the_file << "</tr></table>\n";
   
-  if (graphic_format == gfSVG)
+  if (graphic_format == gfSVG && innermost_planet != NULL)
   {
     the_file << "</object>\n";
   }
@@ -1215,8 +1285,8 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
     {
       if (is_habitable_jovian(the_planet) || is_terrestrial(the_planet) || is_potentialy_habitable(the_planet))
       {
-	the_file << "\n\t<tr><td align=right width='5%'>";
-	the_file << "<a href='" << (int_link ? "" : system_url) << "#" << counter << "'><small>#" << counter << "</small></a>";
+	the_file << "\n\t<tr><td align=right width='5%' nowrap>";
+	the_file << "<a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "'><small>" << the_planet->getLabel() << "</small></a>";
 	the_file << "</td>\n\t\t<td><small>" << type_string(the_planet) << ": </small>";
 	
 	print_description(the_file, "", the_planet, "");
@@ -1230,8 +1300,8 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
 	{
 	  if (is_habitable_jovian(moon) || is_terrestrial(moon) || is_potentialy_habitable(moon))
 	  {
-	    the_file << "\n\t<tr><td align=right width='5%'>";
-	    the_file << "<a href='" << (int_link ? "" : system_url) << "#" << counter << "." << moons << "'><small>#" << counter << "." << moons << "</small></a>";
+	    the_file << "\n\t<tr><td align=right width='5%' nowrap>";
+	    the_file << "<a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "." << moons << "'><small>" << moon->getLabel() << "</small></a>";
 	    the_file << "</td>\n\t\t<td><small>" << type_string(moon) << ": </small>";
 	    
 	    print_description(the_file, "", moon, "");
@@ -1265,6 +1335,31 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
       the_file << "\t<td>" << toString(the_sun.getSeperation()) << " AU</td></tr>";
       the_file << "<tr><td>Eccentricity</td>\n";
       the_file << "\t<td>" << toString(the_sun.getEccentricity()) << " AU</td></tr>";
+    }
+    if (the_sun.getWidePair().known)
+    {
+      const wide_pair &pair = the_sun.getWidePair();
+      the_file << "<tr><td colspan=2 bgcolor='" << BGHEADER << "' align=center>";
+      the_file << "<font size='+1' color='" << TXHEADER << "'><b>Companion Star</b></font>";
+      the_file << "</td></tr>\n";
+      if (!pair.companion.empty())
+      {
+	the_file << "<tr><td>Name</td>\n";
+	the_file << "\t<td>" << pair.companion << "</td></tr>\n";
+      }
+      the_file << "<tr><td>Average Distance</td>\n";
+      the_file << "\t<td>" << toString(pair.distance) << " AU</td></tr>\n";
+      the_file << "<tr><td>Closest Distance</td>\n";
+      the_file << "\t<td>" << toString(pair.distance * (1.0 - pair.eccentricity)) << " AU</td></tr>\n";
+      the_file << "<tr><td>Eccentricity</td>\n";
+      the_file << "\t<td>" << toString(pair.eccentricity) << "</td></tr>\n";
+      the_file << "<tr><td>Farthest Stable Orbit for Planets</td>\n";
+      the_file << "\t<td>" << toString(pair.stable_limit) << " AU</td></tr>\n";
+      if (!pair.no_planets.empty())
+      {
+	the_file << "<tr><td>Planets of the Companion</td>\n";
+	the_file << "\t<td>None are made here, because " << pair.no_planets << "</td></tr>\n";
+      }
     }
     the_file << "<tr><td colspan=2 bgcolor='" << BGHEADER << "' align=center>";
     the_file << "<font size='+1' color='" << TXHEADER << "'><b>Habitable Zone Characteristics</b></font>";
@@ -1405,12 +1500,18 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
   
   do_gases = (flags_arg_clone & fDoGases) != 0;
   
-  ss << counter;
+  ss << the_planet->getTheSun().getWidePair().letter << counter;
   if (moons > 0)
   {
     ss << "." << moons;
   }
   planet_id = ss.str();
+  
+  string world_heading = (moons == 0) ? "Planet" : "Moon";
+  if (world_title(the_planet) != world_heading) // Earth's moon is just called the Moon
+  {
+    world_heading += " " + world_title(the_planet);
+  }
   
   the_file << "<p>\n<a name='" << planet_id << "'></a><table border=3 cellspacing=2 cellpadding=2 align=center ";
   // fixed columns, so that the tables of all planets line up
@@ -1419,7 +1520,7 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
   the_file << "<colgroup span=1 width='38%' align=left valign=middle>\n";
   the_file << "<colgroup span=1 width='45%' align=left valign=middle>\n";
   the_file << "<tr><th colspan=3 bgcolor='" << BGHEADER << "' align=center>\n";
-  the_file << "<font size='+2' color='" << TXHEADER << "'>" << ((moons == 0) ? "Planet" : "Moon") << " #" << planet_id << " Statistics</font></th></tr>\n";
+  the_file << "<font size='+2' color='" << TXHEADER << "'>" << world_heading << " Statistics</font></th></tr>\n";
   
   the_file << "<tr><th>Planet type</th>";
   the_file << "<td colspan=2><img alt='" << typeString << "' src='" << url_path << "ref/" << image_type_string(the_planet) << ".gif' align=middle width=20 height=20>" << typeString;
@@ -1711,19 +1812,25 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
   do_gases = (flags_arg_clone & fDoGases) != 0;
   planet *the_planet;
   int counter;
+  const string letter = star_of(innermost_planet).getWidePair().letter;
   planet *moon;
   int moons;
   string typeString;
   const vector<belt> &belts = get_belts(innermost_planet);
   size_t next_belt = 0;
   
+  if (innermost_planet == NULL)
+  {
+    return;	// html_thumbnails() already said that there are none
+  }
+  
   // Planets and moons each have a column for their icons, as narrow as the icons.
   const string icon_cell = "<td width=1 style='padding:0'>";
   the_file << "\n<table border=3 cellspacing=2 cellpadding=2 align=center bgcolor='" << BGTABLE << "' width='90%'>\n";
   the_file << "<tr><th colspan=8 bgcolor='" << BGHEADER << "' align=center>\n";
-  the_file << "<font size='+2' color='" << TXHEADER << "'>Planetary Overview</font></th></tr>\n\n";
+  the_file << "<font size='+2' color='" << TXHEADER << "'>Planetary Overview" << (letter.empty() ? "" : " of " + star_of(innermost_planet).getName()) << "</font></th></tr>\n\n";
   the_file << "<tr align=center>\n";
-  the_file << "\t<th>#</th><th colspan=4>Type</th><th>Dist.</th><th>Mass</th><th>Radius</th>\n";
+  the_file << "\t<th>Name</th><th colspan=4>Type</th><th>Dist.</th><th>Mass</th><th>Radius</th>\n";
   the_file << "</tr>\n";
   
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
@@ -1734,7 +1841,7 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
     }
     typeString = type_string(the_planet);
     
-    the_file << "<tr align=right>\n\t<td><a href='#" << counter << "'>" << counter << "</a></td>\n\t" << icon_cell << "<img alt='" << typeString << "' src='" << url_path << "ref/" << image_type_string(the_planet) << ".gif' width=20 height=20 style='display:block'></td>\n\t<td colspan=3>" << typeString << "</td>\n\t<td>" << toString(the_planet->getA(), 4) << "  AU</td>\n\t<td>" << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES, 4) << " EM</td>\n\t<td>" << toString(convert_km_to_eu(the_planet->getRadius()), 4) << " ER";
+    the_file << "<tr align=right>\n\t<td nowrap><a href='#" << letter << counter << "'>" << the_planet->getLabel() << "</a></td>\n\t" << icon_cell << "<img alt='" << typeString << "' src='" << url_path << "ref/" << image_type_string(the_planet) << ".gif' width=20 height=20 style='display:block'></td>\n\t<td colspan=3>" << typeString << "</td>\n\t<td>" << toString(the_planet->getA(), 4) << "  AU</td>\n\t<td>" << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES, 4) << " EM</td>\n\t<td>" << toString(convert_km_to_eu(the_planet->getRadius()), 4) << " ER";
     if (is_gas_planet(the_planet))
     {
       the_file << " (" << toString(the_planet->getRadius() / KM_JUPITER_RADIUS, 4) << " JR)";
@@ -1749,7 +1856,7 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
 	
 	the_file << "<tr align=right>\n";
 	the_file << "\t<td colspan=2></td>\n";
-	the_file << "\t<td align=center width=1><a href='#" << counter << "." << moons << "'>" << counter << "." << moons << "</a></td>\n";
+	the_file << "\t<td align=center width=1 nowrap><a href='#" << letter << counter << "." << moons << "'>" << moon->getLabel() << "</a></td>\n";
 	the_file << "\t" << icon_cell << "<img alt='" << typeString << "' src='" << url_path << "ref/" << image_type_string(moon) << ".gif' width=20 height=20 style='display:block'></td>\n";
 	the_file << "\t<td>" << typeString << "</td>\n";
 	the_file << "\t<td>" << toString(moon->getMoonA() * KM_PER_AU, 4) << " km</td>\n";
@@ -1784,21 +1891,23 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
   }
   for (size_t i = 0; i < belts.size(); i++)
   {
-    html_describe_belt(belts[i], innermost_planet->getTheSun(), url_path, the_file);
+    sun the_sun = star_of(innermost_planet);
+    html_describe_belt(belts[i], the_sun, url_path, the_file);
   }
 }
 
 void celestia_describe_system(planet* innermost_planet, string designation, string system_name, long int seed, long double inc, long double an, bool do_moons)
 {
   planet *the_planet, *moon;
-  sun the_sun = innermost_planet->getTheSun();
-  int counter, moons;
+  sun the_sun = star_of(innermost_planet);
   long double min_r_ecosphere = habitable_zone_distance(the_sun, RECENT_VENUS, 1.0);
   long double max_r_ecosphere = habitable_zone_distance(the_sun, EARLY_MARS, 1.0);
   
   cout << "# Stargen - " << stargen_revision << "; seed=" << seed << endl;
   cout << "#" << endl;
   cout << "# " << designation << ", " << system_name << endl;
+  cout << "#" << endl;
+  cout << "# This file needs Celestia 1.7." << endl;
   cout << "#" << endl;
   cout << "# Stellar mass: " << toString(the_sun.getMass()) << " solar masses" << endl;
   cout << "# Stellar luminosity: " << toString(the_sun.getLuminosity()) << endl;
@@ -1807,7 +1916,12 @@ void celestia_describe_system(planet* innermost_planet, string designation, stri
   {
     cout << "# Metallicity: " << metallicity_string(the_sun) << endl;
   }
-  cout << "# Age: " << toString(the_sun.getAge() / 1.0E9) << "  billion years\t(" << toString((the_sun.getLife() - the_sun.getAge()) / 1.0E9) << " billion left on main sequence)" << endl;
+  cout << "# Age: " << toString(the_sun.getAge() / 1.0E9) << " billion years (" << toString((the_sun.getLife() - the_sun.getAge()) / 1.0E9) << " billion left on main sequence)" << endl;
+  if (the_sun.getWidePair().known)
+  {
+    cout << "# " << pair_description(the_sun.getWidePair()) << endl;
+    cout << "# Farthest stable orbit: " << toString(the_sun.getWidePair().stable_limit) << " AU" << endl;
+  }
   cout << "# Habitable ecosphere: " << toString(min_r_ecosphere) << " AU to " << toString(max_r_ecosphere) << " AU" << endl;
   for (the_planet = innermost_planet; the_planet != NULL; the_planet = the_planet->next_planet)
   {
@@ -1817,15 +1931,19 @@ void celestia_describe_system(planet* innermost_planet, string designation, stri
       break;
     }
   }
-  cout << endl;
-  for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
+  if (innermost_planet == NULL)
   {
-    celestia_describe_world(the_planet, designation, system_name, seed, inc, an, counter, the_sun, false, counter);
+    cout << "# " << why_no_planets(the_sun) << endl;
+  }
+  cout << endl;
+  for (the_planet = innermost_planet; the_planet != NULL; the_planet = the_planet->next_planet)
+  {
+    celestia_describe_world(the_planet, designation, system_name, seed, inc, an, the_sun, NULL);
     if (do_moons)
     {
-      for (moon = the_planet->first_moon, moons = 1; moon != NULL; moon = moon->next_planet, moons++)
+      for (moon = the_planet->first_moon; moon != NULL; moon = moon->next_planet)
       {
-	celestia_describe_world(moon, designation, system_name, seed, inc, an, moons, the_sun, true, counter);
+	celestia_describe_world(moon, designation, system_name, seed, inc, an, the_sun, the_planet);
       }
     }
   }
@@ -1855,85 +1973,134 @@ void display_emissivity(planet* the_planet, sun& the_sun)
   
   if (the_planet->getSurfTemp() - equilibrium_temp > CELESTIA_MIN_WARMING)
   {
-    cout << "\tEmissivity        " << toString(pow(equilibrium_temp / the_planet->getSurfTemp(), 4.0)) << " # Mean surface temperature: " << toString(the_planet->getSurfTemp()) << " K" << endl;
+    cout << "    Emissivity " << toString(pow(equilibrium_temp / the_planet->getSurfTemp(), 4.0)) << " # Mean surface temperature: " << toString(the_planet->getSurfTemp()) << " K" << endl;
   }
 }
 
-void celestia_describe_world(planet *the_planet, string designation, string system_name, long int seed, long double inc, long double an, int counter, sun& the_sun, bool is_moon, int planet_num)
+// What Celestia calls this world. Its label and orbit get their colors from this, and it can hide each kind.
+static string celestia_class(planet *the_planet, bool is_moon)
 {
-  long double tmp, local_inc, mean_long;
-  long double min_r_ecosphere = habitable_zone_distance(the_sun, RECENT_VENUS, 1.0);
-  long double max_r_ecosphere = habitable_zone_distance(the_sun, EARLY_MARS, 1.0);
-  string typeString;
+  if (is_moon)
+  {
+    return "moon";
+  }
+  switch (get_body_class(the_planet))
+  {
+    case bcAsteroid:
+      return "asteroid";
+    case bcDwarfPlanet:
+      return "dwarfplanet";
+    default:
+      return "planet";
+  }
+}
+
+/*------------------------------------------------------------------------*/
+/* Celestia uses BondAlbedo for temperatures and GeomAlbedo for the       */
+/* brightness from far away. The last one is only stored so far. It was   */
+/* called Reflectivity from March 2021 to June 2026, and is SphAlbedo in  */
+/* newer builds. Each build ignores the name that it doesn't know.        */
+/*------------------------------------------------------------------------*/
+static void display_albedos(planet *the_planet)
+{
+  world_albedos albedos = get_albedos(the_planet);
+  cout << "    BondAlbedo " << toString(albedos.bond) << endl;
+  cout << "    GeomAlbedo " << toString(albedos.geometric) << endl;
+  cout << "    SphAlbedo " << toString(albedos.spherical) << endl;
+  cout << "    Reflectivity " << toString(albedos.spherical) << " # The same, for Celestia builds before June 2026" << endl;
+}
+
+// A line of the table of facts, which Celestia skips
+static void celestia_comment(string label, string value, string unit = "")
+{
   stringstream ss;
-  string parent;
-  string name;
-  
-  if (is_moon)
+  ss << "    #   " << left << setw(35) << (label + ":");
+  if (unit.empty())
   {
-    ss << "\"p" << counter << "-" << planet_num;
+    ss << value;
   }
   else
   {
-    ss << "\"p" << counter;
+    ss << setw(24) << value << " " << unit;
   }
-  name = ss.str();
-  
-  ss.str("");
-  if (is_moon)
+  cout << ss.str() << endl;
+}
+
+// A setting inside a block, with the values lined up
+static void celestia_value(string name, string value)
+{
+  stringstream ss;
+  ss << "        " << left << setw(18) << name << value;
+  cout << ss.str() << endl;
+}
+
+static void celestia_frame(string name, string center)
+{
+  cout << "    " << name << " {" << endl;
+  cout << "        MeanEquator {" << endl;
+  cout << "            Center \"" << center << "\"" << endl;
+  cout << "        }" << endl;
+  cout << "    }" << endl;
+}
+
+static void display_rings(planet *the_planet)
+{
+  if (!has_rings(the_planet))
   {
-    ss << designation << "/p" << planet_num;
+    return;
   }
-  else
+  cout << "    # " << ring_description(the_planet);
+  if (!ring_parts(the_planet).empty())
   {
-    ss << designation;
-  }
-  parent = ss.str();
-  
-  cout << "\t" << name <<"\" \"" << parent << "\"" << endl;
-  cout << "{" << endl;
-  if (!is_moon)
-  {
-    if (the_planet->getType() == tAsteroids || the_planet->getRadius() < round_threshold(the_planet->getDensity()))
-    {
-      cout << "\tClass \"asteroid\"" << endl;
-    }
-    else if (calcLambda(the_planet->getA(), the_planet->getMass()) < 1.0)
-    {
-      cout << "\tClass \"dwarfplanet\"" << endl;
-    }
-    else
-    {
-      cout << "\tClass \"planet\"" << endl;
-    }
-  }
-  else
-  {
-    cout << "\tClass \"moon\"" << endl;
-  }
-  cout << "\tRadius " << toString(the_planet->getEquatrorialRadius()) << endl;
-  cout << "\tMass " << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) << endl;
-  if (has_rings(the_planet))
-  {
-    cout << "# " << ring_description(the_planet);
-    if (!ring_parts(the_planet).empty())
-    {
-      cout << ": " << ring_parts(the_planet);
-    }
-    cout << endl;
-    cout << "# Optical depth: " << ring_opacity(the_planet);
-    if (rings_are_exaggerated(the_planet))
-    {
-      cout << " (the texture makes them easier to see than they really are)";
-    }
-    cout << endl;
-    cout << "\tRings {" << endl;
-    cout << "\t\tInner " << toString(the_planet->getRingInner()) << endl;
-    cout << "\t\tOuter " << toString(the_planet->getRingOuter()) << endl;
-    cout << "\t\tTexture \"" << ring_texture(the_planet) << "\"" << endl;
-    cout << "\t}" << endl;
+    cout << ": " << ring_parts(the_planet);
   }
   cout << endl;
+  cout << "    # Optical depth: " << ring_opacity(the_planet);
+  if (rings_are_exaggerated(the_planet))
+  {
+    cout << " (the texture makes them easier to see than they really are)";
+  }
+  cout << endl;
+  cout << "    Rings {" << endl;
+  cout << "        Inner " << toString(the_planet->getRingInner()) << endl;
+  cout << "        Outer " << toString(the_planet->getRingOuter()) << endl;
+  cout << "        Texture \"" << ring_texture(the_planet) << "\"" << endl;
+  cout << "    }" << endl;
+}
+
+void celestia_describe_world(planet *the_planet, string designation, string system_name, long int seed, long double inc, long double an, sun& the_sun, planet *host_planet)
+{
+  bool is_moon = host_planet != NULL;
+  long double local_inc;
+  stringstream ss;
+  string parent;
+  
+  // Celestia may come with this world already. Without "Replace", there would be two worlds with the
+  // same name, and the moons of this one would go to the other.
+  string replace = the_sun.hasDesignation() ? "Replace " : "";
+  
+  parent = designation;
+  if (is_moon)
+  {
+    parent += "/" + host_planet->getName();
+  }
+  
+  cout << replace << "\"" << celestia_name(the_planet) << "\" \"" << parent << "\" {" << endl;
+  cout << "    Class \"" << celestia_class(the_planet, is_moon) << "\"" << endl;
+  cout << "    Radius<km> " << toString(the_planet->getEquatrorialRadius()) << endl;
+  switch (the_planet->getType())
+  {
+    case tSubSubGasGiant:
+    case tSubGasGiant:
+    case tGasGiant:
+      cout << "    Oblateness " << toString(the_planet->getOblateness()) << endl;
+      break;
+    default:
+      break;
+  }
+  cout << "    Mass<mE> " << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) << endl;
+  display_albedos(the_planet);
+  display_emissivity(the_planet, the_sun);
   
   if (is_gas_planet(the_planet) && the_planet->getType() != tBrownDwarf)
   {
@@ -1943,91 +2110,79 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     
     if (the_planet->getEstimatedTemp() < tn) // Neptune est temp = 48.1
     {
-      cout << "\tTexture \"tgasgiant.*\"" << endl;
-      cout << "\tColor [ 0.37 0.5 0.87 ]" << endl;
-      cout << "\tBlendTexture true" << endl;
+      cout << "    Texture \"tgasgiant.*\"" << endl;
+      cout << "    Color [ 0.37 0.5 0.87 ]" << endl;
+      cout << "    BlendTexture true" << endl;
     }
     else if (the_planet->getEstimatedTemp() < tu) // Uranus est temp = 60.3
     {
-      cout << "\tTexture \"tgasgiant.*\"" << endl;
+      cout << "    Texture \"tgasgiant.*\"" << endl;
       assignTemperatureColors(the_planet, tu, 0.58, 0.69, 0.74, tn, 0.37, 0.5, 0.87);
     }
     else if (the_planet->getEstimatedTemp() < ts)  // Saturn est temp = 85.5
     {
-      cout << "\tTexture \"tgasgiant.*\"" << endl;
+      cout << "    Texture \"tgasgiant.*\"" << endl;
       assignTemperatureColors(the_planet, ts, 0.91, 0.87, 0.76, tu, 0.58, 0.69, 0.74);
     }
     else if (the_planet->getEstimatedTemp() < TEMPERATURE_CLASS_II)
     {
-      cout << "\tTexture \"exo-class1.*\"" << endl;
+      cout << "    Texture \"exo-class1.*\"" << endl;
       assignTemperatureColors(the_planet, TEMPERATURE_CLASS_II, 1, 1, 1, ts, 0.91, 0.87, 0.76);
     }
     else if (the_planet->getEstimatedTemp() < TEMPERATURE_SULFUR_GIANT)
     {
-      cout << "\tTexture \"exo-class2.*\"" << endl;
+      cout << "    Texture \"exo-class2.*\"" << endl;
     }
     else if (the_planet->getEstimatedTemp() < TEMPERATURE_CLASS_III)
     {
-      cout << "\tTexture \"venus.jpg\"" << endl;
+      cout << "    Texture \"venus.jpg\"" << endl;
     }
     else if (the_planet->getEstimatedTemp() < TEMPERATURE_CLASS_IV)
     {
-      cout << "\tTexture \"exo-class3.*\"" << endl;
+      cout << "    Texture \"exo-class3.*\"" << endl;
     }
     else if (the_planet->getEstimatedTemp() < TEMPERATURE_CLASS_V)
     {
-      cout << "\tTexture \"exo-class4.*\"" << endl;
-      cout << "\tNightTexture \"exo-class4night.*\"" << endl;
+      cout << "    Texture \"exo-class4.*\"" << endl;
+      cout << "    NightTexture \"exo-class4night.*\"" << endl;
     }
     else if (the_planet->getEstimatedTemp() < TEMPERATURE_CARBON_GIANT)
     {
-      cout << "\tTexture \"exo-class5.*\"" << endl;
-      cout << "\tNightTexture \"exo-class5night.*\"" << endl;
+      cout << "    Texture \"exo-class5.*\"" << endl;
+      cout << "    NightTexture \"exo-class5night.*\"" << endl;
     }
     else
     {
-      cout << "\tTexture \"exo-class4night.*\"" << endl;
-      cout << "\tNightTexture \"exo-class4night.*\"" << endl;
-      cout << "\tColor [ 0 0 0 ]" << endl;
-      cout << "\tBlendTexture true" << endl;
+      cout << "    Texture \"exo-class4night.*\"" << endl;
+      cout << "    NightTexture \"exo-class4night.*\"" << endl;
+      cout << "    Color [ 0 0 0 ]" << endl;
+      cout << "    BlendTexture true" << endl;
     }
   }
   else if (the_planet->getType() == tIce)
   {
-    cout << "# Hydrosphere percentage: " << toString(the_planet->getHydrosphere() * 100.0) << endl;
-    cout << "# Ice cover percentage:   " << toString(the_planet->getIceCover() * 100.0) << endl;
-    cout << endl;
     int ranItex = random_number(1.5, 5.5);
-    cout << "\tTexture \"tice" << ranItex << ".*\"" << endl;
-    cout << "\tSpecularColor [ 0.1 0.1 0.13 ]" << endl;
-    cout << "\tSpecularPower 25.0" << endl;
-    cout << "\tBumpMap \"tice" << ranItex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 1.5" << endl;
-    cout << "\tColor [ 1.0 0.9 0.75 ]" << endl;
+    cout << "    Texture \"tice" << ranItex << ".*\"" << endl;
+    cout << "    SpecularColor [ 0.1 0.1 0.13 ]" << endl;
+    cout << "    SpecularPower 25.0" << endl;
+    cout << "    BumpMap \"tice" << ranItex << "-bump.*\"" << endl;
+    cout << "    BumpHeight 1.5" << endl;
+    cout << "    Color [ 1.0 0.9 0.75 ]" << endl;
   }
   else if (the_planet->getType() == tWater)
   {
-    cout << "# Hydrosphere percentage: " << toString(the_planet->getHydrosphere() * 100.0) << endl;
-    cout << "# Ice cover percentage:   " << toString(the_planet->getIceCover() * 100.0) << endl;
-    cout << endl;
     int ranWtex = random_number(1.5, 5.5);
-    cout << "\tTexture \"twater" << ranWtex << ".*\"" << endl;
-    cout << "\tSpecularColor [ 0.5 0.5 0.55 ]" << endl;
-    cout << "\tSpecularPower 25.0" << endl;
-    cout << "\tColor [ 0.75 0.75 1.0 ]" << endl;
+    cout << "    Texture \"twater" << ranWtex << ".*\"" << endl;
+    cout << "    SpecularColor [ 0.5 0.5 0.55 ]" << endl;
+    cout << "    SpecularPower 25.0" << endl;
+    cout << "    Color [ 0.75 0.75 1.0 ]" << endl;
   }
   else if (the_planet->getType() == tCarbon || the_planet->getType() == tIron || the_planet->getType() == tOil || the_planet->getType() == tRock)
   {
-    if (the_planet->getType() == tOil)
-    {
-      cout << "# Hydrosphere percentage: " << toString(the_planet->getHydrosphere() * 100.0) << endl;
-      cout << "# Ice cover percentage:   " << toString(the_planet->getIceCover() * 100.0) << endl;
-      cout << endl;
-    }
     int ranRtex = random_number(1.5, 5.5);
-    cout << "\tTexture \"trock" << ranRtex << ".*\"" << endl;
-    cout << "\tBumpMap \"trock" << ranRtex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 1.5" << endl;
+    cout << "    Texture \"trock" << ranRtex << ".*\"" << endl;
+    cout << "    BumpMap \"trock" << ranRtex << "-bump.*\"" << endl;
+    cout << "    BumpHeight 1.5" << endl;
     
     if (the_planet->getType() != tOil)
     {
@@ -2036,108 +2191,105 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
   }
   else if (the_planet->getType() == t1Face)
   {
-    cout << "# Hydrosphere percentage: " << toString(the_planet->getHydrosphere() * 100.0) << endl;
-    cout << "# Ice cover percentage:   " << toString(the_planet->getIceCover() * 100.0) << endl;
-    cout << endl;
     int ran1tex = random_number(1.5, 5.5);
-    cout << "\tTexture \"t1face" << ran1tex << ".*\"" << endl;
-    cout << "\tSpecularTexture \"t1face" << ran1tex << "-spec.*\"" << endl;
-    cout << "\tSpecularColor [ 0.1 0.1 0.13 ]" << endl;
-    cout << "\tSpecularPower 25.0" << endl;
-    cout << "\tBumpMap \"t1face" << ran1tex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 1.5" << endl;
-    cout << "\tColor [ 0.52 0.47 0.42 ]" << endl;
+    cout << "    Texture \"t1face" << ran1tex << ".*\"" << endl;
+    cout << "    SpecularTexture \"t1face" << ran1tex << "-spec.*\"" << endl;
+    cout << "    SpecularColor [ 0.1 0.1 0.13 ]" << endl;
+    cout << "    SpecularPower 25.0" << endl;
+    cout << "    BumpMap \"t1face" << ran1tex << "-bump.*\"" << endl;
+    cout << "    BumpHeight 1.5" << endl;
+    cout << "    Color [ 0.52 0.47 0.42 ]" << endl;
   }
   else if (the_planet->getType() == tVenusian)
   {
     int ranVtex = random_number(1.5, 5.5);
-    cout << "\tTexture \"tvenus" << ranVtex << ".*\"" << endl;
-    cout << "\tBumpMap \"tvenus" << ranVtex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 1.5" << endl;
+    cout << "    Texture \"tvenus" << ranVtex << ".*\"" << endl;
+    cout << "    BumpMap \"tvenus" << ranVtex << "-bump.*\"" << endl;
+    cout << "    BumpHeight 1.5" << endl;
   }
   else if (the_planet->getType() == tMartian)
   {
-    cout << "# Ice cover percentage:   " << toString(the_planet->getIceCover() * 100.0) << endl;
-    cout << endl;
     int ranMtex = random_number(1.5, 5.5);
-    cout << "\tTexture \"tmars" << ranMtex << ".*\"" << endl;
-    cout << "\tBumpMap \"tmars" << ranMtex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 1.5" << endl;
+    cout << "    Texture \"tmars" << ranMtex << ".*\"" << endl;
+    cout << "    BumpMap \"tmars" << ranMtex << "-bump.*\"" << endl;
+    cout << "    BumpHeight 1.5" << endl;
     
     assignDistanceColors(the_planet, 1, 0.75, 0.7);
   }
   else if (the_planet->getType() == tTerrestrial)
   {
-    cout << "# Hydrosphere percentage: " << toString(the_planet->getHydrosphere() * 100.0) << endl;
-    cout << "# Ice cover percentage:   " << toString(the_planet->getIceCover() * 100.0) << endl;
-    cout << endl;
     int ranEtex = random_number(1.5, 5.5);
-    cout << "\tTexture \"tearth" << ranEtex << ".*\"" << endl;
-    cout << "\tSpecularTexture \"tearth" << ranEtex << "-spec.*\"" << endl;
-    cout << "\tSpecularColor [ 0.8 0.8 0.85 ]" << endl;
-    cout << "\tSpecularPower 25.0" << endl;
-    cout << "\tBumpMap \"tearth" << ranEtex << "-bump.*\"" << endl;
-    cout << "\tBumpHeight 1.5" << endl;
-    cout << "\tColor [ 0.9 0.9 0.95 ]" << endl;
+    cout << "    Texture \"tearth" << ranEtex << ".*\"" << endl;
+    cout << "    SpecularTexture \"tearth" << ranEtex << "-spec.*\"" << endl;
+    cout << "    SpecularColor [ 0.8 0.8 0.85 ]" << endl;
+    cout << "    SpecularPower 25.0" << endl;
+    cout << "    BumpMap \"tearth" << ranEtex << "-bump.*\"" << endl;
+    cout << "    BumpHeight 1.5" << endl;
+    cout << "    Color [ 0.9 0.9 0.95 ]" << endl;
   }
   else if (the_planet->getType() == tAsteroids)
   {
     int ranAtex = random_number(1.5, 3.5);
-    cout << "\tTexture \"tasteroid.*\"" << endl;
+    cout << "    Texture \"tasteroid.*\"" << endl;
     if (the_planet->getRadius() < (round_threshold(the_planet->getDensity()) * (2.0 / 3.0)))
     {
-      cout << "\tMesh \"asteroid.cms\"" << endl;
+      cout << "    Mesh \"asteroid.cms\"" << endl;
     }
     else
     {
-      cout << "\tBumpMap \"tasteroid-bump.*\"" << endl;
-      cout << "\tBumpHeight 1.5" << endl;
+      cout << "    BumpMap \"tasteroid-bump.*\"" << endl;
+      cout << "    BumpHeight 1.5" << endl;
     }
     if (ranAtex == 1)
     {
-      cout << "\tColor   [ 0.52 0.46 0.43 ]" << endl;
+      cout << "    Color [ 0.52 0.46 0.43 ]" << endl;
     }
     else if (ranAtex == 2)
     {
-      cout << "\tColor   [ 0.37 0.37 0.37 ]" << endl;
+      cout << "    Color [ 0.37 0.37 0.37 ]" << endl;
     }
     else
     {
-      cout << "\tColor   [ 0.7 0.7 0.7 ]" << endl;
+      cout << "    Color [ 0.7 0.7 0.7 ]" << endl;
     }
-    cout << "\tBlendTexture true" << endl;
+    cout << "    BlendTexture true" << endl;
   }
   else
   {
-    cout << "\tTexture \"" << texture_name(the_planet->getType()) << "\"" << endl;
+    cout << "    Texture \"" << texture_name(the_planet->getType()) << "\"" << endl;
   }
   
   cout << endl;
   
-  cout << "#   HZD:\t\t\t" << toString(the_planet->getHzd()) << endl;
-  cout << "#   HZC:\t\t\t" << toString(the_planet->getHzc()) << endl;
-  cout << "#   HZA:\t\t\t" << toString(the_planet->getHza()) << endl;
-  cout << "#   SPH:\t\t\t" << toString(the_planet->getSph()) << endl;
-  cout << "#   ESI:\t\t\t" << toString(the_planet->getEsi()) << endl;
-  cout << "#   Density:\t\t\t" << toString(the_planet->getDensity()) << "\tgrams/cc" << endl;
-  cout << "#   Escape Velocity:\t\t" << toString(the_planet->getEscVelocity() / CM_PER_KM) << "\tKm/sec" << endl;
-  cout << "#   Surface acceleration:\t" << toString(the_planet->getSurfAccel()) << "\tcm/sec2" << endl;
-  cout << "#   Surface gravity:\t\t" << toString(the_planet->getSurfGrav()) << "\tEarth gees" << endl;
-  cout << "#   Surface temperature:\t" << toString(the_planet->getSurfTemp() - FREEZING_POINT_OF_WATER) << "\tdegrees Celcius" << endl;
-  cout << "#   Estimated temperature:\t" << toString(the_planet->getEstimatedTemp() - FREEZING_POINT_OF_WATER) << "\tdegrees Celcius" << endl;
-  cout << "#   Estimated terrestrial temperature:\t" << toString(the_planet->getEstimatedTerrTemp() - FREEZING_POINT_OF_WATER) << "\tdegrees Celcius" << endl;
+  bool gas_planet = is_gas_planet(the_planet);
+  celestia_comment("HZD", toString(the_planet->getHzd()));
+  celestia_comment("HZC", toString(the_planet->getHzc()));
+  celestia_comment("HZA", toString(the_planet->getHza()));
+  celestia_comment("SPH", toString(the_planet->getSph()));
+  celestia_comment("ESI", toString(the_planet->getEsi()));
+  celestia_comment("Density", toString(the_planet->getDensity()), "grams/cc");
+  celestia_comment("Escape Velocity", toString(the_planet->getEscVelocity() / CM_PER_KM), "Km/sec");
+  celestia_comment("Surface acceleration", toString(the_planet->getSurfAccel()), "cm/sec2");
+  celestia_comment("Surface gravity", toString(the_planet->getSurfGrav()), "Earth gees");
+  celestia_comment("Surface temperature", toString(the_planet->getSurfTemp() - FREEZING_POINT_OF_WATER), "degrees Celsius");
+  if (!gas_planet)
+  {
+    celestia_comment("Hydrosphere percentage", toString(the_planet->getHydrosphere() * 100.0));
+    celestia_comment("Ice cover percentage", toString(the_planet->getIceCover() * 100.0));
+    celestia_comment("Cloud cover percentage", toString(the_planet->getCloudCover() * 100.0));
+  }
+  celestia_comment("Estimated temperature", toString(the_planet->getEstimatedTemp() - FREEZING_POINT_OF_WATER), "degrees Celsius");
+  celestia_comment("Estimated terrestrial temperature", toString(the_planet->getEstimatedTerrTemp() - FREEZING_POINT_OF_WATER), "degrees Celsius");
   if (the_planet->getGreenhsRise() > 0.1)
   {
-    cout << "#   Greenhouse Amount:\t" << toString(the_planet->getGreenhsRise()) << "\tdegrees Celcius" << endl;
+    celestia_comment("Greenhouse amount", toString(the_planet->getGreenhsRise()), "degrees Celsius");
   }
-  cout << "#   Boiling point of water:\t" << toString(the_planet->getBoilPoint() - FREEZING_POINT_OF_WATER) << "\tdegrees Celcius" << endl;
-  cout << "#   Surface pressure:\t\t" << toString(the_planet->getSurfPressure() / EARTH_SURF_PRES_IN_MILLIBARS) << "\tEarth atmospheres";
-  if (the_planet->getGreenhouseEffect() && the_planet->getSurfPressure() > 0.0)
+  if (!gas_planet)
   {
-    cout << "\tGREENHOUSE EFFECT";
+    celestia_comment("Boiling point of water", toString(the_planet->getBoilPoint() - FREEZING_POINT_OF_WATER), "degrees Celsius");
   }
-  cout << endl;
-  cout << "#   Molecular weight retained:\t" << toString(the_planet->getMolecWeight()) << " and above" << endl;
+  celestia_comment("Surface pressure", toString(the_planet->getSurfPressure() / EARTH_SURF_PRES_IN_MILLIBARS), (the_planet->getGreenhouseEffect() && the_planet->getSurfPressure() > 0.0) ? "Earth atmospheres, GREENHOUSE EFFECT" : "Earth atmospheres");
+  celestia_comment("Molecular weight retained", toString(the_planet->getMolecWeight()), "and above");
   
   if (the_planet->getNumGases() > 0)
   {
@@ -2168,7 +2320,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
       
       if ((the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure()) > CELESTIA_MIN_GAS_FRACTION || poisonous)
       {
-	cout << "#           " << gases[index].getName() << ": " << toString((the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure()) * 100.0) << "% " << toString(the_planet->getGas(i).getSurfPressure()) << " mb (ipp: " << toString(ipp) << ")";
+	cout << "    #           " << gases[index].getName() << ": " << toString((the_planet->getGas(i).getSurfPressure() / the_planet->getSurfPressure()) * 100.0) << "% " << toString(the_planet->getGas(i).getSurfPressure()) << " mb (ipp: " << toString(ipp) << ")";
 	if (poisonous)
 	{
 	  cout << " poisonous";
@@ -2183,93 +2335,80 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
   switch (the_planet->getType())
   {
     case t1Face:
-      cout << "\tHazeColor [ 1 1 1 ]" << endl;
-      cout << "\tHazeDensity 0.3" << endl;
+      cout << "    HazeColor [ 1 1 1 ]" << endl;
+      cout << "    HazeDensity 0.3" << endl;
       break;
     case tIce:
-      cout << "\tHazeColor [ 0.2 0.5 1 ]" << endl;
-      cout << "\tHazeDensity 1" << endl;
+      cout << "    HazeColor [ 0.2 0.5 1 ]" << endl;
+      cout << "    HazeDensity 1" << endl;
       break;
     case tMartian:
-      cout << "\tHazeColor [ 1 1 1 ]" << endl;
-      cout << "\tHazeDensity 0.45" << endl;
+      cout << "    HazeColor [ 1 1 1 ]" << endl;
+      cout << "    HazeDensity 0.45" << endl;
       break;
     case tTerrestrial:
-      cout << "\tHazeColor [ 1 1 1 ]" << endl;
-      cout << "\tHazeDensity 0.3" << endl;
+      cout << "    HazeColor [ 1 1 1 ]" << endl;
+      cout << "    HazeDensity 0.3" << endl;
       break;
     case tWater:
-      cout << "\tHazeColor [ 1 1 1 ]" << endl;
-      cout << "\tHazeDensity 0.3" << endl;
+      cout << "    HazeColor [ 1 1 1 ]" << endl;
+      cout << "    HazeDensity 0.3" << endl;
       break;
     case tOil:
     case tVenusian:
-      cout << "\tHazeColor [ 0.5 0.35 0.2 ]" << endl;
-      cout << "\tHazeDensity 0.35" << endl;
+      cout << "    HazeColor [ 0.5 0.35 0.2 ]" << endl;
+      cout << "    HazeDensity 0.35" << endl;
       break;
     case tSubSubGasGiant:
     case tSubGasGiant:
-      cout << "\tOblateness " << toString(the_planet->getOblateness()) << endl;
-      cout << "\tHazeColor [ 0.5 0.8 1.0 ]" << endl;
-      cout << "\tHazeDensity 0.2" << endl;
+      cout << "    HazeColor [ 0.5 0.8 1.0 ]" << endl;
+      cout << "    HazeDensity 0.2" << endl;
       break;
     case tGasGiant:
-      cout << "\tOblateness " << toString(the_planet->getOblateness()) << endl;
-      cout << "\tHazeColor [ 0.4 0.45 0.5 ]" << endl;
-      cout << "\tHazeDensity 0.3" << endl;
+      cout << "    HazeColor [ 0.4 0.45 0.5 ]" << endl;
+      cout << "    HazeDensity 0.3" << endl;
       break;
     case tBrownDwarf:
-      cout << "\tHazeColor [ 0.5 0.45 0.45 ]" << endl;
-      cout << "\tHazeDensity 0.3" << endl;
+      cout << "    HazeColor [ 0.5 0.45 0.45 ]" << endl;
+      cout << "    HazeDensity 0.3" << endl;
       break;
   }
-  cout << endl;
   display_atmosphere(the_planet);
-  //cout << "\tOrbitFrame { EclipticJ2000{} }" << endl;
-  cout << "\tOrbitFrame { " << endl;
-  cout << "\t\tMeanEquator { " << endl;
-  cout << "\t\t\tCenter \"" << parent << "\"" << endl;
-  cout << "\t\t}" << endl;
-  cout << "\t}" << endl;
-  cout << "\tEllipticalOrbit {" << endl;
+  display_rings(the_planet);
+  celestia_frame("OrbitFrame", parent);
+  cout << "    EllipticalOrbit {" << endl;
   if (!is_moon)
   {
-    cout << "\t\tPeriod            " << toString(the_planet->getOrbPeriod() / DAYS_IN_A_YEAR) << " # Years" << endl;
-    cout << "\t\tSemiMajorAxis     " << toString(the_planet->getA()) << " # AU" << endl;
-    cout << "\t\tEccentricity      " << toString(the_planet->getE()) << endl;
+    celestia_value("Period<y>", toString(the_planet->getOrbPeriod() / DAYS_IN_A_JULIAN_YEAR));
+    celestia_value("SemiMajorAxis<AU>", toString(the_planet->getA()));
+    celestia_value("Eccentricity", toString(the_planet->getE()));
   }
   else
   {
-    cout << "\t\tPeriod            " << toString(the_planet->getOrbPeriod()) << " # Days" << endl;
-    cout << "\t\tSemiMajorAxis     " << toString(the_planet->getMoonA() * KM_PER_AU) << " # Km" << endl;
-    cout << "\t\tEccentricity      " << toString(the_planet->getMoonE()) << endl;
+    celestia_value("Period<d>", toString(the_planet->getOrbPeriod()));
+    celestia_value("SemiMajorAxis<km>", toString(the_planet->getMoonA() * KM_PER_AU));
+    celestia_value("Eccentricity", toString(the_planet->getMoonE()));
   }
   local_inc = the_planet->getInclination();
-  cout << "\t\tInclination       " << toString(local_inc) << endl;
-  cout << "\t\tAscendingNode     " << toString(the_planet->getAscendingNode()) << endl;
-  cout << "\t\tLongOfPericenter  " << toString(the_planet->getLongitudeOfPericenter()) << endl;
-  cout << "\t\tMeanLongitude     " << toString(the_planet->getMeanLongitude()) << endl;
-  cout << "\t}" << endl;
-  cout << endl;
+  celestia_value("Inclination", toString(local_inc));
+  celestia_value("AscendingNode", toString(the_planet->getAscendingNode()));
+  celestia_value("LongOfPericenter", toString(the_planet->getLongitudeOfPericenter()));
+  celestia_value("MeanLongitude", toString(the_planet->getMeanLongitude()));
+  cout << "    }" << endl;
   
-  //cout << "\tBodyFrame { EclipticJ2000{} }" << endl;
-  cout << "\tBodyFrame { " << endl;
-  cout << "\t\tMeanEquator { " << endl;
-  cout << "\t\t\tCenter \"" << parent << "\"" << endl;
-  cout << "\t\t}" << endl;
-  cout << "\t}" << endl;
-  cout << "\tUniformRotation {" << endl;
+  celestia_frame("BodyFrame", parent);
+  cout << "    UniformRotation {" << endl;
   if (the_planet->getResonantPeriod())
   {
     if (!is_moon)
     {
-      cout << "# Planet's rotation is in a resonant spin lock with the star" << endl;
-      cout << "# spin resonance factor = " << (1.0 - the_planet->getE()) << " / " << (1.0 + the_planet->getE()) << " = " << getSpinResonanceFactor(the_planet->getE()) << endl;
+      cout << "        # Planet's rotation is in a resonant spin lock with the star" << endl;
+      cout << "        # Spin resonance factor = " << (1.0 - the_planet->getE()) << " / " << (1.0 + the_planet->getE()) << " = " << getSpinResonanceFactor(the_planet->getE()) << endl;
     }
     else
     {
-      cout << "# Moon's rotation is in a resonant spin lock with the planet" << endl;
-      cout << "# spin resonance factor = " << (1.0 - the_planet->getMoonE()) << " / " << (1.0 + the_planet->getMoonE()) << " = " << getSpinResonanceFactor(the_planet->getMoonE()) << endl;
+      cout << "        # Moon's rotation is in a resonant spin lock with the planet" << endl;
+      cout << "        # Spin resonance factor = " << (1.0 - the_planet->getMoonE()) << " / " << (1.0 + the_planet->getMoonE()) << " = " << getSpinResonanceFactor(the_planet->getMoonE()) << endl;
     }
   }
   
@@ -2277,25 +2416,22 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
   {
     if (!is_moon)
     {
-      cout << "# Planet is tidally locked with one face to star." << endl;
+      cout << "        # Planet is tidally locked with one face to star." << endl;
     }
     else
     {
-      cout << "# Moon is tidally locked with one face to planet." << endl;
+      cout << "        # Moon is tidally locked with one face to planet." << endl;
     }
-    cout << "\t\tInclination\t" << toString(local_inc) << endl;
+    celestia_value("Inclination", toString(local_inc));
   }
   else
   {
-    cout << "\t\tPeriod\t\t" << toString(the_planet->getDay()) << " # Hours" << endl;
-    cout << "\t\tInclination\t" << toString(local_inc + the_planet->getAxialTilt()) << endl;
+    celestia_value("Period<h>", toString(the_planet->getDay()));
+    celestia_value("Inclination", toString(local_inc + the_planet->getAxialTilt()));
   }
-  cout << "\t\tAscendingNode\t" << toString(the_planet->getAscendingNode()) << endl;
-  cout << "\t\tMeridianAngle\t" << toString(the_planet->getMeanLongitude()) << endl;
-  cout << "\t}" << endl;
-  cout << endl;
-  cout << "\tAlbedo            " << toString(the_planet->getAlbedo()) << endl;
-  display_emissivity(the_planet, the_sun);
+  celestia_value("AscendingNode", toString(the_planet->getAscendingNode()));
+  celestia_value("MeridianAngle", toString(the_planet->getMeanLongitude()));
+  cout << "    }" << endl;
   cout << "}" << endl;
   cout << endl;
 }
@@ -2304,7 +2440,7 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
 void moongen_describe_system(planet* innermost_planet, string designation, string system_name, long int seed)
 {
   planet *the_planet, *moon;
-  sun the_sun = innermost_planet->getTheSun();
+  sun the_sun = star_of(innermost_planet);
   long tmp;
   int num_moons = 0;
   int num_planets = 0;
@@ -2576,7 +2712,7 @@ static string atmosphere_number(long double number)
 
 static void display_colors(string name, const long double (&colors)[3])
 {
-  cout << "\t\t" << name << " [ " << atmosphere_number(colors[0]) << " " << atmosphere_number(colors[1]) << " " << atmosphere_number(colors[2]) << " ]" << endl;
+  cout << "        " << name << " [ " << atmosphere_number(colors[0]) << " " << atmosphere_number(colors[1]) << " " << atmosphere_number(colors[2]) << " ]" << endl;
 }
 
 /*------------------------------------------------------------------------*/
@@ -2597,25 +2733,25 @@ void display_atmosphere(planet* the_planet)
   
   if (air.from_gases)
   {
-    cout << "\t# Worked out from this world's gases, with haze like " << air.based_on << "'s" << endl;
+    cout << "    # Worked out from this world's gases, with haze like " << air.based_on << "'s" << endl;
   }
   else
   {
-    cout << "\t# Like the atmosphere of " << air.based_on << endl;
+    cout << "    # Like the atmosphere of " << air.based_on << endl;
   }
-  cout << "\tAtmosphere {" << endl;
-  cout << "\t\tHeight " << atmosphere_number(air.height) << endl;
+  cout << "    Atmosphere {" << endl;
+  cout << "        Height " << atmosphere_number(air.height) << endl;
   display_colors("Rayleigh", air.rayleigh);
   if (air.rayleigh_scale_height > 0.0)
   {
-    cout << "\t\tRayleighScaleHeight " << atmosphere_number(air.rayleigh_scale_height) << endl;
+    cout << "        RayleighScaleHeight " << atmosphere_number(air.rayleigh_scale_height) << endl;
   }
   if (air.mie > 0.0)
   {
-    cout << "\t\tMie " << atmosphere_number(air.mie) << endl;
-    cout << "\t\tMieHGAnisotropy " << atmosphere_number(air.mie_anisotropy) << endl;
+    cout << "        Mie " << atmosphere_number(air.mie) << endl;
+    cout << "        MieHGAnisotropy " << atmosphere_number(air.mie_anisotropy) << endl;
   }
-  cout << "\t\tMieScaleHeight " << atmosphere_number(air.mie_scale_height) << endl;
+  cout << "        MieScaleHeight " << atmosphere_number(air.mie_scale_height) << endl;
   if (air.absorption[0] > 0.0 || air.absorption[1] > 0.0 || air.absorption[2] > 0.0)
   {
     display_colors("Absorption", air.absorption);
@@ -2624,52 +2760,49 @@ void display_atmosphere(planet* the_planet)
   {
     display_clouds(the_planet, air);
   }
-  cout << "\t}" << endl;
-  cout << endl;
+  cout << "    }" << endl;
 }
 
 void display_clouds(planet* the_planet, const celestia_atmosphere& air)
 {
   int ranCtex = random_number(1.5,5.5);
-  cout << "# Cloud cover percentage: " << (the_planet->getCloudCover() * 100.0) << "%" << endl;
   if (air.has_opaque_haze)
   {
     // Celestia's cloud map for Titan's haze, which hides any clouds below it. The speed is that of
     // Titan's fastest winds, 120 m/s (Bird et al. 2005, Nature 438, 800).
-    cout << "\t\tCloudHeight " << atmosphere_number(air.cloud_height) << endl;
-    cout << "\t\tCloudSpeed 200" << endl;
-    cout << "\t\tCloudMap \"titan-clouds.*\"" << endl;
+    cout << "        CloudHeight " << atmosphere_number(air.cloud_height) << endl;
+    cout << "        CloudSpeed 200" << endl;
+    cout << "        CloudMap \"titan-clouds.*\"" << endl;
     return;
   }
   if (the_planet->getCloudCover() > 0.25)
   {
-    cout << endl;
-    cout << "\t\tCloudHeight " << atmosphere_number(air.cloud_height) << endl;
+    cout << "        CloudHeight " << atmosphere_number(air.cloud_height) << endl;
     if (air.cloud_shadow_depth > 0.0)
     {
-      cout << "\t\tCloudShadowDepth " << atmosphere_number(air.cloud_shadow_depth) << endl;
+      cout << "        CloudShadowDepth " << atmosphere_number(air.cloud_shadow_depth) << endl;
     }
     if (the_planet->getDay() > (14.0 * 24.0))
     {
-      cout << "\t\tCloudSpeed 300" << endl;
+      cout << "        CloudSpeed 300" << endl;
     }
     else if (the_planet->getDay() > (4.0 * 24.0))
     {
-      cout << "\t\tCloudSpeed 130" << endl;
+      cout << "        CloudSpeed 130" << endl;
     }
     else
     {
-      cout << "\t\tCloudSpeed 65" << endl;
+      cout << "        CloudSpeed 65" << endl;
     }
   }
   
   if (the_planet->getCloudCover() > 0.75)
   {
-    cout << "\t\tCloudMap \"t100-clouds" << ranCtex << ".*\"" << endl;
+    cout << "        CloudMap \"t100-clouds" << ranCtex << ".*\"" << endl;
   }
   else if (the_planet->getCloudCover() > 0.25)
   {
-    cout << "\t\tCloudMap \"t50-clouds" << ranCtex << ".*\"" << endl;
+    cout << "        CloudMap \"t50-clouds" << ranCtex << ".*\"" << endl;
   }
 }
 
@@ -2704,8 +2837,8 @@ void assignDistanceColors(planet* the_planet, long double r0, long double g0, lo
   {
     b = 1.0;
   }
-  cout << "\tColor [ " << toString(r) << " " << toString(g) << " " << toString(b) << " ]" << endl;
-  cout << "\tBlendTexture true" << endl;
+  cout << "    Color [ " << toString(r) << " " << toString(g) << " " << toString(b) << " ]" << endl;
+  cout << "    BlendTexture true" << endl;
 }
 
 void assignTemperatureColors(planet* the_planet, long double t0, long double r0, long double g0, long double b0, long double t1, long double r1, long double g1, long double b1)
@@ -2718,6 +2851,6 @@ void assignTemperatureColors(planet* the_planet, long double t0, long double r0,
   g = g0 + ((g1 - g0) * ((te - t0) / (t1 - t0)));
   b = b0 + ((b1 - b0) * ((te - t0) / (t1 - t0)));
   
-  cout << "\tColor [ " << toString(r) << " " << toString(g) << " " << toString(b) << " ]" << endl;
-  cout << "\tBlendTexture true" << endl;
+  cout << "    Color [ " << toString(r) << " " << toString(g) << " " << toString(b) << " ]" << endl;
+  cout << "    BlendTexture true" << endl;
 }

@@ -38,6 +38,13 @@ struct belt_body
   long double axis_node;
 };
 
+// A dwarf planet or large asteroid in a belt that is listed as a planet
+struct belt_member
+{
+  string anchor;		// on the web page
+  string name;
+};
+
 struct belt
 {
   int number;			// in the system, from the star outward
@@ -52,7 +59,7 @@ struct belt
   long double bodies_100km;	// number of bodies larger than 100 km
   long double gap_planet_a;	// distance of the giant that makes gaps in the belt (AU), or 0
   long double gap_planet_mass;	// solar masses
-  vector<int> members;		// numbers of the dwarf planets in the belt that are listed as planets
+  vector<belt_member> members;
   vector<belt_body> bodies;	// from large to small
 };
 

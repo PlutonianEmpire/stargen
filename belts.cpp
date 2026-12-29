@@ -649,7 +649,7 @@ void generate_belts(planet *innermost_planet, sun &the_sun, bool made_disk, long
     planet *inside = NULL;
     for (planet *the_planet = innermost_planet; the_planet != NULL; the_planet = the_planet->next_planet)
     {
-      if (calcLambda(the_planet->getA(), the_planet->getMass()) < 1.0)
+      if (get_body_class(the_planet) != bcPlanet)
       {
 	continue;
       }
@@ -677,9 +677,14 @@ void generate_belts(planet *innermost_planet, sun &the_sun, bool made_disk, long
     int number = 1;
     for (planet *the_planet = innermost_planet; the_planet != NULL; the_planet = the_planet->next_planet, number++)
     {
-      if (is_in_belt(belts[i], the_planet) && calcLambda(the_planet->getA(), the_planet->getMass()) < 1.0)
+      if (is_in_belt(belts[i], the_planet) && get_body_class(the_planet) != bcPlanet)
       {
-	belts[i].members.push_back(number);
+	stringstream ss;
+	ss << the_sun.getWidePair().letter << number;
+	belt_member member;
+	member.anchor = ss.str();
+	member.name = the_planet->getLabel();
+	belts[i].members.push_back(member);
       }
     }
   }
@@ -858,10 +863,10 @@ void html_describe_belt(const belt &a_belt, sun &the_sun, string url_path, fstre
   }
   if (!a_belt.members.empty())
   {
-    the_file << "<tr><th>Dwarf planets listed as planets</th><td colspan=2>";
+    the_file << "<tr><th>Listed as planets</th><td colspan=2>";
     for (size_t i = 0; i < a_belt.members.size(); i++)
     {
-      the_file << (i == 0 ? "" : ", ") << "<a href='#" << a_belt.members[i] << "'>#" << a_belt.members[i] << "</a>";
+      the_file << (i == 0 ? "" : ", ") << "<a href='#" << a_belt.members[i].anchor << "'>" << a_belt.members[i].name << "</a>";
     }
     the_file << "</td></tr>\n";
   }
@@ -888,6 +893,10 @@ void html_describe_belt(const belt &a_belt, sun &the_sun, string url_path, fstre
 void text_describe_belts(planet *innermost_planet)
 {
   const vector<belt> &belts = get_belts(innermost_planet);
+  if (belts.empty())
+  {
+    return;
+  }
   sun the_sun = innermost_planet->getTheSun();
   for (size_t i = 0; i < belts.size(); i++)
   {
@@ -905,7 +914,7 @@ void text_describe_belts(planet *innermost_planet)
     }
     for (size_t j = 0; j < a_belt.members.size(); j++)
     {
-      cout << "   Dwarf planet in belt:\tPlanet " << a_belt.members[j] << endl;
+      cout << "   Also in this belt:\t\t" << a_belt.members[j].name << endl;
     }
     cout << "   Largest" << (a_belt.members.empty() ? "" : " other") << " bodies:" << endl;
     for (size_t j = 0; j < a_belt.bodies.size() && j < BELT_BODIES_ON_PAGE; j++)
@@ -920,11 +929,11 @@ void text_describe_belts(planet *innermost_planet)
 void csv_describe_belts(fstream &the_file, planet *innermost_planet)
 {
   const vector<belt> &belts = get_belts(innermost_planet);
-  sun the_sun = innermost_planet->getTheSun();
   if (belts.empty())
   {
     return;
   }
+  sun the_sun = innermost_planet->getTheSun();
   the_file << "'Belt #', 'Type', 'Inner Edge', 'Outer Edge', 'Total Mass', 'Composition', 'Bodies over 100 km', 'Typical Inclination', 'Largest Body', 'Diameter of Largest Body', 'Gaps'\n";
   for (size_t i = 0; i < belts.size(); i++)
   {
@@ -1013,6 +1022,10 @@ static void celestia_describe_body(const belt &a_belt, const belt_body &body, st
 void celestia_describe_belts(planet *innermost_planet, string designation)
 {
   const vector<belt> &belts = get_belts(innermost_planet);
+  if (belts.empty())
+  {
+    return;
+  }
   sun the_sun = innermost_planet->getTheSun();
   for (size_t i = 0; i < belts.size(); i++)
   {
@@ -1030,7 +1043,7 @@ void celestia_describe_belts(planet *innermost_planet, string designation)
     }
     for (size_t j = 0; j < a_belt.members.size(); j++)
     {
-      cout << "#   Also in this belt:    planet " << a_belt.members[j] << endl;
+      cout << "#   Also in this belt:    " << a_belt.members[j].name << endl;
     }
     if (count > 0)
     {

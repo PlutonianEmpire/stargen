@@ -1,4 +1,5 @@
 #include "enviro.h"
+#include "albedo.h"
 #include <boost/concept_check.hpp>
 #include <cstdlib>
 #include <cstring>
@@ -1498,7 +1499,8 @@ long double planet_albedo(planet * the_planet)
     ice_fraction = 0.0;
   }
   
-  cloud_part = cloud_fraction * CLOUD_ALBEDO;		/* about(...,0.2); */
+  // Runaway greenhouse worlds are covered by bright clouds like those of Venus
+  cloud_part = cloud_fraction * (the_planet->getGreenhouseEffect() ? VENUS_CLOUD_ALBEDO : CLOUD_ALBEDO);
   
   if (surf_pressure == 0.0)
   {
@@ -1518,6 +1520,13 @@ long double planet_albedo(planet * the_planet)
     }
     water_part = water_fraction * WATER_ALBEDO;	/* about(...,0.2); */
     ice_part = ice_fraction * ICE_ALBEDO;		/* about(...,0.1); */
+  }
+  
+  if (surf_pressure < 1.0) // millibars
+  {
+    // No weather evens out these surfaces, so they are as varied as those of the Solar System
+    rock_part *= bare_rock_factor(the_planet);
+    ice_part = ice_fraction * bare_ice_albedo(the_planet);
   }
   
   return cloud_part + rock_part + water_part + ice_part;
@@ -2293,8 +2302,11 @@ long double gas_radius(long double temperature, long double core_mass, long doub
   return radius;
 }
 
+// The formula grows without limit for very dense worlds, which would make even heavy ones asteroids.
+// Those are dense because gravity squeezes them, so their material is no stronger than iron.
 long double round_threshold(long double density)
 {
+  density = min(density, 7.87L); // g/cc, for iron
   return (170.0 * sqrt(ultimateStrength(density)) * pow(density, -1.0)) / 2.0;
 }
 
@@ -2474,6 +2486,46 @@ long double calcLambda(long double distance, long double mass)
   return (pow(mass, 2.0) / pow(distance, 3.0 / 2.0)) * 1.7E16;
 }
 
+// From methane giants like Uranus to ammonia giants like Jupiter. Saturn is in between, and gets
+// about its measured 0.41 (Wang et al. 2024, doi:10.1038/s41467-024-48969-9).
+static long double cold_giant_albedo(string star_type, long double luminosity, long double temp)
+{
+  long double ammonia_albedo = getGasGiantAlbedo("I", star_type, luminosity);
+  long double share = (temp - TEMPERATURE_URANUS) / (TEMPERATURE_JUPITER - TEMPERATURE_URANUS);
+  share = min(max(share, 0.0L), 1.0L);
+  return METHANE_GIANT_ALBEDO + (share * (ammonia_albedo - METHANE_GIANT_ALBEDO));
+}
+
+/*------------------------------------------------------------------------*/
+/* Whether a planet's gravity rules its orbit. This is the test that      */
+/* Margot, Gladman & Yang 2024 (arXiv:2407.07590) propose for planets of  */
+/* any star, with the mass in Earth masses, the star's in solar masses    */
+/* and the distance in AU. A lighter star has a weaker hold, so smaller   */
+/* planets can clear their orbits there.                                  */
+/*------------------------------------------------------------------------*/
+bool clears_orbit(planet *the_planet)
+{
+  sun &the_sun = the_planet->getTheSun();
+  long double star_mass = the_sun.getIsCircumbinary() ? the_sun.getCombinedMass() : the_sun.getMass();
+  return the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES * 807.0 >= pow(star_mass, 5.0 / 8.0) * pow(the_planet->getA(), 9.0 / 8.0);
+}
+
+/*------------------------------------------------------------------------*/
+/* Only for bodies that orbit a star, not for moons. Planets and dwarf    */
+/* planets have to be round. Objects 400 to 1000 km wide are in between   */
+/* loose rubble and solid worlds (Grundy et al. 2019,                     */
+/* doi:10.1016/j.icarus.2018.12.037). The limit here is 900 km, just      */
+/* below Ceres, the smallest dwarf planet that the IAU recognizes.        */
+/*------------------------------------------------------------------------*/
+body_class get_body_class(planet *the_planet)
+{
+  if (the_planet->getType() == tAsteroids || the_planet->getRadius() < 450.0)
+  {
+    return bcAsteroid;
+  }
+  return clears_orbit(the_planet) ? bcPlanet : bcDwarfPlanet;
+}
+
 void gas_giant_temperature_albedo(planet* the_planet, long double parent_mass, bool is_moon)
 {
   long double temp1;
@@ -2533,11 +2585,11 @@ void gas_giant_temperature_albedo(planet* the_planet, long double parent_mass, b
     }
     else if (temp1 > TEMPERATURE_CLASS_I) // visually, this is where it starts to turn blue in selden's version of StarGen
     {
-      new_albedo = about(getGasGiantAlbedo("I", the_planet->getTheSun().getSpecType(), the_planet->getTheSun().getLuminosity()), 0.3);
+      new_albedo = about(cold_giant_albedo(the_planet->getTheSun().getSpecType(), the_planet->getTheSun().getLuminosity(), temp1), 0.15);
     }
     else
     {
-      new_albedo = about(METHANE_GIANT_ALBEDO, 0.1);
+      new_albedo = about(cold_giant_albedo(the_planet->getTheSun().getSpecType(), the_planet->getTheSun().getLuminosity(), temp1), 0.1);
     }
     temp3 = ((new_albedo * 2.0) + temp3) / 3.0;
     temp2 = est_temp(the_planet->getTheSun().getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES), the_planet->getA(), temp3);
@@ -2575,6 +2627,34 @@ void gas_giant_temperature_albedo(planet* the_planet, long double parent_mass, b
   the_planet->setRadius(temp4);
    //the_planet->setDay(temp5);
   the_planet->setOblateness(temp6);
+}
+
+// How much higher a gas planet's Bond albedo would be in the light of the sun than in that of its star
+long double sunlight_albedo_ratio(planet *the_planet)
+{
+  static const struct
+  {
+    long double temp;
+    const char *sudarsky_class;	// NULL if StarGen uses the same albedo for all stars
+  }
+  classes[] = {
+    {TEMPERATURE_CARBON_GIANT, NULL},
+    {TEMPERATURE_CLASS_V, "V"},
+    {TEMPERATURE_CLASS_IV, "IV"},
+    {TEMPERATURE_CLASS_III, "III"},
+    {TEMPERATURE_SULFUR_GIANT, NULL},
+    {TEMPERATURE_CLASS_II, "II"},
+  };
+  long double temp = the_planet->getEstimatedTemp();
+  sun &the_sun = the_planet->getTheSun();
+  for (const auto &entry : classes)
+  {
+    if (temp > entry.temp)
+    {
+      return entry.sudarsky_class == NULL ? 1.0 : getGasGiantAlbedo(entry.sudarsky_class, "G2V", 1.0) / getGasGiantAlbedo(entry.sudarsky_class, the_sun.getSpecType(), the_sun.getLuminosity());
+    }
+  }
+  return cold_giant_albedo("G2V", 1.0, temp) / cold_giant_albedo(the_sun.getSpecType(), the_sun.getLuminosity(), temp);
 }
 
 long double getGasGiantAlbedo(string sudusky_class, string star_type, long double luminosity)

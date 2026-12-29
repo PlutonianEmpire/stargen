@@ -63,6 +63,11 @@ Stars:
     -N   Spectral type of the companion star (optional and required if the -CB option is used)
     -d#  The distance to a companion star (optional and required if the -CB option is used)
     -f#  The eccentricity of the orbit of the companion star (optional and required if the -CB option is used)
+         Without -CB, -w and -d make a wide pair, where each star has planets of its own. Only -w and -d are
+         needed then, and what else you leave out is filled in from the main sequence table. -CB instead
+         makes planets that go around both stars together
+         The nearer the stars of a wide pair are, the more often one of them has no planets. At 10 AU
+         only 15% of stars have some, at 50 AU 61%, and from 200 AU on the other star doesn't matter
          With -CB, planets only form beyond 9 times the distance in -d, as they do around one star. Nearer
          than that, there can only be a planet with gas that formed farther out and moved in
     -CBr The same as -CB, but rocky worlds can form anywhere that is stable, for science fiction. It also
@@ -74,6 +79,8 @@ Stars:
     -F#  Use AU system #
     -W   Use all 77 nearby stars taken from the Web
     -W#  Use Web system #
+         A star with a known companion, such as Alpha Centauri A, comes with the companion's planets too.
+         That goes for the other tables as well
     -R   Use all 60001 fictious stars in the fictious Ring Universe galaxy
     -R#  Use Ring Universe system #
     -I   Use all 5001 fictious stars in IC 3094 that cham generated
@@ -131,6 +138,13 @@ Other:
     -r   Allow planet migration after forming. (highly experimental)
     -norings  Leave out the rings of planets
 
+Celestia files
+
+The .ssc files (-c) need Celestia 1.7, because they give units, such as Radius<km> and Period<y>.
+Each world has a BondAlbedo (sets its temperature), a GeomAlbedo (sets how bright it looks from far away)
+and a SphAlbedo. Celestia builds from before June 2026 call the last one Reflectivity, so both names are there.
+Dwarf planets are at least 900 km wide and too light to clear their orbits. Smaller worlds are asteroids.
+
 Rings in Celestia
 
 The .ssc files name ring textures that come with StarGen. Copy the files in celestia/textures/medres
@@ -145,8 +159,8 @@ stargen -m1.09 -y1.12609 -BG0V -b6215 -M -r -s1 -n10000 -E
 stargen -m1.09 -y1.12609 -BG0V -b6215 -CB -w0.75 -j0.178473 -X4493 -NK3V -d0.11146 -f0.011 -M -r -s1 -n10000 -E
 10000 systems with 1 as the seed for the first system around a predefined star:
 stargen -W73 -M -r -s1 -n10000 -E
-10000 systems with 1 as the seed for the first system around a custom star with a distant companion star with moons and migrated planets and only save ones with an earthlike planet:
-stargen -m1.09 -y1.12609 -BG0V -b6215 -w0.75 -d1114.6 -f0.011 -M -r -s1 -n10000 -E
+10000 systems with 1 as the seed for the first system around both a custom star and its distant companion star with moons and migrated planets and only save ones with an earthlike planet:
+stargen -m1.09 -y1.12609 -BG0V -b6215 -w0.75 -NK3V -d1114.6 -f0.011 -M -r -s1 -n10000 -E
 
 
 The text below was provided with the version of StarGen adapted by JimB.
