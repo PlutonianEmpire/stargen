@@ -18,6 +18,7 @@
 #include "enviro.h"
 #include "planets.h"
 #include "rings.h"
+#include "tides.h"
 #include "utils.h"
 #include "workers.h"
 
@@ -1467,6 +1468,7 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
   }
   
   the_planet->setTheSun(the_sun);
+  the_planet->setTideMass(parent_mass);
   
   the_planet->setOrbitZone(orb_zone(the_sun.getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES), the_planet->getA()));
   
@@ -1652,7 +1654,8 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
     the_planet->setSurfGrav(gravity(the_planet->getSurfAccel()));
     the_planet->setMolecWeight(min_molec_weight(the_planet));
     
-    the_planet->setGreenhouseEffect(grnhouse(the_sun.getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES), the_planet->getA()));
+    set_tidal_heat(the_planet, eff_temp(the_sun.getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES), the_planet->getA(), EARTH_ALBEDO));
+    the_planet->setGreenhouseEffect(grnhouse(the_sun.getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES), habitable_zone_position(the_planet)));
     long double fudged_escape_velocity = escape_vel(the_planet->getMass(), the_fudged_radius);
     the_planet->setVolatileGasInventory(vol_inventory(the_planet->getMass(), fudged_escape_velocity, the_planet->getRmsVelocity(), the_sun.getMass(), the_planet->getOrbitZone(), the_planet->getGreenhouseEffect(), the_planet->getGasMass() > 0.0));
     the_planet->setSurfPressure(pressure(the_planet->getVolatileGasInventory(), the_fudged_radius, the_planet->getSurfGrav()));

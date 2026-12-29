@@ -2194,6 +2194,36 @@ void planet::setEscVelocity(long double es)
   escVelocity = es;
 }
 
+void planet::setTideMass(long double value)
+{
+  tideMass = value;
+}
+
+long double planet::getTideMass()
+{
+  return tideMass;
+}
+
+void planet::setTidalHeat(long double value)
+{
+  tidalHeat = value;
+}
+
+long double planet::getTidalHeat()
+{
+  return tidalHeat;
+}
+
+void planet::setIceShell(long double value)
+{
+  iceShell = value;
+}
+
+long double planet::getIceShell()
+{
+  return iceShell;
+}
+
 void planet::setEsi(long double es)
 {
   esi = es;

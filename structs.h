@@ -191,6 +191,9 @@ private:
   long double hzc;
   long double hza;
   long double esi;
+  long double tideMass = 0;	/* what this world orbits (in solar masses), 0 if not known yet */
+  long double tidalHeat = 0;	/* heat from tides, through the surface (in W/m2) */
+  long double iceShell = 0;	/* ice over a hidden ocean (in km), 0 if there is no such ocean */
   long double sph;
   long double oblateness;
   bool deleteable;
@@ -327,6 +330,12 @@ public:
   long double getHza();
   void setEsi(long double);
   long double getEsi();
+  void setTideMass(long double);
+  long double getTideMass();
+  void setTidalHeat(long double);
+  long double getTidalHeat();
+  void setIceShell(long double);
+  long double getIceShell();
   void setSph(long double);
   long double getSph();
   void setOblateness(long double);

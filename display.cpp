@@ -15,6 +15,7 @@
 #include "names.h"
 #include "rings.h"
 #include "stargen.h"
+#include "tides.h"
 #include "utils.h"
 
 using namespace std;
@@ -141,6 +142,14 @@ void text_describe_system(planet* innermost_planet, bool do_gases, long int seed
       }
       cout << endl;
       cout << "   Surface temperature:\t\t" << toString(the_planet->getSurfTemp() - FREEZING_POINT_OF_WATER) << " degrees Celcius" << endl;
+      if (has_noticeable_tides(the_planet))
+      {
+	cout << "   Tidal heating:\t\t" << toString(the_planet->getTidalHeat(), 3) << " watts/m2, " << tidal_heat_effect(the_planet) << endl;
+      }
+      if (the_planet->getIceShell() > 0.0)
+      {
+	cout << "   Ocean under the ice:\t\t" << hidden_ocean_description(the_planet) << endl;
+      }
       cout << "   Boiling point of water:\t" << toString(the_planet->getBoilPoint() - FREEZING_POINT_OF_WATER) << " degrees Celcius" << endl;
       cout << "   Hydrosphere percentage:\t" << toString(the_planet->getHydrosphere() * 100.0) << "%" << endl;
       cout << "   Cloud cover percentage:\t" << toString(the_planet->getCloudCover() * 100.0) << "%" << endl;
@@ -186,7 +195,7 @@ void csv_describe_system(fstream& the_file, planet* innermost_planet, bool do_ga
     the_file << "'Seed', 'Star Name', 'Luminosity of Primary', 'Mass of Primary', 'Temperature of Primary', 'Spectral Type of Primary', 'Luminosity of Secondary', 'Mass of Secondary', 'Temperature of Secondary', 'Spectral Type of Secondary', 'Seperation', 'Eccentricity', 'Combined Temperature', 'Primary's Total Time on Main Sequence', 'Age', 'Earth-like Distance', 'Metallicity'\n";
     the_file << seed << ", '" << the_sun.getName() << "', " << toString(the_sun.getLuminosity()) << ", " << toString(the_sun.getMass()) << ", " << toString(the_sun.getEffTemp()) << ", '" << the_sun.getSpecType() << "', " << toString(the_sun.getSecondaryLuminosity()) << ", " << toString(the_sun.getSecondaryMass()) << ", " << toString(the_sun.getSecondaryEffTemp()) << ", '" << the_sun.getSecondarySpecType() << "', " << toString(the_sun.getSeperation()) << ", " << toString(the_sun.getEccentricity()) << ", " << toString(the_sun.getCombinedEffTemp()) << ", " << toString(the_sun.getLife()) << ", " << toString(the_sun.getAge()) << ", " << toString(the_sun.getREcosphere(1.0)) << ", " << (the_sun.hasMetallicity() ? toString(the_sun.getMetallicity()) : "") << "\n";
   }
-  the_file << "'Name', 'Distance', 'Eccentricity', 'Inclination', 'Longitude of the Ascending Node', 'Longitude of the Pericenter', 'Mean Longitude', 'Axial Tilt', 'Ice Mass Fraction', 'Rock Mass Fraction', 'Carbon Mass Fraction', 'Total Mass', 'Is Gas Giant', 'Dust Mass', 'Gas Mass', 'Radius of Core', 'Total Radius', 'Orbit Zone', 'Density', 'Orbit Period', 'Rotation Period', 'Has Spin Orbit Resonance', 'Escape Velocity', 'Surface Acceleration', 'Surface Gravity', 'RMS Velocity', 'Minimum Molecular Weight', 'Volatile Gas Inventory', 'Surface Pressure', 'Greenhouse Effect', 'Boiling Point', 'Albedo', 'Exospheric Temperature', 'Estimated Temperature', 'Estimated Terran Temperature', 'Surface Temperature', 'Greenhouse Rise', 'High Temperature', 'Low Temperature', 'Maximum Temperature', 'Minimum Temperature', 'Hydrosphere', 'Cloud Cover', 'Ice Cover', 'Atmosphere', 'Type', 'Minor Moons', 'Rings', 'Inner Edge of Rings', 'Outer Edge of Rings', 'Optical Depth of Rings'\n";
+  the_file << "'Name', 'Distance', 'Eccentricity', 'Inclination', 'Longitude of the Ascending Node', 'Longitude of the Pericenter', 'Mean Longitude', 'Axial Tilt', 'Ice Mass Fraction', 'Rock Mass Fraction', 'Carbon Mass Fraction', 'Total Mass', 'Is Gas Giant', 'Dust Mass', 'Gas Mass', 'Radius of Core', 'Total Radius', 'Orbit Zone', 'Density', 'Orbit Period', 'Rotation Period', 'Has Spin Orbit Resonance', 'Escape Velocity', 'Surface Acceleration', 'Surface Gravity', 'RMS Velocity', 'Minimum Molecular Weight', 'Volatile Gas Inventory', 'Surface Pressure', 'Greenhouse Effect', 'Boiling Point', 'Albedo', 'Exospheric Temperature', 'Estimated Temperature', 'Estimated Terran Temperature', 'Surface Temperature', 'Greenhouse Rise', 'High Temperature', 'Low Temperature', 'Maximum Temperature', 'Minimum Temperature', 'Hydrosphere', 'Cloud Cover', 'Ice Cover', 'Atmosphere', 'Type', 'Minor Moons', 'Rings', 'Inner Edge of Rings', 'Outer Edge of Rings', 'Optical Depth of Rings', 'Tidal Heating', 'Ice over Hidden Ocean'\n";
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
   {
     csv_row(the_file, the_planet, do_gases, false, world_title(the_planet), ss);
@@ -256,7 +265,7 @@ void csv_row(fstream& the_file, planet* the_planet, bool do_gases, bool is_moon,
   {
     the_file << toString(the_planet->getMoonA()) << ", " << toString(the_planet->getMoonE());
   }
-  the_file << ", " << toString(the_planet->getInclination()) << ", " << toString(the_planet->getAscendingNode()) << ", " << toString(the_planet->getLongitudeOfPericenter()) << ", " << toString(the_planet->getMeanLongitude()) << ", " << toString(the_planet->getAxialTilt()) << ", " << toString(the_planet->getImf()) << ", " << toString(the_planet->getRmf()) << ", " << toString(the_planet->getCmf()) << ", " << toString(the_planet->getMass()) << ", " << the_planet->getGasGiant() << ", " << toString(the_planet->getDustMass()) << ", " << toString(the_planet->getGasMass()) << ", " << toString(the_planet->getCoreRadius()) << ", " << toString(the_planet->getRadius()) << ", " << the_planet->getOrbitZone() << ", " << toString(the_planet->getDensity()) << ", " << toString(the_planet->getOrbPeriod()) << ", " << toString(the_planet->getDay()) << ", " << the_planet->getResonantPeriod() << ", " << toString(the_planet->getEscVelocity()) << ", " << toString(the_planet->getSurfAccel()) << ", " << toString(the_planet->getSurfGrav()) << ", " << toString(the_planet->getRmsVelocity()) << ", " << toString(the_planet->getMolecWeight()) << ", " << toString(the_planet->getVolatileGasInventory()) << ", " << toString(the_planet->getSurfPressure()) << ", " << toString(the_planet->getGreenhouseEffect()) << ", " << toString(the_planet->getBoilPoint()) << ", " << toString(the_planet->getAlbedo()) << ", " << toString(the_planet->getExosphericTemp()) << ", " << toString(the_planet->getEstimatedTemp()) << ", " << toString(the_planet->getEstimatedTerrTemp()) << ", " << toString(the_planet->getSurfTemp()) << ", " << toString(the_planet->getGreenhsRise()) << ", " << toString(the_planet->getHighTemp()) << ", " << toString(the_planet->getLowTemp()) << ", " << toString(the_planet->getMaxTemp()) << ", " << toString(the_planet->getMinTemp()) << ", " << toString(the_planet->getHydrosphere()) << ", " << toString(the_planet->getCloudCover()) << ", " << toString(the_planet->getIceCover()) << ", '" << atmosphere << "', '" << type_string(the_planet) << "', " << the_planet->getMinorMoons() << ", '" << (has_rings(the_planet) ? ring_description(the_planet) : "None") << "', " << toString(the_planet->getRingInner()) << ", " << toString(the_planet->getRingOuter()) << ", '" << (has_rings(the_planet) ? ring_opacity(the_planet) : "0") << "'\n";
+  the_file << ", " << toString(the_planet->getInclination()) << ", " << toString(the_planet->getAscendingNode()) << ", " << toString(the_planet->getLongitudeOfPericenter()) << ", " << toString(the_planet->getMeanLongitude()) << ", " << toString(the_planet->getAxialTilt()) << ", " << toString(the_planet->getImf()) << ", " << toString(the_planet->getRmf()) << ", " << toString(the_planet->getCmf()) << ", " << toString(the_planet->getMass()) << ", " << the_planet->getGasGiant() << ", " << toString(the_planet->getDustMass()) << ", " << toString(the_planet->getGasMass()) << ", " << toString(the_planet->getCoreRadius()) << ", " << toString(the_planet->getRadius()) << ", " << the_planet->getOrbitZone() << ", " << toString(the_planet->getDensity()) << ", " << toString(the_planet->getOrbPeriod()) << ", " << toString(the_planet->getDay()) << ", " << the_planet->getResonantPeriod() << ", " << toString(the_planet->getEscVelocity()) << ", " << toString(the_planet->getSurfAccel()) << ", " << toString(the_planet->getSurfGrav()) << ", " << toString(the_planet->getRmsVelocity()) << ", " << toString(the_planet->getMolecWeight()) << ", " << toString(the_planet->getVolatileGasInventory()) << ", " << toString(the_planet->getSurfPressure()) << ", " << toString(the_planet->getGreenhouseEffect()) << ", " << toString(the_planet->getBoilPoint()) << ", " << toString(the_planet->getAlbedo()) << ", " << toString(the_planet->getExosphericTemp()) << ", " << toString(the_planet->getEstimatedTemp()) << ", " << toString(the_planet->getEstimatedTerrTemp()) << ", " << toString(the_planet->getSurfTemp()) << ", " << toString(the_planet->getGreenhsRise()) << ", " << toString(the_planet->getHighTemp()) << ", " << toString(the_planet->getLowTemp()) << ", " << toString(the_planet->getMaxTemp()) << ", " << toString(the_planet->getMinTemp()) << ", " << toString(the_planet->getHydrosphere()) << ", " << toString(the_planet->getCloudCover()) << ", " << toString(the_planet->getIceCover()) << ", '" << atmosphere << "', '" << type_string(the_planet) << "', " << the_planet->getMinorMoons() << ", '" << (has_rings(the_planet) ? ring_description(the_planet) : "None") << "', " << toString(the_planet->getRingInner()) << ", " << toString(the_planet->getRingOuter()) << ", '" << (has_rings(the_planet) ? ring_opacity(the_planet) : "0") << "', " << toString(the_planet->getTidalHeat()) << ", " << toString(the_planet->getIceShell()) << "\n";
 }
 
 string type_string(planet *the_planet)
@@ -1830,6 +1839,16 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
     the_file << "</div></div></div></td></tr>\n";
   }
   
+  if (has_noticeable_tides(the_planet))
+  {
+    the_file << "<tr><th>Tidal heating</th><td>" << toString(the_planet->getTidalHeat(), 3) << " watts/m<sup>2</sup></td>";
+    the_file << "<td>" << tidal_heat_effect(the_planet) << "</td></tr>\n";
+  }
+  if (the_planet->getIceShell() > 0.0)
+  {
+    the_file << "<tr><th>Ocean under the ice</th><td>" << hidden_ocean_description(the_planet) << "</td><td></td></tr>\n";
+  }
+  
   the_file << "<tr><th>Planetary albedo</th><td>" << toString(the_planet->getAlbedo()) << "</td>";
   the_file << "<td></td></tr>\n";
   
@@ -2355,6 +2374,14 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
     celestia_comment("Hydrosphere percentage", toString(the_planet->getHydrosphere() * 100.0));
     celestia_comment("Ice cover percentage", toString(the_planet->getIceCover() * 100.0));
     celestia_comment("Cloud cover percentage", toString(the_planet->getCloudCover() * 100.0));
+  }
+  if (has_noticeable_tides(the_planet))
+  {
+    celestia_comment("Tidal heating", toString(the_planet->getTidalHeat(), 3), "watts/m2, " + tidal_heat_effect(the_planet));
+  }
+  if (the_planet->getIceShell() > 0.0)
+  {
+    celestia_comment("Ocean under the ice", hidden_ocean_description(the_planet));
   }
   celestia_comment("Estimated temperature", toString(the_planet->getEstimatedTemp() - FREEZING_POINT_OF_WATER), "degrees Celsius");
   celestia_comment("Estimated terrestrial temperature", toString(the_planet->getEstimatedTerrTemp() - FREEZING_POINT_OF_WATER), "degrees Celsius");

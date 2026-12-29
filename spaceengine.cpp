@@ -19,6 +19,7 @@
 #include "rings.h"
 #include "spaceengine.h"
 #include "stargen.h"
+#include "tides.h"
 #include "utils.h"
 
 using namespace std;
@@ -1133,6 +1134,14 @@ static void describe_facts(planet *the_planet)
   }
   fact("Surface gravity", toString(the_planet->getSurfGrav()), "Earth gees");
   fact("Surface temperature", toString(the_planet->getSurfTemp() - FREEZING_POINT_OF_WATER), "degrees Celsius");
+  if (has_noticeable_tides(the_planet))
+  {
+    fact("Tidal heating", toString(the_planet->getTidalHeat(), 3), "watts/m2, " + tidal_heat_effect(the_planet));
+  }
+  if (the_planet->getIceShell() > 0.0)
+  {
+    fact("Ocean under the ice", hidden_ocean_description(the_planet));
+  }
   fact("Hydrosphere percentage", toString(the_planet->getHydrosphere() * 100.0));
   fact("Ice cover percentage", toString(the_planet->getIceCover() * 100.0));
   fact("Cloud cover percentage", toString(the_planet->getCloudCover() * 100.0));
