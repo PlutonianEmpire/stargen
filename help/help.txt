@@ -47,6 +47,10 @@ File specs:
 Output formats: (only one is generated)
 (default) HTML to file
     -c   Celestia .ssc to stdout
+    -SE  SpaceEngine catalogs (.sc), best with -g and -M. The planets go to stdout. The stars, asteroids, comets
+         and dwarf moons go to files of their own, in the current folder or the one after -p
+    -SEns The same without the stars catalog, for planets around a star that SpaceEngine has
+    -SEpak All of them in one .pak, which goes into SpaceEngine's addons folder. Also works with -SEns
     -C   Excel .csv [dl: no thumbnail html] to file
     -e   Excel .csv to file
     -S   Vector graphics (SVG) to file
@@ -56,7 +60,7 @@ Other:
     -cores  Use as many processor cores as suit your computer, for many systems at once
     -cores# Use # processor cores [default: 1]. The systems are the same for any number
     -belts  Add asteroid and Kuiper belts. The planets and moons are the same with and without them
-    -belts# The same, with the # largest bodies of each belt in the Celestia file [default: 200]
+    -belts# The same, with the # largest bodies of each belt in the Celestia or SpaceEngine file [default: 200]
     -comets  Add comets, with the most likely colors of their tails. The planets and moons are the same with and without them
     -comets# The same, with up to # comets for each star [default: 10], plus an interstellar one now and then
     -M   Generate moons (highly experimental and incomplete)

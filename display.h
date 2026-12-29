@@ -37,6 +37,8 @@ string printSpinResonanceFactor(long double);
 void mol_print(fstream&, bool&, int&, int, long double, string, long double);
 string texture_name(planet_type);
 void display_atmosphere(planet *);
+void distance_color(planet *, long double [3]);
+bool gas_planet_color(planet *, long double [3]);
 void display_clouds(planet *, const celestia_atmosphere &);
 void assignDistanceColors(planet *, long double, long double, long double);
 void assignTemperatureColors(planet *, long double, long double, long double, long double, long double, long double, long double, long double);
