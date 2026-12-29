@@ -5,6 +5,7 @@
 #include <cmath>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -13,6 +14,13 @@
 
 using namespace std;
 
+// Below this, numbers with a few decimal places would lose most of their digits
+const long double SMALLEST_FIXED_NUMBER = 0.001;
+
+// Any double keeps this many decimal digits, and most of StarGen's numbers start as one
+const int MEANINGFUL_DIGITS = numeric_limits<double>::digits10;
+const int ROUNDER_DIGITS = 10;
+
 extern long seed;
 extern long jseed;
 extern long ifrst;
@@ -20,7 +28,9 @@ extern long nextn;
 
 bool compare_string_char(string& a_string, int place, const char *a_character, int length = 1);
 //string replaceStrChar(string, const char *, const char *);
+long double difference(long double, long double);
 string float_to_string(long double);
+string float_to_string(long double, int);
 long double random_number(long double, long double);
 long double about(long double, long double);
 long double random_eccentricity(long double);
@@ -76,30 +86,34 @@ string toString(T val, int decimals)
   stringstream ss;
   string output;
   
-  if (decimals_arg != 0)
+  if (numeric_limits<T>::is_integer)
   {
-    decimals = decimals_arg;
+    ss << val;
+    return ss.str();
   }
-  
-  ss.str("");
   
   if (isnan(val))
   {
-    ss << val;
+    return output;
+  }
+  
+  if (decimals_arg != 0)
+  {
+    output = float_to_string(val, decimals_arg);
+  }
+  else if (decimals == 0)
+  {
+    output = float_to_string(val);
+  }
+  else if (val != 0 && fabs(val) < SMALLEST_FIXED_NUMBER)
+  {
+    // a small moon's mass would become 0.0000, so keep as many digits as there would be decimals
+    ss << setprecision(decimals) << val;
+    output = ss.str();
   }
   else
   {
-    if (decimals == 0)
-    {
-      //ss << showpoint << fixed << setprecision(getNumDecimals(val));
-      output = float_to_string(val);
-    }
-    else
-    {
-      ss << showpoint << fixed << setprecision(decimals);
-      ss << val;
-      output = ss.str();
-    }
+    output = float_to_string(val, decimals);
   }
  
   return output;

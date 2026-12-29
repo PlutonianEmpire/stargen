@@ -934,7 +934,17 @@ string metallicity_string(sun &the_sun)
     metallicity = 0;
   }
   stringstream ss;
-  ss << fixed << setprecision(2) << showpos << metallicity << noshowpos << " [Fe/H], " << pow(10.0, the_sun.getMetallicity()) << " times the Sun's";
+  ss << fixed << setprecision(2) << showpos;
+  if (has_metallicity_arg && fabs(the_sun.getMetallicity() - metallicity) > 1.0E-9)
+  {
+    // -FeH with more decimals, such as -FeH0.125
+    ss << (metallicity_arg > 0 ? "+" : "") << toString(metallicity_arg);
+  }
+  else
+  {
+    ss << metallicity;
+  }
+  ss << noshowpos << " [Fe/H], " << pow(10.0, the_sun.getMetallicity()) << " times the Sun's";
   return ss.str();
 }
 
@@ -1498,8 +1508,8 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
     the_file << "<tr><th>Surface temperature</th>";
     the_file << "<td>" << toString(celsius) << "&deg; Celcius";
     the_file << "<br>" << toString(32.0 + (celsius * 1.8)) << "&deg; Fahrenheit</td>";
-    the_file << "<td rowspan=2 valign=top>" << toString(celsius - EARTH_AVERAGE_CELSIUS) << "&deg; C Earth temperature";
-    the_file << "<br>" << toString((celsius - EARTH_AVERAGE_CELSIUS) * 1.8) << "&deg; F Earth temperature";
+    the_file << "<td rowspan=2 valign=top>" << toString(difference(celsius, EARTH_AVERAGE_CELSIUS)) << "&deg; C Earth temperature";
+    the_file << "<br>" << toString(difference(celsius, EARTH_AVERAGE_CELSIUS) * 1.8) << "&deg; F Earth temperature";
     
     if (the_planet->getGreenhsRise() > 0.1)
     {
