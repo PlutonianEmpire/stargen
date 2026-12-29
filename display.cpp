@@ -15,12 +15,6 @@
 
 using namespace std;
 
-// What to call a gas that there is too much of to breathe. Water vapor isn't poisonous, but see MAX_H2O_IPP.
-static string unbreathable_string(int gas_num)
-{
-  return gas_num == AN_H2O ? "too humid" : "poisonous";
-}
-
 #define RING_PICTURE_HEIGHT 0.3	// of its width, in ref/Rings-*.png
 
 void text_describe_system(planet* innermost_planet, bool do_gases, long int seed, bool do_moons)
@@ -893,6 +887,12 @@ void print_description(fstream& the_file, string opening, planet* the_planet, st
   the_file << " (" << the_planet->getOrbPeriod() << " day long orbit)";
   
   the_file << closing;
+}
+
+// What to call a gas that there is too much of to breathe. Water vapor isn't poisonous, but see MAX_H2O_IPP.
+string unbreathable_string(int gas_num)
+{
+  return gas_num == AN_H2O ? "too humid" : "poisonous";
 }
 
 void list_molecules(fstream& the_file, long double weight)
