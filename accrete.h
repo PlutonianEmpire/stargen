@@ -12,6 +12,8 @@ bool dust_available(long double, long double);
 void update_dust_lanes(long double, long double, long double, long double, long double, long double);
 long double collect_dust(long double, long double &, long double &, long double, long double, long double, dust *);
 long double small_star_gas_limit(long double);
+void start_disk(sun &, long double);
+long double gas_left(long double, long double);
 long double critical_limit(long double, long double, long double);
 void accrete_dust(long double &, long double &, long double &, long double, long double, long double, long double, long double);
 long double capture_reach(long double);

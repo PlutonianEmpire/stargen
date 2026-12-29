@@ -18,6 +18,11 @@ long double r_outer;
 long double reduced_mass;
 long double dust_density;
 long double cloud_eccentricity;
+long double disk_star_mass = 1.0;	/* Mass of the star or stars, compared with the Sun */
+long double disk_mass = 1.0;	/* Compared with StarGen's old disk, which was the same for every star */
+long double disk_metals = 1.0;	/* Dust for the same gas, compared with the Sun */
+long double gas_lifetime = GAS_LIFETIME;	/* Years until the disk has lost its gas */
+long double gas_share = 1.0;	/* Gas that is left for the planet that is growing now */
 long double gas_limit_factor = 1.0;	/* How much harder it is to collect gas than around the Sun */
 dust *dust_head = NULL;
 planet *planet_head = NULL;
@@ -35,6 +40,39 @@ long double small_star_gas_limit(long double stell_mass_ratio)
     return 1.0;
   }
   return pow(stell_mass_ratio, -4.0);
+}
+
+// Every system gets its own disk. The star's metallicity decides how much dust comes with the gas,
+// and so how fast cores grow. That is why stars with more metals have more giant planets.
+void start_disk(sun &the_sun, long double stell_mass_ratio)
+{
+  the_sun.setMetallicity(gaussian(METALLICITY_SPREAD));
+  disk_star_mass = stell_mass_ratio;
+  disk_metals = pow(10.0, the_sun.getMetallicity());
+  disk_mass = USUAL_DISK_MASS * pow(10.0, gaussian(DISK_MASS_SPREAD));
+  if (disk_mass > LARGEST_DISK_MASS)
+  {
+    disk_mass = LARGEST_DISK_MASS;
+  }
+  gas_lifetime = exponential(stell_mass_ratio > BIG_STAR_MASS ? GAS_LIFETIME_BIG_STAR : GAS_LIFETIME);
+  gas_limit_factor = small_star_gas_limit(stell_mass_ratio);
+}
+
+// The clock: how much of the disk's gas is left, from 1 to 0, when a core at this distance is big
+// enough to pull it in. The time a core needs to grow is equation 6 of Ida and Lin 2004
+// (astro-ph/0312144), for planetesimals of 1e18 grams. It needs no steps in time, so it's quick.
+long double gas_left(long double a, long double crit_mass)
+{
+  // Grams per cm2, from the dust that a core of this mass can reach above and below its orbit
+  long double solids = 2.0 * a * capture_reach(crit_mass) * dust_density * SOLAR_MASS_IN_GRAMS / pow2(CM_PER_AU);
+  long double gas = solids * (K - 1.0) / disk_metals;
+  long double core_mass = CORE_MASS_BEFORE_GAS * crit_mass * SUN_MASS_IN_EARTH_MASSES;
+  long double years = 1.2E5 * (10.0 / solids) * pow(a, 0.6) * pow(core_mass, 1.0 / 3.0) * pow(disk_star_mass, -1.0 / 6.0) * pow(gas / 2400.0, -0.4);
+  if (years >= gas_lifetime)
+  {
+    return 0.0;
+  }
+  return 1.0 - (years / gas_lifetime);
 }
 
 void set_initial_conditions(long double inner_limit_of_dust, long double outer_limit_of_dust)
@@ -257,6 +295,8 @@ long double collect_dust(long double last_mass, long double &new_dust, long doub
   long double next_mass;
   long double next_dust = 0;
   long double next_gas = 0;
+  // Metals add dust, not gas
+  long double gas_ratio = 1.0 + ((K - 1.0) * gas_share / disk_metals);
   
   temp = last_mass / (1.0 + last_mass);
   reduced_mass = pow(temp,  1.0 / 4.0);
@@ -289,7 +329,7 @@ long double collect_dust(long double last_mass, long double &new_dust, long doub
     }
     else
     {
-      mass_density = K * temp_density / (1.0 + sqrt(crit_mass / last_mass) * (K - 1.0));
+      mass_density = gas_ratio * temp_density / (1.0 + sqrt(crit_mass / last_mass) * (gas_ratio - 1.0));
       gas_density = mass_density - temp_density;
     }
     
@@ -356,6 +396,13 @@ void accrete_dust(long double &seed_mass, long double &new_dust, long double &ne
 {
   long double new_mass = seed_mass;
   long double temp_mass;
+  
+  gas_share = gas_left(a, crit_mass);
+  if (gas_share <= 0.0)
+  {
+    // Too late for gas, so keep this body below its gas limit
+    crit_mass = 1.0;
+  }
   
   do
   {
@@ -459,7 +506,7 @@ void merge_into_planet(planet *the_planet, long double a, long double e, long do
   the_planet->setE(e);
   the_planet->setDustMass(the_planet->getDustMass() + dust_mass + new_dust);
   the_planet->setGasMass(the_planet->getGasMass() + gas_mass + new_gas);
-  if (mass >= crit_mass)
+  if (mass >= crit_mass && the_planet->getGasMass() > 0.0)
   {
     the_planet->setGasGiant(true);
   }
@@ -634,7 +681,8 @@ void coalesce_planetesimals(long double a, long double e, long double mass, long
     the_planet->setGasMass(gas_mass);
     the_planet->first_moon = seed_moons;
     the_planet->first_moon_backup = seed_moons;
-    if (mass >= crit_mass)
+    // Known planets are made without gas mass, so for those only the total counts
+    if (mass >= crit_mass && (is_seed || the_planet->getGasMass() > 0.0))
     {
       the_planet->setGasGiant(true);
     }
@@ -687,7 +735,7 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
     planet_inner_bound = the_sun.getMinStableDistance();
   }
   
-  gas_limit_factor = small_star_gas_limit(stell_mass_ratio);
+  start_disk(the_sun, stell_mass_ratio);
   set_initial_conditions(inner_dust, outer_dust);
   
   if (the_sun.getIsCircumbinary())
@@ -790,7 +838,7 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
 	cerr << "Injecting protoplanet at " << toString(a) << " AU." << endl;
       }
       
-      dust_density = dust_density_coeff * sqrt(stell_mass_ratio) * exp(-ALPHA * pow(a, 1.0 / N));
+      dust_density = disk_mass * disk_metals * dust_density_coeff * sqrt(stell_mass_ratio) * exp(-ALPHA * pow(a, 1.0 / N));
       crit_mass = critical_limit(a, e, stell_luminosity_ratio);
       if (total_mass == PROTOPLANET_MASS && is_seed == false)
       {

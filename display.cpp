@@ -37,6 +37,10 @@ void text_describe_system(planet* innermost_planet, bool do_gases, long int seed
     cout << "Mass of Secondary: " << toString(the_sun.getSecondaryMass()) << " solar masses" << endl;
     cout << "Luminosity of Secondary: " << toString(the_sun.getSecondaryLuminosity()) << endl;
   }
+  if (the_sun.hasMetallicity())
+  {
+    cout << "Metallicity: " << metallicity_string(the_sun) << endl;
+  }
   cout << "Age: " << toString(the_sun.getAge() / 1.0E9) << " billion years	(" << toString((the_sun.getLife() - the_sun.getAge()) / 1.0E9) << " billion left on main sequence)" << endl;
   long double min_r_ecosphere = habitable_zone_distance(the_sun, RECENT_VENUS, 1.0);
   long double max_r_ecosphere = habitable_zone_distance(the_sun, EARLY_MARS, 1.0);
@@ -116,13 +120,13 @@ void csv_describe_system(fstream& the_file, planet* innermost_planet, bool do_ga
   
   if (!the_sun.getIsCircumbinary())
   {
-    the_file << "'Seed', 'Star Name', 'Luminosity', 'Mass', 'Temperature', 'Spectral Type', 'Total Time on Main Sequence', 'Age', 'Earth-like Distance'\n";
-    the_file << seed << ", '" << the_sun.getName() << "', " << toString(the_sun.getLuminosity()) << ", " << toString(the_sun.getMass()) << ", " << toString(the_sun.getEffTemp()) << ", '" << the_sun.getSpecType() << "', " << toString(the_sun.getLife()) << ", " << toString(the_sun.getAge()) << ", " << toString(the_sun.getREcosphere(1.0)) << "\n";
+    the_file << "'Seed', 'Star Name', 'Luminosity', 'Mass', 'Temperature', 'Spectral Type', 'Total Time on Main Sequence', 'Age', 'Earth-like Distance', 'Metallicity'\n";
+    the_file << seed << ", '" << the_sun.getName() << "', " << toString(the_sun.getLuminosity()) << ", " << toString(the_sun.getMass()) << ", " << toString(the_sun.getEffTemp()) << ", '" << the_sun.getSpecType() << "', " << toString(the_sun.getLife()) << ", " << toString(the_sun.getAge()) << ", " << toString(the_sun.getREcosphere(1.0)) << ", " << (the_sun.hasMetallicity() ? toString(the_sun.getMetallicity()) : "") << "\n";
   }
   else
   {
-    the_file << "'Seed', 'Star Name', 'Luminosity of Primary', 'Mass of Primary', 'Temperature of Primary', 'Spectral Type of Primary', 'Luminosity of Secondary', 'Mass of Secondary', 'Temperature of Secondary', 'Spectral Type of Secondary', 'Seperation', 'Eccentricity', 'Combined Temperature', 'Primary's Total Time on Main Sequence', 'Age', 'Earth-like Distance'\n";
-    the_file << seed << ", '" << the_sun.getName() << "', " << toString(the_sun.getLuminosity()) << ", " << toString(the_sun.getMass()) << ", " << toString(the_sun.getEffTemp()) << ", '" << the_sun.getSpecType() << "', " << toString(the_sun.getSecondaryLuminosity()) << ", " << toString(the_sun.getSecondaryMass()) << ", " << toString(the_sun.getSecondaryEffTemp()) << ", '" << the_sun.getSecondarySpecType() << "', " << toString(the_sun.getSeperation()) << ", " << toString(the_sun.getEccentricity()) << ", " << toString(the_sun.getCombinedEffTemp()) << ", " << toString(the_sun.getLife()) << ", " << toString(the_sun.getAge()) << ", " << toString(the_sun.getREcosphere(1.0)) << "\n";
+    the_file << "'Seed', 'Star Name', 'Luminosity of Primary', 'Mass of Primary', 'Temperature of Primary', 'Spectral Type of Primary', 'Luminosity of Secondary', 'Mass of Secondary', 'Temperature of Secondary', 'Spectral Type of Secondary', 'Seperation', 'Eccentricity', 'Combined Temperature', 'Primary's Total Time on Main Sequence', 'Age', 'Earth-like Distance', 'Metallicity'\n";
+    the_file << seed << ", '" << the_sun.getName() << "', " << toString(the_sun.getLuminosity()) << ", " << toString(the_sun.getMass()) << ", " << toString(the_sun.getEffTemp()) << ", '" << the_sun.getSpecType() << "', " << toString(the_sun.getSecondaryLuminosity()) << ", " << toString(the_sun.getSecondaryMass()) << ", " << toString(the_sun.getSecondaryEffTemp()) << ", '" << the_sun.getSecondarySpecType() << "', " << toString(the_sun.getSeperation()) << ", " << toString(the_sun.getEccentricity()) << ", " << toString(the_sun.getCombinedEffTemp()) << ", " << toString(the_sun.getLife()) << ", " << toString(the_sun.getAge()) << ", " << toString(the_sun.getREcosphere(1.0)) << ", " << (the_sun.hasMetallicity() ? toString(the_sun.getMetallicity()) : "") << "\n";
   }
   the_file << "'Planet #', 'Distance', 'Eccentricity', 'Inclination', 'Longitude of the Ascending Node', 'Longitude of the Pericenter', 'Mean Longitude', 'Axial Tilt', 'Ice Mass Fraction', 'Rock Mass Fraction', 'Carbon Mass Fraction', 'Total Mass', 'Is Gas Giant', 'Dust Mass', 'Gas Mass', 'Radius of Core', 'Total Radius', 'Orbit Zone', 'Density', 'Orbit Period', 'Rotation Period', 'Has Spin Orbit Resonance', 'Escape Velocity', 'Surface Acceleration', 'Surface Gravity', 'RMS Velocity', 'Minimum Molecular Weight', 'Volatile Gas Inventory', 'Surface Pressure', 'Greenhouse Effect', 'Boiling Point', 'Albedo', 'Exospheric Temperature', 'Estimated Temperature', 'Estimated Terran Temperature', 'Surface Temperature', 'Greenhouse Rise', 'High Temperature', 'Low Temperature', 'Maximum Temperature', 'Minimum Temperature', 'Hydrosphere', 'Cloud Cover', 'Ice Cover', 'Atmosphere', 'Type', 'Minor Moons', 'Rings', 'Inner Edge of Rings', 'Outer Edge of Rings', 'Optical Depth of Rings'\n";
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
@@ -915,7 +919,25 @@ void list_molecules(fstream& the_file, long double weight)
   mol_print(the_file, first, count, max, weight, "Xe", XENON);
 }
 
-void html_star_details_helper(fstream& the_file, const string &header, long double mass, long double luminosity, long double temperature, long double age, long double life, string spec_type)
+// Such as "+0.12 [Fe/H], 1.32 times the Sun's". Empty if the star's metallicity isn't known.
+string metallicity_string(sun &the_sun)
+{
+  if (!the_sun.hasMetallicity())
+  {
+    return "";
+  }
+  // Rounded first, so that a tiny negative number isn't shown as -0.00
+  long double metallicity = round(the_sun.getMetallicity() * 100.0) / 100.0;
+  if (metallicity == 0)
+  {
+    metallicity = 0;
+  }
+  stringstream ss;
+  ss << fixed << setprecision(2) << showpos << metallicity << noshowpos << " [Fe/H], " << pow(10.0, the_sun.getMetallicity()) << " times the Sun's";
+  return ss.str();
+}
+
+void html_star_details_helper(fstream& the_file, const string &header, long double mass, long double luminosity, long double temperature, long double age, long double life, string spec_type, string metallicity)
 {
   the_file << "<tr><td colspan=2 bgcolor='" << BGHEADER << "' align=center>";
   the_file << "<font size='+1' color='" << TXHEADER << "'><b>" << header << "</b></font>";
@@ -928,6 +950,11 @@ void html_star_details_helper(fstream& the_file, const string &header, long doub
   the_file << "\t<td>" << toString(temperature) << "</td></tr>\n";
   the_file << "<tr><td>Spectral Type</td>\n";
   the_file << "\t<td>" << spec_type << "</td></tr>\n";
+  if (!metallicity.empty())
+  {
+    the_file << "<tr><td>Metallicity</td>\n";
+    the_file << "\t<td>" << metallicity << "</td></tr>\n";
+  }
   the_file << "<tr><td>Age</td>\n";
   the_file << "\t<td>" << toString(age / 1.0E9) << " billion years<br>(" << toString((life - age) / 1.0E9) << " billion left on main sequence)<br></td></tr>";
 }
@@ -1192,12 +1219,12 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
     
     if (!the_sun.getIsCircumbinary())
     {
-      html_star_details_helper(the_file, "Stellar Characteristics", the_sun.getMass(), the_sun.getLuminosity(), the_sun.getEffTemp(), the_sun.getAge(), the_sun.getLife(), the_sun.getSpecType());
+      html_star_details_helper(the_file, "Stellar Characteristics", the_sun.getMass(), the_sun.getLuminosity(), the_sun.getEffTemp(), the_sun.getAge(), the_sun.getLife(), the_sun.getSpecType(), metallicity_string(the_sun));
     }
     else
     {
-      html_star_details_helper(the_file, "Stellar Characteristics of Primary", the_sun.getMass(), the_sun.getLuminosity(), the_sun.getEffTemp(), the_sun.getAge(), the_sun.getLife(), the_sun.getSpecType());
-      html_star_details_helper(the_file, "Stellar Characteristics of Secondary", the_sun.getSecondaryMass(), the_sun.getSecondaryLuminosity(), the_sun.getSecondaryEffTemp(), the_sun.getAge(), the_sun.getSecondaryLife(), the_sun.getSecondarySpecType());
+      html_star_details_helper(the_file, "Stellar Characteristics of Primary", the_sun.getMass(), the_sun.getLuminosity(), the_sun.getEffTemp(), the_sun.getAge(), the_sun.getLife(), the_sun.getSpecType(), metallicity_string(the_sun));
+      html_star_details_helper(the_file, "Stellar Characteristics of Secondary", the_sun.getSecondaryMass(), the_sun.getSecondaryLuminosity(), the_sun.getSecondaryEffTemp(), the_sun.getAge(), the_sun.getSecondaryLife(), the_sun.getSecondarySpecType(), metallicity_string(the_sun));
       the_file << "<tr><td colspan=2 bgcolor='" << BGHEADER << "' align=center>";
       the_file << "<font size='+1' color='" << TXHEADER << "'><b>Orbit Characteristics</b></font>";
       the_file << "</td></tr>\n";
@@ -1727,6 +1754,10 @@ void celestia_describe_system(planet* innermost_planet, string designation, stri
   cout << "# Stellar mass: " << toString(the_sun.getMass()) << " solar masses" << endl;
   cout << "# Stellar luminosity: " << toString(the_sun.getLuminosity()) << endl;
   cout << "# Stellar temperature: " << toString(the_sun.getEffTemp()) << " Kelvin" << endl;
+  if (the_sun.hasMetallicity())
+  {
+    cout << "# Metallicity: " << metallicity_string(the_sun) << endl;
+  }
   cout << "# Age: " << toString(the_sun.getAge() / 1.0E9) << "  billion years\t(" << toString((the_sun.getLife() - the_sun.getAge()) / 1.0E9) << " billion left on main sequence)" << endl;
   cout << "# Habitable ecosphere: " << toString(min_r_ecosphere) << " AU to " << toString(max_r_ecosphere) << " AU" << endl;
   for (the_planet = innermost_planet; the_planet != NULL; the_planet = the_planet->next_planet)
