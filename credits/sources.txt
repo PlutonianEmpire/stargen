@@ -39,6 +39,35 @@ Mignon, L. et al. (2025). "Radial velocity homogeneous analysis of M
   doi:10.1051/0004-6361/202451142  arXiv:2502.06553
   Used for: how many large planets red dwarfs have.
 
+Ida, S. and Lin, D. N. C. (2004). "Toward a Deterministic Model of
+  Planetary Formation. I. A Desert in the Mass and Semimajor Axis
+  Distributions of Extrasolar Planets". The Astrophysical Journal 604,
+  388-413. doi:10.1086/381724  arXiv:astro-ph/0312144
+  Used for: how long the core of a planet takes to grow.
+
+Mamajek, E. E. (2009). "Initial Conditions of Planet Formation:
+  Lifetimes of Primordial Disks". AIP Conference Proceedings, 3-10.
+  doi:10.1063/1.3215910  arXiv:0906.5011
+  Used for: how long a young star keeps its disk of gas.
+
+Allende Prieto, C., Barklem, P. S., Lambert, D. L. and Cunha, K.
+  (2004). "S4N: A spectroscopic survey of stars in the solar
+  neighborhood". Astronomy & Astrophysics 420, 183-205.
+  doi:10.1051/0004-6361:20035801  arXiv:astro-ph/0403108
+  Used for: how much the metal content of nearby stars varies.
+
+Cumming, A. et al. (2008). "The Keck Planet Search: Detectability and
+  the Minimum Mass and Orbital Period Distribution of Extrasolar
+  Planets". Publications of the Astronomical Society of the Pacific
+  120, 531-554. doi:10.1086/588487  arXiv:0803.3357
+  Used for: checking how many stars like the Sun have giant planets.
+
+Fulton, B. J. et al. (2021). "California Legacy Survey. II. Occurrence
+  of Giant Planets beyond the Ice Line". The Astrophysical Journal
+  Supplement Series 255, 14. doi:10.3847/1538-4365/abfcc1
+  arXiv:2105.11584
+  Used for: checking how many giant planets are 2 to 8 AU out.
+
 Air, climate and rotation
 -------------------------
 
