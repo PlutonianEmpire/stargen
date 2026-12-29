@@ -1876,14 +1876,17 @@ void set_temp_range(planet *the_planet)
 {
   long double pressmod = 1 / sqrt(1 + 20 * the_planet->getSurfPressure() / 1000.0);
   long double ppmod = 1 / sqrt(10 + 5 * the_planet->getSurfPressure() / 1000.0);
-  long double tiltmod = fabs(cos(the_planet->getAxialTilt() * PI / 180) * pow(1 + the_planet->getE(), 2));
+  // Strength of the seasons, with Earth's as 1. Over a year, sunlight at the poles swings by about
+  // 2 * sin(axial tilt) of the planet's average, and sunlight everywhere by about 2 * eccentricity.
+  // They are added as if summer came at the closest point of the orbit, which gives the widest range.
+  long double seasons = (fabs(sin(the_planet->getAxialTilt() * PI / 180)) + the_planet->getE()) / (sin(EARTH_AXIAL_TILT * PI / 180) + EARTH_ECCENTRICITY);
   long double daymod = 1 / (200 / the_planet->getDay() + 1);
   long double mh = pow(1 + daymod, pressmod);
   long double ml = pow(1 - daymod, pressmod);
   long double hi = mh * the_planet->getSurfTemp();
   long double lo = ml * the_planet->getSurfTemp();
-  long double sh = hi + pow((100 + hi) * tiltmod, sqrt(ppmod));
-  long double wl = lo - pow((150 + lo) * tiltmod, sqrt(ppmod));
+  long double sh = hi + seasons * pow(100 + hi, sqrt(ppmod));
+  long double wl = lo - seasons * pow(150 + lo, sqrt(ppmod));
   long double max = the_planet->getSurfTemp() + sqrt(the_planet->getSurfTemp()) * 10;
   long double min = the_planet->getSurfTemp() / sqrt(the_planet->getDay() + 24);
   

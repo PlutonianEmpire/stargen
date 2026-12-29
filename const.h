@@ -30,6 +30,7 @@
 //      EARTH_ACCELERATION		(981.0)			/* Units of cm/sec2			*/
 #define EARTH_ACCELERATION		(980.665)			/* Units of cm/sec2			*/
 #define EARTH_AXIAL_TILT		(23.44)			/* Units of degrees			*/
+#define EARTH_ECCENTRICITY		(0.0167)
 #define EARTH_EXOSPHERE_TEMP	(1273.0)		/* Units of degrees Kelvin	*/
 #define SUN_MASS_IN_EARTH_MASSES (332775.64)
 #define ASTEROID_MASS_LIMIT		(0.001)			/* Units of Earth Masses	*/
