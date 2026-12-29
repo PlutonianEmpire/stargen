@@ -71,6 +71,7 @@ extern int flag_verbose;
 extern bool allow_planet_migration;
 extern bool is_circumbinary;
 extern bool allow_close_rocky;
+extern long double dust_density_coeff;
 extern long double compainion_mass_arg;
 extern long double compainion_eccentricity_arg;
 extern long double compainion_distant_arg;

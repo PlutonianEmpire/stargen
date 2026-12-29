@@ -70,8 +70,21 @@ long double round_threshold(long double);
 long double ultimateStrength(long double);
 long double habitable_zone_distance(sun&, int, long double);
 long double calcLambda(long double, long double);
+
+// What a body that orbits a star is called. See get_body_class().
+typedef enum body_class
+{
+  bcAsteroid,
+  bcDwarfPlanet,
+  bcPlanet
+}
+body_class;
+bool clears_orbit(planet *);
+body_class get_body_class(planet *);
+bool is_dwarf_moon(planet *);
 void gas_giant_temperature_albedo(planet *, long double, bool);
 long double getGasGiantAlbedo(string, string, long double);
+long double sunlight_albedo_ratio(planet *);
 long double vapor_pressure(int, long double);
 long double water_vapor_pressure(planet *);
 long double dew_point(long double);

@@ -1,4 +1,5 @@
 #include "stargen.h"
+#include "names.h"
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
@@ -7,9 +8,11 @@
 #include <sstream>
 #include <vector>
 #include "accrete.h"
+#include "companions.h"
 #include "const.h"
 #include "display.h"
 #include "elements.h"
+#include "belts.h"
 #include "enviro.h"
 #include "planets.h"
 #include "rings.h"
@@ -119,6 +122,21 @@ string stargen_revision = "$Revision: 2.0 $";
 static void complete_star(sun &);
 static bool has_enough(int, int, int, int);
 static bool passes_world_filters(int);
+
+// One star with its planets. A wide pair has two of these, and every other system has one.
+struct star_with_planets
+{
+  sun the_sun;
+  planet *planets = NULL;
+  bool from_catalog = false;	// all its planets are the known ones, which aren't deleted
+  string name;
+  string designation;
+  string svg_name;
+  long double inc = 0;
+  long double an = 0;
+};
+
+static void forget_details(planet *, bool do_moons);
 
 // Why the systems can't be shared between cores, or empty if they can. A system
 // must not depend on the ones before it.
@@ -421,6 +439,19 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
       return EXIT_FAILURE;
     }
   }
+  else if (!is_circumbinary && !do_catalog && !sys_no_arg && !use_solar_system && compainion_mass_arg > .001 && compainion_distant_arg > 0)
+  {
+    sun first_star = the_sun;
+    complete_star(first_star);
+    long double farthest = farthest_stable_orbit(first_star.getMass(), compainion_mass_arg, compainion_distant_arg, compainion_eccentricity_arg);
+    long double nearest = nearest_planet(first_star.getMass(), inner_planet_factor_arg);
+    if (farthest <= nearest)
+    {
+      cerr << "No planets can form around either star, because the other star is too close. Orbits around the first star are only stable within " << (double)max(farthest, 0.0L) << " AU, and planets form beyond " << (double)nearest << " AU." << endl;
+      cerr << "Use a larger -d or a smaller -f, or add -CB for planets around both stars together." << endl;
+      return EXIT_FAILURE;
+    }
+  }
   
   if (is_worker())
   {
@@ -520,6 +551,8 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     planet *seed_planets = NULL;
     bool use_seed_system = false;
     bool in_celestia;
+    wide_pair pair;
+    companion_star companion;
     
     init();
     
@@ -621,13 +654,12 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
 
       if (cat_arg[sys_no].getMass2() > .001 && !cat_arg[sys_no].getIsCircumbinary())
       {
-	long double m1 = the_sun.getMass();
-	long double m2 = cat_arg[sys_no].getMass2();
-	long double mu = m2 / (m1 + m2);
-	long double e = cat_arg[sys_no].getEccentricity();
-	long double a = cat_arg[sys_no].getDistance();
-	
-	outer_limit = (0.464 + (-0.380 * mu) + (-0.631 * e) + (0.586 * mu * e) + (0.150 * pow2(e)) + (-0.198 * mu * pow2(e))) * a;
+	pair.known = true;
+	pair.distance = cat_arg[sys_no].getDistance();
+	pair.eccentricity = cat_arg[sys_no].getEccentricity();
+	outer_limit = pair.stable_limit = farthest_stable_orbit(the_sun.getMass(), cat_arg[sys_no].getMass2(), pair.distance, pair.eccentricity);
+	companion = find_companion(cat_arg, sys_no);
+	pair.no_planets = companion.no_planets;
       }
       else
       {
@@ -671,9 +703,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     
     if (compainion_mass_arg > .001)
     {
-      long double m1 = the_sun.getMass();
       long double m2 = compainion_mass_arg;
-      long double mu = m2 / (m1 + m2);
       long double e = compainion_eccentricity_arg;
       long double a = compainion_distant_arg;
       
@@ -690,11 +720,74 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
       }
       else
       {
-	outer_limit = (0.464 + (-0.380 * mu) + (-0.631 * e) + (0.586 * mu * e) + (0.150 * pow2(e)) + (-0.198 * mu * pow2(e))) * a;
+	outer_limit = farthest_stable_orbit(the_sun.getMass(), m2, a, e);
+	pair = wide_pair();
+	companion = companion_star();
+	if (a > 0)
+	{
+	  pair.known = true;
+	  pair.distance = a;
+	  pair.eccentricity = e;
+	  pair.stable_limit = outer_limit;
+	  companion = custom_companion(m2, compainion_lum_arg, compainion_eff_arg, companion_spec_arg);
+	}
       }
     }
     
+    string page_name = system_name;
+    string companion_name;
+    string companion_designation;
+    string companion_letter;
+    long double companion_limit = 0;
+    if (companion.found)
+    {
+      star &other = companion.the_star;
+      if (other.getName().empty())
+      {
+	name_pair(string(system_name), system_name, companion_name);
+	name_pair(string(designation), designation, companion_designation);
+      }
+      else
+      {
+	companion_name = other.getName();
+	companion_designation = other.getDesig();
+      }
+      pair.companion = companion_name;
+      
+      companion_limit = farthest_stable_orbit(other.getMass(), the_sun.getMass(), pair.distance, pair.eccentricity);
+      if (reuse_solar_system)
+      {
+	companion.found = false;
+	pair.no_planets = "-a only makes the Solar System";
+      }
+      else if (do_catalog && companion.in_catalog)
+      {
+	// It gets its planets when its own turn comes
+	companion.found = false;
+	pair.no_planets = "they are on its own page";
+      }
+      else if (companion_limit <= nearest_planet(other.getMass(), inner_planet_factor_arg))
+      {
+	companion.found = false;
+	pair.no_planets = "the other star is too close";
+      }
+      else
+      {
+	if (page_name == system_name || !other.getName().empty())
+	{
+	  page_name = system_name + " and " + companion_name;
+	}
+	pair_letters(system_name, companion_name, pair.letter, companion_letter);
+      }
+      // Both stars formed together, so neither can be older than the other can get
+      pair.companion_life = 1.0E10 * (other.getMass() / other.getLuminosity());
+    }
+    the_sun.setWidePair(pair);
     the_sun.setName(system_name);
+    if ((do_catalog || sys_no_arg) && (do_catalog || sys_name_arg.empty()))
+    {
+      the_sun.setDesignation(designation);
+    }
     
     if (flag_verbose & 0x0400 && outer_limit > 0.0)
     {
@@ -757,8 +850,83 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
       }
     }
     
+    // Stars that are known to have planets kept their disk
+    if (pair.known && seed_planets == NULL && !has_known_planets && !keeps_disk(pair.distance, flag_seed))
+    {
+      pair.disk_lost = true;
+      the_sun.setWidePair(pair);
+    }
+    
     the_sun_clone = the_sun;
     generate_stellar_system(the_sun, use_seed_system, seed_planets, star_arg, system_name, inner_dust_limit, outer_limit, ecc_coef_arg, inner_planet_factor_arg, do_gases, do_moons);
+    
+    vector<star_with_planets> stars(1);
+    // Planets know the rest about their star, but without any it has to come from here
+    stars[0].the_sun = innermost_planet != NULL ? the_sun_clone : the_sun;
+    stars[0].planets = innermost_planet;
+    stars[0].from_catalog = use_seed_system;
+    stars[0].name = system_name;
+    stars[0].designation = designation;
+    stars[0].svg_name = file_name;
+    stars[0].inc = sys_inc;
+    stars[0].an = sys_an;
+    
+    if (companion.found)
+    {
+      star &other = companion.the_star;
+      star_with_planets second;
+      planet *known_planets = (use_known_planets || no_generate) ? other.getKnownPlanets() : NULL;
+      
+      second.from_catalog = no_generate && known_planets != NULL;
+      second.name = companion_name;
+      second.designation = companion_designation;
+      second.svg_name = file_name + "-" + companion_letter;
+      second.inc = other.getInc() != 0 ? other.getInc() : sys_inc;
+      second.an = other.getAn() != 0 ? other.getAn() : sys_an;
+      
+      second.the_sun.setMass(other.getMass());
+      second.the_sun.setLuminosity(other.getLuminosity());
+      second.the_sun.setEffTemp(other.getEffTemp());
+      second.the_sun.setSpecType(other.getSpecType());
+      second.the_sun.setName(companion_name);
+      if (the_sun.hasDesignation())
+      {
+	second.the_sun.setDesignation(companion_designation);
+      }
+      // Stars that form together have the same metals, unless they were measured. The Sun's is 0.
+      if (has_metallicity_arg)
+      {
+	second.the_sun.setMetallicity(metallicity_arg);
+      }
+      else if (other.hasMetallicity())
+      {
+	second.the_sun.setMetallicity(other.getMetallicity());
+      }
+      else if (the_sun.hasMetallicity() || seed_planets == mercury)
+      {
+	second.the_sun.setMetallicity(the_sun.getMetallicity());
+      }
+      
+      wide_pair second_pair = pair;
+      second_pair.letter = companion_letter;
+      second_pair.companion = system_name;
+      second_pair.stable_limit = companion_limit;
+      second_pair.companion_life = 0;
+      second_pair.age = the_sun.getAge();
+      // The first star's planets come out the same as without this
+      system_seed = companion_seed(flag_seed);
+      second_pair.disk_lost = other.getKnownPlanets() == NULL && !keeps_disk(pair.distance, system_seed);
+      second.the_sun.setWidePair(second_pair);
+      srand(system_seed);
+      the_sun_clone = second.the_sun;
+      generate_stellar_system(second.the_sun, second.from_catalog, known_planets, star_arg, companion_name, 0, companion_limit, ecc_coef_arg, inner_planet_factor_arg, do_gases, do_moons);
+      if (innermost_planet != NULL)
+      {
+	second.the_sun = the_sun_clone;
+      }
+      second.planets = innermost_planet;
+      stars.push_back(second);
+    }
     
     planet *a_planet;
     int counter;
@@ -814,7 +982,11 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
       wt_type_count += 10; // 1-Face
     }
     
-    for (a_planet = innermost_planet, counter = 0; a_planet != NULL; a_planet = a_planet->next_planet, counter++);
+    counter = 0;
+    for (star_with_planets &a_star : stars)
+    {
+      for (a_planet = a_star.planets; a_planet != NULL; a_planet = a_planet->next_planet, counter++);
+    }
     
     norm_type_count = wt_type_count - (counter - type_count);
     
@@ -839,44 +1011,64 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
       ss << url_path << subdir << file_name << ".html";
       system_url = ss.str();
       
-      ss.str("");
-      ss << url_path << subdir << file_name << ".svg";
-      svg_url = ss.str();
-      switch (out_format)
+      if (out_format == ffHTML)
       {
-	case ffSVG:
-	  create_svg_file(innermost_planet, path, file_name, ".svg", prognam, do_moons);
-	  break;
-	case ffHTML:
-	  //refresh_file_stream(thumbnails, path, thumbnail_file, ".html");
-	  
-	  if (graphic_format == gfSVG)
-	  {
-	    create_svg_file(innermost_planet, path, file_name, ".svg", prognam, do_moons);
-	  }
-	  html_thumbnails(innermost_planet, thumbnails, system_name, url_path, system_url, svg_url, file_name, false, true, false, do_moons, graphic_format, do_gases);
-	  start_saving();
-	  open_html_file(system_name, flag_seed, path, url_path, file_name, ".html", prognam, html_file);
-	  stop_saving();
-	  html_thumbnails(innermost_planet, html_file, system_name, url_path, system_url, svg_url, file_name, true, false, true, do_moons, graphic_format, do_gases);
-	  html_describe_system(innermost_planet, do_gases, do_moons, url_path, html_file);
-	  start_saving();
-	  close_html_file(html_file);
-	  stop_saving();
-	  break;
-	case ffTEXT:
-	  text_describe_system(innermost_planet, do_gases, flag_seed, do_moons);
-	  break;
-	case ffCSV:
-	case ffCSVdl:
-	  csv_describe_system(csv_file, innermost_planet, do_gases, flag_seed, do_moons);
-	  break;
-	case ffCELESTIA:
-	  celestia_describe_system(innermost_planet, designation, system_name, flag_seed, sys_inc, sys_an, do_moons);
-	  break;
-	/*case ffMOONGEN:
-	  moongen_describe_system(innermost_planet, designation, system_name, flag_seed);
-	  break;*/
+	start_saving();
+	open_html_file(page_name, flag_seed, path, url_path, file_name, ".html", prognam, html_file);
+	stop_saving();
+      }
+      for (star_with_planets &a_star : stars)
+      {
+	// Some of the functions below look at these
+	the_sun_clone = a_star.the_sun;
+	innermost_planet = a_star.planets;
+	
+	ss.str("");
+	ss << url_path << subdir << a_star.svg_name << ".svg";
+	svg_url = ss.str();
+	switch (out_format)
+	{
+	  case ffSVG:
+	    if (innermost_planet == NULL)
+	    {
+	      cerr << a_star.name << " has no planets, so there is no picture of them." << endl;
+	    }
+	    create_svg_file(innermost_planet, path, a_star.svg_name, ".svg", prognam, do_moons);
+	    break;
+	  case ffHTML:
+	    if (graphic_format == gfSVG)
+	    {
+	      create_svg_file(innermost_planet, path, a_star.svg_name, ".svg", prognam, do_moons);
+	    }
+	    if (system_count > 1)	// otherwise that page isn't open
+	    {
+	      html_thumbnails(innermost_planet, thumbnails, a_star.name, url_path, system_url, svg_url, file_name, false, true, false, do_moons, graphic_format, do_gases);
+	    }
+	    html_thumbnails(innermost_planet, html_file, a_star.name, url_path, system_url, svg_url, file_name, true, false, true, do_moons, graphic_format, do_gases);
+	    break;
+	  case ffTEXT:
+	    text_describe_system(innermost_planet, do_gases, flag_seed, do_moons);
+	    break;
+	  case ffCSV:
+	  case ffCSVdl:
+	    csv_describe_system(csv_file, innermost_planet, do_gases, flag_seed, do_moons);
+	    break;
+	  case ffCELESTIA:
+	    celestia_describe_system(innermost_planet, a_star.designation, a_star.name, flag_seed, a_star.inc, a_star.an, do_moons);
+	    break;
+	}
+      }
+      if (out_format == ffHTML)
+      {
+	// Both stars come first on the page, and then the planets of each
+	for (star_with_planets &a_star : stars)
+	{
+	  the_sun_clone = a_star.the_sun;
+	  html_describe_system(a_star.planets, do_gases, do_moons, url_path, html_file);
+	}
+	start_saving();
+	close_html_file(html_file);
+	stop_saving();
       }
       if (habitable > 1 && flag_verbose & 0x0001)
       {
@@ -894,44 +1086,14 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
       earth->setDustMass(earth->getDustMass() + EM(inc_mass));
     }
     
-    if (!use_seed_system)
+    for (star_with_planets &a_star : stars)
     {
-      free_generations();
-    }
-    else
-    {
-      planet *ptr = NULL;
-      planet *node = NULL;
-      planet *next = NULL;
-      for (ptr = innermost_planet; ptr != NULL; ptr = ptr->next_planet)
+      if (a_star.from_catalog)
       {
-	ptr->setImf(0);
-	ptr->setRmf(0);
-	ptr->setCmf(0);
-	if (do_moons)
-	{
-	  for (node = ptr->first_moon; node != NULL; node = next)
-	  {
-	    next = node->next_planet;
-	    if (node->getDeletable())
-	    {
-	      delete node;
-	    }
-	    else
-	    {
-	      node->setMoonA(0);
-	      node->setMoonE(0);
-	      node->setImf(0);
-	      node->setRmf(0);
-	      node->setCmf(0);
-	      node->next_planet = node->reconnect_to;
-	    }
-	    //cout << "Deleted World" << endl;
-	  }
-	  ptr->first_moon = ptr->first_moon_backup;
-	}
+	forget_details(a_star.planets, do_moons);
       }
     }
+    free_generations();
     
     if (is_worker())
     {
@@ -977,6 +1139,42 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
   return EXIT_SUCCESS;
 }
 
+// Known planets are used again for the next system, so this takes away what was worked out for this one
+static void forget_details(planet *planets, bool do_moons)
+{
+  planet *ptr = NULL;
+  planet *node = NULL;
+  planet *next = NULL;
+  for (ptr = planets; ptr != NULL; ptr = ptr->next_planet)
+  {
+    ptr->setImf(0);
+    ptr->setRmf(0);
+    ptr->setCmf(0);
+    if (do_moons)
+    {
+      for (node = ptr->first_moon; node != NULL; node = next)
+      {
+	next = node->next_planet;
+	if (node->getDeletable())
+	{
+	  delete node;
+	}
+	else
+	{
+	  node->setMoonA(0);
+	  node->setMoonE(0);
+	  node->setImf(0);
+	  node->setRmf(0);
+	  node->setCmf(0);
+	  node->next_planet = node->reconnect_to;
+	}
+	//cout << "Deleted World" << endl;
+      }
+      ptr->first_moon = ptr->first_moon_backup;
+    }
+  }
+}
+
 void init()
 {
   if (!flag_seed)
@@ -988,6 +1186,7 @@ void init()
   }
   srand(flag_seed);
   system_seed = flag_seed;
+  clear_belts();
 }
 
 int system_counter = 0;
@@ -1033,6 +1232,11 @@ void generate_stellar_system(sun &the_sun, bool use_seed_system, planet *seed_sy
   {
     max_age_of_star = age_limit;
   }
+  const wide_pair pair = the_sun.getWidePair();
+  if (pair.companion_life > 0 && max_age_of_star > pair.companion_life)
+  {
+    max_age_of_star = pair.companion_life;
+  }
   if (max_age > max_age_of_star)
   {
     max_age = max_age_of_star;
@@ -1052,8 +1256,13 @@ void generate_stellar_system(sun &the_sun, bool use_seed_system, planet *seed_sy
     innermost_planet = dist_planetary_masses(the_sun, inner_dust_limit, outer_dust_limit, outer_planet_limit, dust_density_coeff, ecc_coef, inner_planet_factor, seed_system, do_moons);
     the_sun.setAge(random_number(min_age, max_age));
   }
+  if (pair.age > 0)
+  {
+    the_sun.setAge(pair.age);
+  }
   //cout << "test" << system_counter << endl;
   generate_planets(the_sun, !use_seed_system, star_arg, system_name, do_gases, do_moons);
+  generate_belts(innermost_planet, the_sun, !use_seed_system, outer_planet_limit);
 }
 
 // Checks one filter in the versions that count only planets (-Ep) or only moons (-Em)
@@ -1087,13 +1296,14 @@ void generate_planets(sun &the_sun, bool random_tilt, string star_arg, string sy
   planet *moon;
   int moons = 0;
   
+  name_planets(innermost_planet, the_sun);
   for (the_planet = innermost_planet, planet_no = 1; the_planet != NULL; the_planet = the_planet->next_planet, planet_no++)
   {
     string planet_id;
     stringstream ss;
     
     ss.str("");
-    ss << system_name <<" (-s" << toString(flag_seed) << " -" << star_arg << ") " << toString(planet_no);
+    ss << system_name <<" (-s" << toString(flag_seed) << " -" << star_arg << ") " << the_planet->getName();
     planet_id = ss.str();
     //cout << planet_id << endl;
     if (!(the_planet->getKnownRadius() > 0))
@@ -1113,6 +1323,7 @@ void generate_planets(sun &the_sun, bool random_tilt, string star_arg, string sy
     }
     
     generate_rings(the_planet, the_sun, planet_no, do_moons);
+    name_moons(the_planet);
     
     check_planet(the_planet, planet_id, false);
     
@@ -1123,7 +1334,7 @@ void generate_planets(sun &the_sun, bool random_tilt, string star_arg, string sy
 	string moon_id;
 	
 	ss.str("");
-	ss << planet_id << "-" << toString(moons);
+	ss << planet_id << " " << moon->getName();
 	moon_id = ss.str();
 	
 	check_planet(moon, moon_id, true);

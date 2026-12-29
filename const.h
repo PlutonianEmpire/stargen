@@ -106,10 +106,12 @@
 #define ROCKY_ALBEDO			(0.15)
 #define ROCKY_AIRLESS_ALBEDO	(0.07)
 #define WATER_ALBEDO			(0.04)
+#define VENUS_CLOUD_ALBEDO		(0.76)			/* Haus et al. 2016, doi:10.1016/j.icarus.2016.02.048 */
 #define TEMPERATURE_NEPTUNE (48.1)
 #define TEMPERATURE_URANUS (60.3)
 #define TEMPERATURE_CLASS_I (81.0)
 #define TEMPERATURE_SATURN (85.1)
+#define TEMPERATURE_JUPITER (110.8)
 #define TEMPERATURE_CLASS_II (150.0)
 #define TEMPERATURE_SULFUR_GIANT (320.0)
 #define TEMPERATURE_CLASS_III (360.0)
@@ -151,6 +153,12 @@
 #define CB_MIGRANT_MOST_MASS		120.0	/* Earth masses; the stars tend to throw heavier ones out, Pierens and Nelson 2008 (arXiv 0803.2000) */
 #define CB_MIGRANT_NEAREST		1.1	/* in smallest stable orbits, like most of the known planets */
 #define CB_MIGRANT_FARTHEST		1.8
+/* How often a star keeps its disk long enough to form planets, by the distance of its companion star in AU. See
+   keeps_disk() in companions.cpp. From Moe and Kratter 2021 (arXiv 1912.01699). */
+#define NO_PLANETS_DISTANCE		1.0	/* no star with a companion this close has planets of its own */
+#define FEW_PLANETS_DISTANCE		10.0
+#define FEW_PLANETS_CHANCE		0.15	/* at FEW_PLANETS_DISTANCE, compared with single stars */
+#define ALL_PLANETS_DISTANCE		200.0	/* from here on the companion doesn't matter */
 #define ALPHA					(5.0)			/* Used in density calcs	*/
 #define N						(3.0)			/* Used in density calcs	*/
 #define J						(1.46E-19)		/* Used in day-length calcs (cm2/sec2 g) */
@@ -339,6 +347,8 @@
 // Atmospheric gas lists
 #define HTML_MIN_GASES_LISTED		6	/* always list this many of the most abundant gases */
 #define CELESTIA_MIN_GAS_FRACTION	1e-10	/* list gases above 0.00000001% of the atmosphere */
+
+#define DAYS_IN_A_JULIAN_YEAR		365.25	/* what Celestia calls a year */
 
 // Temperatures in Celestia
 #define SUN_EQUILIBRIUM_TEMP_AT_1_AU	278.33	/* Kelvin, for no albedo; from Celestia's 5772 K and 695700 km for the sun */

@@ -10,7 +10,6 @@ This is a fork of a version of stargen from https://github.com/omega13a/stargen
 - Earthlike generation around B and A stars. (Unrealistic, I know.)
 - Port over whatever additional changes made by sirus20x6.
 - Fix certain rotational parameters.
-- Split albedos into BondAlbedo and GeomAlbedo.
 - Add an export option to export planets to SpaceEngine .sc script.
 - Fix distances of moons; they are currently based solely on hill spheres; making the innermost moons take 90 days to orbit a planet that is far from their sun(s).
 
@@ -147,16 +146,33 @@ Other:
     -cores# Use # processor cores [default: 1]. The systems are the same for any number
     -M   Generate moons (highly experimental and incomplete)
     -r   Allow planet migration after forming. (highly experimental)
+    -belts  Add asteroid and Kuiper belts. The planets and moons are the same with and without them
+    -belts# The same, with the # largest bodies of each belt in the Celestia file [default: 200]
     -norings  Leave out the rings of planets
     -ak  Acknowledgement
     -ex  Examples
 ```
+
+## Celestia files
+
+The .ssc files (-c) need Celestia 1.7, because they give units, such as `Radius<km>` and `Period<y>`.
+Each world has a BondAlbedo (sets its temperature), a GeomAlbedo (sets how bright it looks from far away)
+and a SphAlbedo. Celestia builds from before June 2026 call the last one Reflectivity, so both names are there.
+Dwarf planets are at least 900 km wide and too light to clear their orbits. Smaller worlds are asteroids.
 
 ## Rings in Celestia
 
 The .ssc files name ring textures that come with StarGen. Copy the files in celestia/textures/medres
 (in the source, or beside the installed program) into the textures/medres folder of Celestia once.
 Without them Celestia draws the rings as solid discs.
+
+## Asteroid and Kuiper Belts
+
+`-belts` adds belts where planets leave room for them: asteroid belts just inside a gas planet, belts
+between a gas planet and a smaller planet farther out, and a Kuiper belt outside the outermost planet.
+The web pages show each belt with its edges, mass and ten largest bodies. Celestia has no belts of its
+own, so the .ssc files have the 200 largest bodies of each belt, or as many as you ask for: `-belts1000`
+makes them denser, and `-belts0` leaves the bodies out.
 
 ## HTML Output
 

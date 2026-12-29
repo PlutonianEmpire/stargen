@@ -75,7 +75,7 @@ void initSolStation()
   star HD10647(		1.41,			1.11,			6218,		"F9V",		0,			0,	0,	 	0,		0,		hd10647b,	"HD 10647",	true,	"HR 506");
   star Leo83A(		0.66,			0.95,			5509,		"K0IV",		0.83,			0,	515,	 	0,		0,		NULL,		"83 Leo A",	true,	"83 Leonis A");
   star Leo83B(		0.419,			0.83,			4740,		"K2V",		0.95,			0,	515,	 	0,		0,		leo83Ba,	"83 Leo B",	true,	"83 Leonis B");
-  star MuAri(		1.90,			1.10,			5820,		"G3V",		0,			0,	0,	 	0,		0,		muaric,		"MU Ari",       true,	"Mu Arae");
+  star MuAri(		1.90,			1.10,			5820,		"G3V",		0,			0,	0,	 	0,		0,		muaric,		"MU Ara",       true,	"Mu Arae");
   star HD28185(		0.8596,			0.99,			5482,		"G5V",		0,			0,	0,		0,		0,		hd28185b,	"HD 28185",	true,	"HIP 20723");
   star HD40307(		0.23,			0.75,			4977,		"K2V",		0,			0,	0,		0,		0,		hd40307b,	"HD 40307",	true,	"HIP 27887");
   star Kepler22(	0.797227,		0.97,			5518,		"G5V",		0,			0,	0,		0,		0,		kepler22b,	"Kepler-22",	true,	"Kepler-22");

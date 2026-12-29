@@ -28,6 +28,8 @@ dust *dust_head = NULL;
 planet *planet_head = NULL;
 gen *hist_head = NULL;
 planet *seed_moons = NULL;
+string seed_letter;	// the known name of the planet that seed_moons belong to
+string seed_name;
 
 // Small stars have too little dust to grow a core that can hold gas before the gas is gone, so giants
 // are rare around red dwarfs. Models by Burn et al. 2021 (arXiv 2105.04596) make none below half the
@@ -80,10 +82,32 @@ long double gas_left(long double a, long double crit_mass)
   return 1.0 - (years / gas_lifetime);
 }
 
+// How much a belt can start with: the dust between two distances in this system's disk, in Earth
+// masses. Known systems are made without a disk, so they get the usual one.
+long double disk_solids(long double inner, long double outer, sun &the_sun, bool made_disk)
+{
+  bool two_stars = the_sun.getIsCircumbinary();
+  long double star_mass = two_stars ? the_sun.getCombinedMass() : the_sun.getMass();
+  long double luminosity = two_stars ? the_sun.getCombinedLuminosity() : the_sun.getLuminosity();
+  long double metals = the_sun.hasMetallicity() ? pow(10.0, the_sun.getMetallicity()) : 1.0;
+  long double a = AVE(inner, outer);
+  long double density = (made_disk ? disk_mass : USUAL_DISK_MASS) * metals * dust_density_coeff * sqrt(star_mass) * exp(-ALPHA * pow(a, 1.0 / N));
+  // As deep as the disk is in gas_left()
+  long double crit_mass = small_star_gas_limit(star_mass) * B * pow(a / sqrt(luminosity), -0.75);
+  long double surface_density = 2.0 * a * capture_reach(crit_mass) * density;
+  return PI * (pow2(outer) - pow2(inner)) * surface_density * SUN_MASS_IN_EARTH_MASSES;
+}
+
+// This system's disk, compared with the usual one around a star of its mass
+long double relative_disk_mass(bool made_disk)
+{
+  return made_disk ? disk_mass / USUAL_DISK_MASS : 1.0;
+}
+
 void set_initial_conditions(long double inner_limit_of_dust, long double outer_limit_of_dust)
 {
+  // hist_head keeps the planets of the first star while those of its companion form
   planet_head = NULL;
-  hist_head = NULL;
   
   dust_head = new dust();
   dust_head->next_band = NULL;
@@ -706,6 +730,10 @@ void coalesce_planetesimals(long double a, long double e, long double mass, long
     the_planet->setGasMass(gas_mass);
     the_planet->first_moon = seed_moons;
     the_planet->first_moon_backup = seed_moons;
+    if (is_seed)
+    {
+      the_planet->setKnownName(seed_letter, seed_name);
+    }
     // Known planets are made without gas mass, so for those only the total counts
     if (mass >= crit_mass && (is_seed || the_planet->getGasMass() > 0.0))
     {
@@ -815,6 +843,12 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
   start_disk(the_sun, stell_mass_ratio);
   set_initial_conditions(inner_dust, outer_dust);
   
+  // The disk went away before planets could form. See keeps_disk() in companions.cpp.
+  if (the_sun.getWidePair().disk_lost)
+  {
+    dust_left = false;
+  }
+  
   if (the_sun.getIsCircumbinary())
   {
     planet_outer_bound = farthest_planet(stell_mass_ratio);
@@ -825,7 +859,8 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
   }
   else
   {
-    planet_outer_bound = outer_planet_limit;
+    // A companion that is very far away doesn't let planets form farther out than around a single star
+    planet_outer_bound = min(outer_planet_limit, farthest_planet(stell_mass_ratio));
   }
   
   if (max_distance_arg < planet_outer_bound && !is_close(max_distance_arg, (long double)0))
@@ -865,6 +900,7 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
 	  {
 	    temp_moons = new planet;
 	  }
+	  temp_moons->setKnownName(moon->getKnownLetter(), moon->getProperName());
 	  temp_moons->setKnownMoonOrbit(moon->getKnownMoonA(), moon->getKnownMoonE());
 	  if (flag_verbose &0x0100)
 	  {
@@ -884,6 +920,8 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
       {
 	seed_moons = NULL;
       }
+      seed_letter = seeds->getKnownLetter();
+      seed_name = seeds->getProperName();
       seeds = seeds->next_planet;
       is_seed = true;
     }
