@@ -481,6 +481,12 @@ Pearl, J. C. and Conrath, B. J. (1991). "The albedo, effective
   doi:10.1029/91JA01087
   Used for: how much light planets like Neptune reflect.
 
+Hanel, R. A. et al. (1983). "Albedo, internal heat flux, and energy
+  balance of Saturn". Icarus 53, 262-285.
+  doi:10.1016/0019-1035(83)90147-1
+  Used for: how the brightness of Saturn changes with its phase, as
+  given by Heng and others below.
+
 Heng, K., Edwards, B. and Cowan, N. B. (2025). "The Albedo Problem and
   Cloud Cover on Hot Jupiters". The Astrophysical Journal Letters 996,
   L11. doi:10.3847/2041-8213/ae2a1f arXiv:2511.18497
