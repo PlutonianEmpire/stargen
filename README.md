@@ -56,8 +56,10 @@ Stars:
 	a luminosity.
     -m#  Specify stellar mass # [fraction of Sun's mass] (optional if -y is used)
     -y#  Specify stellar luminosity # [fraction of Sun's luminosity] (optional if -m is used)
-    -Y#  Specify minimum age for star (years) (optional)
-    -MY# Specify maximum age for star (years) (optional)
+    -Y#  Specify minimum age for star (years) (optional) [default: 0]
+    -MY# Specify maximum age for star (years) (optional) [default: 10 billion]. It can be up to
+         13.8 billion, the age of the universe, and must not be lower than -Y
+         A star is never older than its own lifetime, whatever -Y and -MY are
     -b#  The temperature of the star (optional if -B is used)
     -B   Spectral type of the star (optional if -b is used)
     -CB  Make this a circumbinary system like Tatoonine in Star Wars (optional)
