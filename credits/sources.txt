@@ -345,7 +345,8 @@ Orbits and moons
 Holman, M. J. and Wiegert, P. A. (1999). "Long-Term Stability of
   Planets in Binary Systems". The Astronomical Journal 117, 621-628.
   doi:10.1086/300695  arXiv:astro-ph/9809315
-  Used for: the closest stable orbit around a pair of stars.
+  Used for: the closest stable orbit around a pair of stars, and the
+  farthest around one star of a pair.
 
 Rosario-Franco, M. et al. (2020). "Orbital Stability of Exomoons and
   Submoons with Applications to Kepler 1625b-I". The Astronomical
