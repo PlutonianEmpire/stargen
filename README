@@ -138,6 +138,13 @@ Other:
     -r   Allow planet migration after forming. (highly experimental)
     -norings  Leave out the rings of planets
 
+Celestia files
+
+The .ssc files (-c) need Celestia 1.7, because they give units, such as Radius<km> and Period<y>.
+Each world has a BondAlbedo (sets its temperature), a GeomAlbedo (sets how bright it looks from far away)
+and a SphAlbedo. Celestia builds from before June 2026 call the last one Reflectivity, so both names are there.
+Dwarf planets are at least 900 km wide and too light to clear their orbits. Smaller worlds are asteroids.
+
 Rings in Celestia
 
 The .ssc files name ring textures that come with StarGen. Copy the files in celestia/textures/medres

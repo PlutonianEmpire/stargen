@@ -1095,6 +1095,7 @@ sun::sun(sun& right)
   specType = right.specType;
   age = right.age;
   name = right.name;
+  designation = right.designation;
   isCircumbinary = right.isCircumbinary;
   secondaryMass = right.secondaryMass;
   secondaryLuminosity = right.secondaryLuminosity;
@@ -1132,6 +1133,7 @@ sun::sun(const sun& right)
   specType = right.specType;
   age = right.age;
   name = right.name;
+  designation = right.designation;
   isCircumbinary = right.isCircumbinary;
   secondaryMass = right.secondaryMass;
   secondaryLuminosity = right.secondaryLuminosity;
@@ -1168,6 +1170,7 @@ sun::sun(const sun& right)
   specType = right.specType;
   age = right.age;
   name = right.name;
+  designation = right.designation;
   isCircumbinary = right.isCircumbinary;
   secondaryMass = right.secondaryMass;
   secondaryLuminosity = right.secondaryLuminosity;
@@ -1277,9 +1280,26 @@ void sun::setMass(long double m)
   mass = m;
 }
 
+// Forgets the designation, because that belonged to the star that had the old name
 void sun::setName(string n)
 {
   name = n;
+  designation = "";
+}
+
+void sun::setDesignation(string d)
+{
+  designation = d;
+}
+
+bool sun::hasDesignation()
+{
+  return !designation.empty();
+}
+
+string sun::getDesignation()
+{
+  return designation.empty() ? name : designation;
 }
 
 void sun::setSpecType(string s)
@@ -2362,6 +2382,46 @@ void planet::setKnownRings(string k)
 string planet::getKnownRings()
 {
   return knownRings;
+}
+
+// For real worlds. Planets of other stars have a letter, and some of them a proper name too.
+void planet::setKnownName(string letter, string proper)
+{
+  knownLetter = letter;
+  properName = proper;
+}
+
+string planet::getKnownLetter()
+{
+  return knownLetter;
+}
+
+string planet::getProperName()
+{
+  return properName;
+}
+
+// names.cpp works these out
+void planet::setNames(string n, string l, string d)
+{
+  name = n;
+  label = l;
+  designation = d;
+}
+
+string planet::getName()
+{
+  return name;
+}
+
+string planet::getLabel()
+{
+  return label;
+}
+
+string planet::getDesignation()
+{
+  return designation;
 }
 
 void planet::setOnlyKnownMoons(bool k)

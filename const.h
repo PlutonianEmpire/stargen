@@ -103,10 +103,12 @@
 #define ROCKY_ALBEDO			(0.15)
 #define ROCKY_AIRLESS_ALBEDO	(0.07)
 #define WATER_ALBEDO			(0.04)
+#define VENUS_CLOUD_ALBEDO		(0.76)			/* Haus et al. 2016, doi:10.1016/j.icarus.2016.02.048 */
 #define TEMPERATURE_NEPTUNE (48.1)
 #define TEMPERATURE_URANUS (60.3)
 #define TEMPERATURE_CLASS_I (81.0)
 #define TEMPERATURE_SATURN (85.1)
+#define TEMPERATURE_JUPITER (110.8)
 #define TEMPERATURE_CLASS_II (150.0)
 #define TEMPERATURE_SULFUR_GIANT (320.0)
 #define TEMPERATURE_CLASS_III (360.0)
@@ -330,6 +332,8 @@
 // Atmospheric gas lists
 #define HTML_MIN_GASES_LISTED		6	/* always list this many of the most abundant gases */
 #define CELESTIA_MIN_GAS_FRACTION	1e-10	/* list gases above 0.00000001% of the atmosphere */
+
+#define DAYS_IN_A_JULIAN_YEAR		365.25	/* what Celestia calls a year */
 
 // Temperatures in Celestia
 #define SUN_EQUILIBRIUM_TEMP_AT_1_AU	278.33	/* Kelvin, for no albedo; from Celestia's 5772 K and 695700 km for the sun */

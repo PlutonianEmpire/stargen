@@ -1,4 +1,5 @@
 #include "stargen.h"
+#include "names.h"
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
@@ -777,6 +778,10 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     }
     the_sun.setWidePair(pair);
     the_sun.setName(system_name);
+    if ((do_catalog || sys_no_arg) && (do_catalog || sys_name_arg.empty()))
+    {
+      the_sun.setDesignation(designation);
+    }
     
     if (flag_verbose & 0x0400 && outer_limit > 0.0)
     {
@@ -877,6 +882,10 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
       second.the_sun.setEffTemp(other.getEffTemp());
       second.the_sun.setSpecType(other.getSpecType());
       second.the_sun.setName(companion_name);
+      if (the_sun.hasDesignation())
+      {
+	second.the_sun.setDesignation(companion_designation);
+      }
       // Stars that form together have the same metals, unless they were measured. The Sun's is 0.
       if (has_metallicity_arg)
       {
@@ -1256,13 +1265,14 @@ void generate_planets(sun &the_sun, bool random_tilt, string star_arg, string sy
   planet *moon;
   int moons = 0;
   
+  name_planets(innermost_planet, the_sun);
   for (the_planet = innermost_planet, planet_no = 1; the_planet != NULL; the_planet = the_planet->next_planet, planet_no++)
   {
     string planet_id;
     stringstream ss;
     
     ss.str("");
-    ss << system_name <<" (-s" << toString(flag_seed) << " -" << star_arg << ") " << toString(planet_no);
+    ss << system_name <<" (-s" << toString(flag_seed) << " -" << star_arg << ") " << the_planet->getLabel();
     planet_id = ss.str();
     //cout << planet_id << endl;
     if (!(the_planet->getKnownRadius() > 0))
@@ -1282,6 +1292,7 @@ void generate_planets(sun &the_sun, bool random_tilt, string star_arg, string sy
     }
     
     generate_rings(the_planet, the_sun, planet_no, do_moons);
+    name_moons(the_planet);
     
     check_planet(the_planet, planet_id, false);
     
@@ -1292,7 +1303,7 @@ void generate_planets(sun &the_sun, bool random_tilt, string star_arg, string sy
 	string moon_id;
 	
 	ss.str("");
-	ss << planet_id << "-" << toString(moons);
+	ss << planet_id << " " << moon->getName();
 	moon_id = ss.str();
 	
 	check_planet(moon, moon_id, true);

@@ -10,7 +10,6 @@ This is a fork of a version of stargen from https://github.com/omega13a/stargen
 - Earthlike generation around B and A stars. (Unrealistic, I know.)
 - Port over whatever additional changes made by sirus20x6.
 - Fix certain rotational parameters.
-- Split albedos into BondAlbedo and GeomAlbedo.
 - Add an export option to export planets to SpaceEngine .sc script.
 - Fix distances of moons; they are currently based solely on hill spheres; making the innermost moons take 90 days to orbit a planet that is far from their sun(s).
 
@@ -147,6 +146,13 @@ Other:
     -ak  Acknowledgement
     -ex  Examples
 ```
+
+## Celestia files
+
+The .ssc files (-c) need Celestia 1.7, because they give units, such as `Radius<km>` and `Period<y>`.
+Each world has a BondAlbedo (sets its temperature), a GeomAlbedo (sets how bright it looks from far away)
+and a SphAlbedo. Celestia builds from before June 2026 call the last one Reflectivity, so both names are there.
+Dwarf planets are at least 900 km wide and too light to clear their orbits. Smaller worlds are asteroids.
 
 ## Rings in Celestia
 
