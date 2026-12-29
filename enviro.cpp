@@ -2677,20 +2677,28 @@ long double vapor_pressure(int gas_num, long double temp)
 /* up to the pressure at which it condenses, and the other gases make up  */
 /* the rest of the surface pressure. If all of them condense, they share  */
 /* the pressure in proportion to how easily they evaporate.               */
+/*                                                                        */
+/* Oxygen and ozone have a lower limit. The only free oxygen on real cold */
+/* worlds is what radiation frees from ice, and methane uses it up. See   */
+/* MAX_COLD_OXYGEN.                                                       */
 /*------------------------------------------------------------------------*/
-static void limit_to_vapor_pressure(vector<long double> &amount, long double surf_pressure, long double temp)
+static void limit_cold_gases(vector<long double> &amount, long double surf_pressure, long double temp, long double max_oxygen)
 {
   const long double MIN_SHARE = 1e-10; // less than this isn't worth listing
   vector<long double> limit(amount.size(), 0.0);
-  vector<bool> condenses(amount.size(), false);
-  long double condensing = 0.0; // total pressure of the gases that condense
-  long double free_amount = 0.0; // total amount of those that don't
+  vector<bool> limited(amount.size(), false);
+  long double limited_pressure = 0.0; // total pressure of the gases at their limits
+  long double free_amount = 0.0; // total amount of the others
   
   for (size_t i = 0; i < amount.size(); i++)
   {
     if (amount[i] > 0.0)
     {
       limit[i] = vapor_pressure(gases[i].getNum(), temp);
+      if (gases[i].getNum() == AN_O || gases[i].getNum() == AN_O3)
+      {
+	limit[i] = min(limit[i], max_oxygen);
+      }
       free_amount += amount[i];
     }
   }
@@ -2701,10 +2709,10 @@ static void limit_to_vapor_pressure(vector<long double> &amount, long double sur
     changed = false;
     for (size_t i = 0; i < amount.size(); i++)
     {
-      if (amount[i] > 0.0 && !condenses[i] && amount[i] * (surf_pressure - condensing) > limit[i] * free_amount)
+      if (amount[i] > 0.0 && !limited[i] && amount[i] * (surf_pressure - limited_pressure) > limit[i] * free_amount)
       {
-	condenses[i] = true;
-	condensing += limit[i];
+	limited[i] = true;
+	limited_pressure += limit[i];
 	free_amount -= amount[i];
 	changed = true;
       }
@@ -2712,20 +2720,20 @@ static void limit_to_vapor_pressure(vector<long double> &amount, long double sur
   }
   while (changed);
   
-  bool all_condense = true;
+  bool all_limited = true;
   for (size_t i = 0; i < amount.size(); i++)
   {
-    all_condense = all_condense && (condenses[i] || !(amount[i] > 0.0));
+    all_limited = all_limited && (limited[i] || !(amount[i] > 0.0));
   }
   for (size_t i = 0; i < amount.size(); i++)
   {
-    if (condenses[i])
+    if (limited[i])
     {
-      amount[i] = limit[i] / (all_condense ? condensing : surf_pressure);
+      amount[i] = limit[i] / (all_limited ? limited_pressure : surf_pressure);
     }
     else if (amount[i] > 0.0)
     {
-      amount[i] *= (surf_pressure - condensing) / (free_amount * surf_pressure);
+      amount[i] *= (surf_pressure - limited_pressure) / (free_amount * surf_pressure);
     }
     if (!(amount[i] >= MIN_SHARE))
     {
@@ -2858,7 +2866,7 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
       // Triton, but not where one side is always dark. There, gases freeze on the dark side.
       bool dark_side = !(the_planet->getMoonA() > 0.0) && ((int)the_planet->getDay() == (int)(the_planet->getOrbPeriod() * 24.0) || the_planet->getResonantPeriod());
       vector<long double> amounts(amount, amount + gases.count());
-      limit_to_vapor_pressure(amounts, the_planet->getSurfPressure(), dark_side ? the_planet->getLowTemp() : the_planet->getSurfTemp());
+      limit_cold_gases(amounts, the_planet->getSurfPressure(), dark_side ? the_planet->getLowTemp() : the_planet->getSurfTemp(), MAX_COLD_OXYGEN * the_planet->getSurfAccel());
       n = 0;
       totalamount = 0.0;
       for (int i = 0; i < gases.count(); i++)
