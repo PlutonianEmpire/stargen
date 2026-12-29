@@ -58,6 +58,7 @@ private:
   string specType;
   long double age;
   string name;
+  string designation;	/* short name from a star table, empty for other stars */
   bool isCircumbinary;
   long double secondaryMass;
   long double secondaryLuminosity;
@@ -90,6 +91,9 @@ public:
   long double getMetallicity();
   void setName(string);
   string getName();
+  void setDesignation(string);
+  bool hasDesignation();
+  string getDesignation();
   long double getREcosphere(long double);
   void setIsCircumbinary(bool);
   bool getIsCircumbinary();
@@ -184,6 +188,11 @@ private:
   long double ringInner;	/* inner edge of the rings (in km) */
   long double ringOuter;	/* outer edge of the rings (in km) */
   string knownRings;	/* the real rings of a predefined planet, empty if it has none */
+  string knownLetter;	/* the letter of a real planet of another star, such as "b" */
+  string properName;	/* the name of a real world, such as "Earth" or "Dimidium" */
+  string name;		/* without its star or planet, such as "b" or "II" */
+  string label;		/* without its star, such as "b" or "b II" */
+  string designation;	/* the whole name, such as "51 Peg b" or "51 Peg b II" */
   void estimateMass();
   //vector<planet *> temp_moon;
 public:
@@ -330,6 +339,13 @@ public:
   long double getRingOuter();
   void setKnownRings(string);
   string getKnownRings();
+  void setKnownName(string, string);
+  string getKnownLetter();
+  string getProperName();
+  void setNames(string, string, string);
+  string getName();
+  string getLabel();
+  string getDesignation();
   void sortMoons();
   bool operator<(planet &);
   bool operator==(planet &);

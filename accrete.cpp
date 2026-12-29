@@ -28,6 +28,8 @@ dust *dust_head = NULL;
 planet *planet_head = NULL;
 gen *hist_head = NULL;
 planet *seed_moons = NULL;
+string seed_letter;	// the known name of the planet that seed_moons belong to
+string seed_name;
 
 // Small stars have too little dust to grow a core that can hold gas before the gas is gone, so giants
 // are rare around red dwarfs. Models by Burn et al. 2021 (arXiv 2105.04596) make none below half the
@@ -706,6 +708,10 @@ void coalesce_planetesimals(long double a, long double e, long double mass, long
     the_planet->setGasMass(gas_mass);
     the_planet->first_moon = seed_moons;
     the_planet->first_moon_backup = seed_moons;
+    if (is_seed)
+    {
+      the_planet->setKnownName(seed_letter, seed_name);
+    }
     // Known planets are made without gas mass, so for those only the total counts
     if (mass >= crit_mass && (is_seed || the_planet->getGasMass() > 0.0))
     {
@@ -865,6 +871,7 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
 	  {
 	    temp_moons = new planet;
 	  }
+	  temp_moons->setKnownName(moon->getKnownLetter(), moon->getProperName());
 	  temp_moons->setKnownMoonOrbit(moon->getKnownMoonA(), moon->getKnownMoonE());
 	  if (flag_verbose &0x0100)
 	  {
@@ -884,6 +891,8 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
       {
 	seed_moons = NULL;
       }
+      seed_letter = seeds->getKnownLetter();
+      seed_name = seeds->getProperName();
       seeds = seeds->next_planet;
       is_seed = true;
     }
