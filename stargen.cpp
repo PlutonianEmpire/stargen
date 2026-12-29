@@ -163,7 +163,7 @@ static bool is_fictional_star(string table, string designation)
 // must not depend on the ones before it.
 static string one_core_reason(int system_count, int seed_increment, bool reuse_solar_system, bool no_generate, int out_format)
 {
-  if (out_format == ffSPACEENGINE || out_format == ffSPACEENGINE_STARS)
+  if (out_format == ffSPACEENGINE)
   {
     return "the lines of SpaceEngine files are counted from system to system";
   }
@@ -486,8 +486,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
   }
   
   // SpaceEngine files can go straight into its own folder, where a web page has no use
-  const bool for_spaceengine_only = out_format == ffSPACEENGINE || out_format == ffSPACEENGINE_STARS;
-  if (!is_worker() && system_count > 1 && out_format != ffCSVdl && !for_spaceengine_only)
+  if (!is_worker() && system_count > 1 && out_format != ffCSVdl && out_format != ffSPACEENGINE)
   {
     if (filename_arg.size() > 0)
     {
@@ -1097,7 +1096,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
 	    break;
 	}
       }
-      if (out_format == ffSPACEENGINE || out_format == ffSPACEENGINE_STARS)
+      if (out_format == ffSPACEENGINE)
       {
 	spaceengine_system for_spaceengine;
 	const bool from_table = the_sun.hasDesignation();
@@ -1105,6 +1104,15 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
 	// SpaceEngine's Solar System is better than ours, so ours doesn't go into it
 	const bool solar_system = seed_planets == mercury || (from_table && designation == "Sol");
 	for_spaceengine.real_star = from_table && !solar_system && !is_fictional_star(flag_char, designation);
+	if (spaceengine_no_stars)
+	{
+	  if (!from_table && sys_name_arg.empty())
+	  {
+	    cerr << "-SEns adds planets to a star that SpaceEngine has, so it needs the name of one, such as \"Tau Ceti\" at the end." << endl;
+	    return EXIT_FAILURE;
+	  }
+	  for_spaceengine.real_star = !(from_table && solar_system);
+	}
 	if (solar_system)
 	{
 	  // -a uses the same seed for many systems, but each has its own name
@@ -1135,7 +1143,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
 	  for_spaceengine.old_name = prognam;
 	  for_spaceengine.new_name = "StarGen";
 	}
-	else if (!from_table && !sys_name_arg.empty() && system_count > 1)
+	else if (!from_table && !sys_name_arg.empty() && system_count > 1 && !for_spaceengine.real_star)
 	{
 	  for_spaceengine.old_name = sys_name_arg;
 	  for_spaceengine.new_name = sys_name_arg + " " + toString(flag_seed);
@@ -1145,14 +1153,12 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
 	  for_spaceengine.old_name = designation;
 	  for_spaceengine.new_name = "StarGen " + designation;
 	}
-	if (out_format == ffSPACEENGINE)
+	string title = filename_arg;
+	if (title.empty() && system_count > 1)
 	{
-	  spaceengine_describe_system(for_spaceengine, do_gases, do_moons);
+	  title = sys_name_arg.empty() ? "StarGen" : sys_name_arg;
 	}
-	else
-	{
-	  spaceengine_describe_place(for_spaceengine);
-	}
+	spaceengine_describe_system(for_spaceengine, do_gases, do_moons, title);
       }
       if (out_format == ffHTML)
       {
@@ -1220,7 +1226,12 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     cerr << "Max moon mass: " << toString(max_moon_mass * SUN_MASS_IN_EARTH_MASSES) << " Earth Masses" << endl;
   }
   
-  if (system_count > 1 && !for_spaceengine_only)
+  if (out_format == ffSPACEENGINE)
+  {
+    spaceengine_finish();
+  }
+  
+  if (system_count > 1 && out_format != ffSPACEENGINE)
   {
     if (out_format == ffHTML)
     {

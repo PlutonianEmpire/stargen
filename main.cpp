@@ -181,9 +181,15 @@ int main(int argc, char **argv)
       {
 	out_format = ffSPACEENGINE;
       }
-      else if (temp_string == "-SEs")
+      else if (temp_string == "-SEns")
       {
-	out_format = ffSPACEENGINE_STARS;
+	out_format = ffSPACEENGINE;
+	spaceengine_no_stars = true;
+      }
+      else if (temp_string == "-SEpak")
+      {
+	out_format = ffSPACEENGINE;
+	spaceengine_pak = true;
       }
       else if (compare_string_char(temp_string, 1, "sn", 2))
       {
@@ -813,8 +819,10 @@ void usage(string program)
   cout << "Output formats: (only one is generated)" << endl;
   cout << "(default) HTML to file" << endl;
   cout << "    -c   Celestia .ssc to stdout" << endl;
-  cout << "    -SE  SpaceEngine planets catalog (.sc) to stdout, best with -g and -M" << endl;
-  cout << "    -SEs SpaceEngine stars catalog (.sc) to stdout, which says where the system is" << endl;
+  cout << "    -SE  SpaceEngine catalogs (.sc), best with -g and -M. The planets go to stdout. The stars, asteroids, comets" << endl;
+  cout << "         and dwarf moons go to files of their own, in the current folder or the one after -p" << endl;
+  cout << "    -SEns The same without the stars catalog, for planets around a star that SpaceEngine has" << endl;
+  cout << "    -SEpak All of them in one .pak, which goes into SpaceEngine's addons folder. Also works with -SEns" << endl;
   cout << "    -C   Excel .csv [dl: no thumbnail html] to file" << endl;
   cout << "    -e   Excel .csv to file" << endl;
   cout << "    -S   Vector graphics (SVG) to file" << endl;

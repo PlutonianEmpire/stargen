@@ -45,7 +45,6 @@ using namespace std;
 #define	ffTEXT				'TEXT'
 #define	ffCELESTIA			'.SSC'
 #define	ffSPACEENGINE			'.SC '
-#define	ffSPACEENGINE_STARS		'.SCS'
 #define	ffMOONGEN			'.BSH'
 #define ffCSV				'.CSV'
 #define ffCSVdl				'+CSV'

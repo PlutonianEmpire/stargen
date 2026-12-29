@@ -133,9 +133,10 @@ File specs:
 Output formats: (only one is generated)
 (default) HTML to file
     -c   Celestia .ssc to stdout
-    -SE  SpaceEngine planets catalog (.sc) to stdout, best with -g and -M
-         The asteroids, comets and dwarf moons go to files of their own, in the current folder or the one after -p
-    -SEs SpaceEngine stars catalog (.sc) to stdout, which says where the system is
+    -SE  SpaceEngine catalogs (.sc), best with -g and -M. The planets go to stdout. The stars, asteroids, comets
+         and dwarf moons go to files of their own, in the current folder or the one after -p
+    -SEns The same without the stars catalog, for planets around a star that SpaceEngine has
+    -SEpak All of them in one .pak, which goes into SpaceEngine's addons folder. Also works with -SEns
     -C   Excel .csv [dl: no thumbnail html] to file
     -e   Excel .csv to file
     -S   Vector graphics (SVG) to file
@@ -155,21 +156,29 @@ asteroids, and larger ones are planets. Moons with a radius below 200 km are dwa
 
 SpaceEngine files
 
-SpaceEngine needs two files for a system that it doesn't have. Make both with the same options and seed:
+The easiest way is a .pak, which has everything in it. Put it into SpaceEngine's addons folder as it is:
+
+    stargen -s42 -m1 -g -M -SEpak
+
+Or make separate files, which are easier to change:
 
     stargen -s42 -m1 -g -M -SE > "system.sc"
-    stargen -s42 -m1 -g -M -SEs > "star.sc"
 
-Put system.sc into SpaceEngine's addons/catalogs/planets folder and star.sc into addons/catalogs/stars.
-The place of the star is made up, so change RA, Dec and Dist in star.sc as you like. Real stars from
-StarGen's tables only need the first file, because SpaceEngine should have them already. Both stars of a pair
-are in it, and -belts and -comets work too. Without -g, SpaceEngine makes up the gases.
-
-SpaceEngine crashes when a catalog file has more than 9999 lines. So system.sc only has the stars, planets,
-dwarf planets and large moons, and StarGen writes the rest to more files, such as "Hadeus - asteroids.sc",
-"Hadeus - comets.sc" and "Hadeus - b dwarf moons.sc" (one for each planet). Files that are still too long
-are split again. They go into the current folder, or the one after -p, and all of them belong in
+SpaceEngine crashes when a catalog file has more than 9999 lines. So system.sc only has the planets, dwarf
+planets and large moons (and both stars of a pair). StarGen writes the rest to more files, such as
+"Hadeus - stars.sc", "Hadeus - asteroids.sc", "Hadeus - comets.sc" and "Hadeus - b dwarf moons.sc" (one for
+each planet). Files that are still too long are split again. They go into the current folder, or the one
+after -p. "Hadeus - stars.sc" belongs in addons/catalogs/stars, and system.sc and all others in
 addons/catalogs/planets. StarGen replaces its own files from an earlier run, but no others.
+
+The stars catalog says where the system is. That place is made up, so change RA, Dec and Dist as you like.
+Real stars from StarGen's tables don't get one, because SpaceEngine should have them already. To add planets
+to any other star that SpaceEngine has, use -SEns and the star's name in SpaceEngine:
+
+    stargen -s42 -m0.78 -g -M -SEns "Tau Ceti" > "system.sc"
+
+Planets that SpaceEngine knows by the same name are replaced. -belts and -comets work too. Without -g,
+SpaceEngine makes up the gases.
 
 The stars of a pair are tilted at random, more so in wide and eccentric pairs, and their planets with them.
 Stars that are close enough always show each other the same side (TidalLocked).

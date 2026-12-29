@@ -47,9 +47,10 @@ File specs:
 Output formats: (only one is generated)
 (default) HTML to file
     -c   Celestia .ssc to stdout
-    -SE  SpaceEngine planets catalog (.sc) to stdout, best with -g and -M
-         The asteroids, comets and dwarf moons go to files of their own, in the current folder or the one after -p
-    -SEs SpaceEngine stars catalog (.sc) to stdout, which says where the system is
+    -SE  SpaceEngine catalogs (.sc), best with -g and -M. The planets go to stdout. The stars, asteroids, comets
+         and dwarf moons go to files of their own, in the current folder or the one after -p
+    -SEns The same without the stars catalog, for planets around a star that SpaceEngine has
+    -SEpak All of them in one .pak, which goes into SpaceEngine's addons folder. Also works with -SEns
     -C   Excel .csv [dl: no thumbnail html] to file
     -e   Excel .csv to file
     -S   Vector graphics (SVG) to file

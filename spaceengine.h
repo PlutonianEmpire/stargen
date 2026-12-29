@@ -28,12 +28,16 @@ struct spaceengine_system
 
 // Where the files go that don't fit into stdout. Empty for the current folder, or what -p says
 extern string spaceengine_folder;
+// For -SEns: SpaceEngine has the stars already, whatever StarGen thinks
+extern bool spaceengine_no_stars;
+// For -SEpak: everything goes into one .pak, and nothing to stdout
+extern bool spaceengine_pak;
 
-// The planets catalog, for addons/catalogs/planets. The planets and large moons go to stdout, and the
-// asteroids, comets and dwarf moons to files of their own.
-void spaceengine_describe_system(spaceengine_system &system, bool do_gases, bool do_moons);
-// The stars catalog, for addons/catalogs/stars. It says where the system is.
-void spaceengine_describe_place(spaceengine_system &system);
+// The planets and large moons go to stdout, for addons/catalogs/planets, and the asteroids, comets and dwarf
+// moons to files of their own. The title is for files about all systems. Without one, it is the first system's name.
+void spaceengine_describe_system(spaceengine_system &system, bool do_gases, bool do_moons, string title);
+// After the last system. This writes the stars catalog, for addons/catalogs/stars, and closes the .pak.
+void spaceengine_finish();
 
 // For the belts and comets, which are in files of their own
 string spaceengine_name(string name);

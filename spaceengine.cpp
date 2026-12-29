@@ -15,6 +15,7 @@
 #include "elements.h"
 #include "enviro.h"
 #include "own_random.h"
+#include "pak.h"
 #include "rings.h"
 #include "spaceengine.h"
 #include "stargen.h"
@@ -23,7 +24,7 @@
 using namespace std;
 
 /*--------------------------------------------------------------------------*/
-/* Catalogs for SpaceEngine (-SE and -SEs).                                 */
+/* Catalogs for SpaceEngine (-SE, -SEns and -SEpak).                        */
 /*                                                                          */
 /* SpaceEngine wants two files. The stars catalog says where a system is,   */
 /* and the planets catalog has everything that is in it. What a catalog     */
@@ -336,6 +337,14 @@ static void use_names_of(spaceengine_system &system)
 /*--------------------------------------------------------------------------*/
 
 string spaceengine_folder;
+bool spaceengine_no_stars = false;
+bool spaceengine_pak = false;
+static pak_writer the_pak;
+static string common_title;	// for the .pak and the stars catalog
+static vector<string> paks;
+static vector<string> star_entries;
+static set<string> described_systems;
+static vector<string> file_starts;	// "Hadeus - " for each system
 static int lines_in_stdout = 0;
 static set<string> written_files;
 
@@ -364,10 +373,9 @@ static int count_lines(const vector<string> &blocks)
   return lines;
 }
 
-// "Hadeus - asteroids" for a file. Windows doesn't allow some characters.
-static string file_title(spaceengine_system &system, string title)
+// Windows doesn't allow some characters
+static string allowed_name(string title)
 {
-  title = spaceengine_name(pair_name(system)) + " - " + title;
   for (char &letter : title)
   {
     if ((unsigned char)letter < ' ' || string("<>:\"/\\|?*").find(letter) != string::npos)
@@ -376,6 +384,13 @@ static string file_title(spaceengine_system &system, string title)
     }
   }
   return title;
+}
+
+// "Hadeus - asteroids" for a file, or "Hadeus" without a title
+static string file_title(spaceengine_system &system, string title)
+{
+  const string name = spaceengine_name(pair_name(system));
+  return allowed_name(title.empty() ? name : name + " - " + title);
 }
 
 static string in_folder(string name)
@@ -395,15 +410,59 @@ static bool is_ours(string name)
   return line.compare(0, 11, "// Stargen ") == 0;
 }
 
-static void write_file(string name, const string &text, bool more)
+static void pak_problem()
 {
+  cerr << "StarGen can't write the file " << in_folder(paks.back()) << ". Use -p for another folder." << endl;
+  exit(EXIT_FAILURE);
+}
+
+static void next_pak()
+{
+  const string name = common_title + (paks.empty() ? "" : " " + toString((int)paks.size() + 1)) + ".pak";
   const string path = in_folder(name);
-  if (!more && ifstream(path.c_str()).good() && !is_ours(name))
+  paks.push_back(name);
+  if (ifstream(path.c_str()).good() && !pak_starts_with(path, "// Stargen - "))
+  {
+    cerr << "There is a file " << path << " already that StarGen didn't make, so it isn't replaced. Use -o for another name." << endl;
+    exit(EXIT_FAILURE);
+  }
+  if (!the_pak.open(path))
+  {
+    pak_problem();
+  }
+}
+
+static void write_to_pak(string folder, string name, const string &text)
+{
+  if (the_pak.is_full())
+  {
+    if (!the_pak.close())
+    {
+      pak_problem();
+    }
+    next_pak();
+  }
+  if (!the_pak.add("catalogs/" + folder + "/" + name, text))
+  {
+    pak_problem();
+  }
+  written_files.insert(name);
+}
+
+static void write_file(string name, const string &text, string folder = "planets")
+{
+  if (spaceengine_pak)
+  {
+    write_to_pak(folder, name, text);
+    return;
+  }
+  const string path = in_folder(name);
+  if (ifstream(path.c_str()).good() && !is_ours(name))
   {
     cerr << "There is a file " << path << " already that StarGen didn't make, so it isn't replaced. Use -p for another folder." << endl;
     exit(EXIT_FAILURE);
   }
-  ofstream the_file(path.c_str(), more ? ios::app : ios::trunc);
+  ofstream the_file(path.c_str(), ios::trunc);
   the_file << text;
   the_file.close();
   if (!the_file)
@@ -418,7 +477,7 @@ static string file_header(spaceengine_system &system, string folder)
 {
   stringstream ss;
   ss << "// Stargen - " << stargen_revision << "; seed=" << system.seed << "\n";
-  ss << "// Part of " << spaceengine_name(pair_name(system)) << ". This file goes into SpaceEngine's addons/catalogs/" << folder << " folder, with the others.\n\n";
+  ss << "// Part of " << spaceengine_name(pair_name(system)) << ". " << (spaceengine_pak ? "" : "This file goes into SpaceEngine's addons/catalogs/" + folder + " folder, with the others.") << "\n\n";
   return ss.str();
 }
 
@@ -426,7 +485,7 @@ static string file_header(spaceengine_system &system, string folder)
 static void write_files(spaceengine_system &system, string title, const vector<string> &blocks, size_t first, int number, vector<string> &names)
 {
   title = file_title(system, title);
-  const string header = file_header(system, "planets");
+  const string header = spaceengine_pak && !blocks.empty() && blocks[0].compare(0, 11, "// Stargen ") == 0 ? "" : file_header(system, "planets");
   while (first < blocks.size())
   {
     string text = header;
@@ -445,15 +504,14 @@ static void write_files(spaceengine_system &system, string title, const vector<s
       number++;
     }
     while (written_files.count(name) > 0);
-    write_file(name, text, false);
+    write_file(name, text);
     names.push_back(name);
   }
 }
 
-// Files from another run would add worlds that don't belong to this system
-static void warn_about_old_files(spaceengine_system &system)
+// Files from another run would add worlds that don't belong to these systems
+static void warn_about_old_files()
 {
-  const string start = file_title(system, "");
   DIR *folder = opendir(spaceengine_folder.empty() ? "." : spaceengine_folder.c_str());
   if (folder == NULL)
   {
@@ -462,9 +520,13 @@ static void warn_about_old_files(spaceengine_system &system)
   while (dirent *entry = readdir(folder))
   {
     const string name = entry->d_name;
-    if (name.compare(0, start.length(), start) == 0 && written_files.count(name) == 0 && is_ours(name))
+    for (const string &start : file_starts)
     {
-      cerr << "Delete " << in_folder(name) << " if you don't need it. It is from an earlier run and not part of this one." << endl;
+      if (name.compare(0, start.length(), start) == 0 && written_files.count(name) == 0 && is_ours(name))
+      {
+	cerr << "Delete " << in_folder(name) << " if you don't need it. It is from an earlier run and not part of this one." << endl;
+	break;
+      }
     }
   }
   closedir(folder);
@@ -488,43 +550,12 @@ static vector<string> blocks_of(const string &text)
 static void describe_place(spaceengine_system &system)
 {
   cout << "// Stargen - " << stargen_revision << "; seed=" << system.seed << endl;
-  cout << "// This file goes into SpaceEngine's addons/catalogs/stars folder. The one from -SE goes into addons/catalogs/planets." << endl;
-  if (system.real_star)
+  if (!spaceengine_pak)
   {
-    cout << "// " << spaceengine_name(pair_name(system)) << " is a real star, so SpaceEngine should have it already and this file isn't needed." << endl;
-    cout << "// If SpaceEngine doesn't have it, take away the slashes below and fill in its real place." << endl;
-    print_commented(place_entry(system));
+    cout << "// This file goes into SpaceEngine's addons/catalogs/stars folder. The others go into addons/catalogs/planets." << endl;
   }
-  else
-  {
-    cout << "// The place (RA, Dec and Dist) is made up. Change it to put the system somewhere else." << endl;
-    cout << place_entry(system);
-  }
-  cout << endl;
-}
-
-// With very many systems, the stars go on in other files too
-void spaceengine_describe_place(spaceengine_system &system)
-{
-  static string file_name;
-  static int lines_in_file = 0;
-  use_names_of(system);
-  const string text = output_of([&] { describe_place(system); });
-  const int lines = count_lines(text);
-  if (file_name.empty() && lines_in_stdout + lines <= MOST_LINES)
-  {
-    cout << text;
-    lines_in_stdout += lines;
-    return;
-  }
-  if (file_name.empty() || lines_in_file + lines > MOST_LINES)
-  {
-    file_name = file_title(system, "stars and later.sc");
-    lines_in_file = 0;
-    cerr << "SpaceEngine can't read files with more than " << MOST_LINES << " lines, so the stars go on in " << in_folder(file_name) << endl;
-  }
-  write_file(file_name, text, lines_in_file > 0);
-  lines_in_file += lines;
+  cout << "// The place (RA, Dec and Dist) is made up. Change it to put the system somewhere else." << endl;
+  cout << place_entry(system) << endl;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -1190,20 +1221,22 @@ static void describe_star_facts(sun &the_sun)
 static void describe_header(spaceengine_system &system, bool do_gases, const vector<string> &names)
 {
   cout << "// Stargen - " << stargen_revision << "; seed=" << system.seed << endl;
-  cout << "// This file goes into SpaceEngine's addons/catalogs/planets folder." << endl;
+  if (!spaceengine_pak)
+  {
+    cout << "// This file goes into SpaceEngine's addons/catalogs/planets folder." << endl;
+  }
   if (system.real_star)
   {
-    cout << "// SpaceEngine should have " << spaceengine_name(pair_name(system)) << " already, so no other file is needed. If it doesn't, see StarGen's option -SEs." << endl;
-  }
-  else
-  {
-    cout << "// It needs a second file in addons/catalogs/stars, with these lines without the slashes in front of them." << endl;
-    cout << "// StarGen writes that file too, with -SEs instead of -SE, the same other options, and -s" << system.seed << "." << endl;
-    cout << "// The place (RA, Dec and Dist) is made up, so change it as you like." << endl;
+    cout << "// SpaceEngine needs to have " << spaceengine_name(pair_name(system)) << " already. If it doesn't, put these lines into a file in" << endl;
+    cout << "// addons/catalogs/stars, without the slashes in front of them, and fill in its real place." << endl;
     cout << "//" << endl;
     print_commented(place_entry(system));
   }
-  if (!names.empty())
+  else
+  {
+    cout << "// The stars catalog that comes with it says where this system is." << endl;
+  }
+  if (!names.empty() && !spaceengine_pak)
   {
     cout << "//" << endl << "// These files belong to it, and go into the same folder:" << endl;
     for (const string &name : names)
@@ -1223,9 +1256,27 @@ static void describe_header(spaceengine_system &system, bool do_gases, const vec
   cout << endl;
 }
 
-void spaceengine_describe_system(spaceengine_system &system, bool do_gases, bool do_moons)
+void spaceengine_describe_system(spaceengine_system &system, bool do_gases, bool do_moons, string title)
 {
   use_names_of(system);
+  const string name = spaceengine_name(pair_name(system));
+  if (!described_systems.insert(name).second)
+  {
+    cerr << "There is a " << name << " already, so another one is left out. SpaceEngine can't have two." << endl;
+    return;
+  }
+  if (common_title.empty())
+  {
+    if (spaceengine_pak && title.length() > 4 && title.substr(title.length() - 4) == ".pak")
+    {
+      title = title.substr(0, title.length() - 4);
+    }
+    common_title = allowed_name(title.empty() ? name : title);
+    if (spaceengine_pak)
+    {
+      next_pak();
+    }
+  }
   vector<string> main_blocks, asteroids, comets, names;
   main_blocks.push_back("");	// for the header, which needs the names of the other files
   if (!system.real_star && is_pair(system))
@@ -1278,8 +1329,19 @@ void spaceengine_describe_system(spaceengine_system &system, bool do_gases, bool
   write_files(system, "asteroids", asteroids, 0, 1, names);
   write_files(system, "comets", comets, 0, 1, names);
   
-  // Few systems need more than stdout for the rest
   main_blocks[0] = output_of([&] { describe_header(system, do_gases, names); });
+  if (!system.real_star)
+  {
+    star_entries.push_back(output_of([&] { describe_place(system); }));
+  }
+  if (spaceengine_pak)
+  {
+    write_files(system, "", main_blocks, 0, 1, names);
+    return;
+  }
+  file_starts.push_back(file_title(system, "") + " - ");
+  
+  // Few systems need more than stdout for the rest
   size_t written = 0;
   if (lines_in_stdout == 0 || lines_in_stdout + count_lines(main_blocks) <= MOST_LINES)
   {
@@ -1305,5 +1367,49 @@ void spaceengine_describe_system(spaceengine_system &system, bool do_gases, bool
       cerr << "  " << name << endl;
     }
   }
-  warn_about_old_files(system);
+}
+
+void spaceengine_finish()
+{
+  if (described_systems.empty())
+  {
+    return;
+  }
+  int number = 1;
+  for (size_t i = 0; i < star_entries.size(); number++)
+  {
+    string text;
+    int lines = 0;
+    while (i < star_entries.size() && lines + count_lines(star_entries[i]) <= MOST_LINES)
+    {
+      text += star_entries[i];
+      lines += count_lines(star_entries[i]);
+      i++;
+    }
+    const string name = common_title + " - stars" + (number > 1 ? " " + toString(number) : "") + ".sc";
+    write_file(name, text, "stars");
+    if (!spaceengine_pak)
+    {
+      cerr << "Wrote " << in_folder(name) << ". This one goes into SpaceEngine's addons/catalogs/stars folder, and all others into addons/catalogs/planets." << endl;
+    }
+  }
+  if (spaceengine_pak)
+  {
+    if (!the_pak.close())
+    {
+      pak_problem();
+    }
+    for (const string &name : paks)
+    {
+      cerr << "Wrote " << in_folder(name) << ". It goes into SpaceEngine's addons folder as it is." << endl;
+    }
+  }
+  else
+  {
+    warn_about_old_files();
+  }
+  if (star_entries.size() < described_systems.size())
+  {
+    cerr << (star_entries.empty() ? "There is no stars catalog" : "The stars catalog leaves some stars out") << ", because SpaceEngine needs to have those stars already." << endl;
+  }
 }
