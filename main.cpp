@@ -69,9 +69,9 @@ int main(int argc, char **argv)
   argc = ccommand (&argv);
 #endif
   
-  initData();
-
   set_program_arguments(argc, argv);
+
+  initData();
 
   prognam = argv[0];
   if ((c = strrchr(prognam.c_str(), DIRSEP[0])) != NULL)
@@ -225,14 +225,17 @@ int main(int argc, char **argv)
 	}
 	else if (compare_string_char(temp_string, 1, "R"))
 	{
+	  initRingUniverse();
 	  star_catalog = ring_universe;
 	}
 	else if (compare_string_char(temp_string, 1, "I"))
 	{
+	  initIC3094();
 	  star_catalog = ic3094;
 	}
 	else if (compare_string_char(temp_string, 1, "U"))
 	{
+	  initAndromeda();
 	  star_catalog = andromeda;
 	}
 	else if (compare_string_char(temp_string, 1, "G"))
@@ -591,9 +594,6 @@ void initData()
   initDole();
   initSolStation();
   initJimb();
-  initRingUniverse();
-  initIC3094();
-  initAndromeda();
   initStarTrek();
   initPlanetaryHabitabilityLaboratory();
   // The catalogs with real stars
@@ -606,6 +606,11 @@ void initData()
 
 void usage(string program)
 {
+  // for their numbers of stars
+  initRingUniverse();
+  initIC3094();
+  initAndromeda();
+  
   cout << "Usage: " << program << " [options] [system name]" << endl;
   cout << "  Options:" << endl;
   cout << "Seed values:" << endl;

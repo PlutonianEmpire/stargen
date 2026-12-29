@@ -14,6 +14,8 @@
 #define CAN_START_WORKERS
 #include <fcntl.h>
 #include <poll.h>
+#include <sys/resource.h>
+#include <sys/time.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -28,7 +30,13 @@ extern char **environ;
 using namespace std;
 
 #define WORKER_OPTION		"-worker:"
-#define SYSTEMS_PER_WORKER	20		// fewer than this take less time than starting a worker
+// Fewer systems than this take less time than starting a worker. Cygwin starts
+// programs one at a time, and slowly.
+#ifdef __CYGWIN__
+#define SYSTEMS_PER_WORKER	50
+#else
+#define SYSTEMS_PER_WORKER	20
+#endif
 #define ROOM_TO_GROW		(128 * 1024)	// kB
 #define MAX_WORKERS		256
 #define MAX_WAITING		(16 * 1024 * 1024)	// bytes to keep from a worker that is ahead of the others
@@ -44,6 +52,10 @@ static int worker_number = -1;		// -1 in the main process
 static int worker_count = 1;
 static int worker_pipe = -1;
 static long worker_first_seed = 0;
+static long long run_started = 0;	// when the main process started, in microseconds
+static long long process_started = 0;
+
+#define FLAG_TIMES	0x100000	// for -v
 
 // What a block of data from a worker holds
 enum block_type
@@ -139,10 +151,22 @@ static void add_totals(const system_totals &values)
   }
 }
 
+static long long current_time()
+{
+#ifdef CAN_START_WORKERS
+  timeval now;
+  gettimeofday(&now, NULL);
+  return (now.tv_sec * 1000000LL) + now.tv_usec;
+#else
+  return 0;
+#endif
+}
+
 void set_program_arguments(int argc, char **argv)
 {
   program_argc = argc;
   program_argv = argv;
+  run_started = process_started = current_time();
 }
 
 bool read_worker_option(const char *option)
@@ -153,7 +177,8 @@ bool read_worker_option(const char *option)
   }
   int number, count, fd;
   long seed;
-  if (sscanf(option + strlen(WORKER_OPTION), "%d:%d:%d:%ld", &number, &count, &fd, &seed) != 4 || count < 1 || number < 0 || number >= count || fd < 0)
+  long long started;
+  if (sscanf(option + strlen(WORKER_OPTION), "%d:%d:%d:%ld:%lld", &number, &count, &fd, &seed, &started) != 5 || count < 1 || number < 0 || number >= count || fd < 0)
   {
     return false;
   }
@@ -161,6 +186,7 @@ bool read_worker_option(const char *option)
   worker_count = count;
   worker_pipe = fd;
   worker_first_seed = seed;
+  run_started = started;
   return true;
 }
 
@@ -208,6 +234,9 @@ static vector<worker> workers;
 /*--------------------------------------------------------------------------*/
 
 static string to_send;
+static long long worker_ready = 0;
+static long long sending_time = 0;
+static int systems_sent = 0;
 static size_t open_block = 0;		// where in to_send the last block starts
 static char open_block_type = 0;	// 0 if there is none
 
@@ -236,6 +265,7 @@ static void add_to_block(char type, const char *data, size_t size)
 
 static void send_blocks()
 {
+  long long started = current_time();
   close_block();
   size_t sent = 0;
   while (sent < to_send.size())
@@ -252,6 +282,28 @@ static void send_blocks()
     sent += result;
   }
   to_send.clear();
+  sending_time += current_time() - started;
+}
+
+static double seconds(long long microseconds)
+{
+  return microseconds / 1.0E6;
+}
+
+static double processor_seconds()
+{
+  rusage usage;
+  getrusage(RUSAGE_SELF, &usage);
+  return usage.ru_utime.tv_sec + usage.ru_stime.tv_sec + ((usage.ru_utime.tv_usec + usage.ru_stime.tv_usec) / 1.0E6);
+}
+
+// cerr goes to the main process, so this writes to stderr itself
+void finish_worker()
+{
+  if (flag_verbose & FLAG_TIMES)
+  {
+    fprintf(stderr, "Copy %d: running at %.2f s, ready at %.2f s, done at %.2f s. Made %d systems, used %.2f s of processor time and spent %.2f s sending.\n", worker_number + 1, seconds(process_started - run_started), seconds(worker_ready - run_started), seconds(current_time() - run_started), systems_sent, processor_seconds(), seconds(sending_time));
+  }
 }
 
 // Collects what is written to a stream, in the order of all the streams together
@@ -286,6 +338,7 @@ void redirect_worker_output(fstream &thumbnails, fstream &csv_file)
   static_cast<ios &>(thumbnails).rdbuf(new block_buffer(blockThumbnails));
   static_cast<ios &>(csv_file).rdbuf(new block_buffer(blockCsv));
   reset_totals();
+  worker_ready = current_time();
   // If exit() is called because of an error, its message still has to get out.
   atexit(send_blocks);
 }
@@ -309,6 +362,7 @@ void send_system()
   reset_totals();
   add_to_block(blockSystemDone, (const char *)&values, sizeof(values));
   send_blocks();
+  systems_sent++;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -462,7 +516,7 @@ bool start_workers(int count, long first_seed)
     // ends when its worker does.
     fcntl(ends[0], F_SETFD, FD_CLOEXEC);
     
-    snprintf(option, sizeof(option), WORKER_OPTION "%d:%d:%d:%ld", i, count, ends[1], first_seed);
+    snprintf(option, sizeof(option), WORKER_OPTION "%d:%d:%d:%ld:%lld", i, count, ends[1], first_seed, run_started);
     arguments.push_back(program_argv[0]);
     arguments.push_back(option);
     for (int j = 1; j < program_argc; j++)
@@ -471,7 +525,12 @@ bool start_workers(int count, long first_seed)
     }
     arguments.push_back(NULL);
     
+    long long asked = current_time();
     a_worker.pid = start_program(path, &arguments[0]);
+    if (flag_verbose & FLAG_TIMES)
+    {
+      cerr << "Copy " << (i + 1) << ": asked for at " << seconds(asked - run_started) << " s, which took " << seconds(current_time() - asked) << " s." << endl;
+    }
     a_worker.pipe = ends[0];
     a_worker.used = 0;
     close(ends[1]);
@@ -618,6 +677,10 @@ int collect_systems(int system_count, bool solar_system_first, fstream &thumbnai
     while (waitpid(workers[i].pid, NULL, 0) < 0 && errno == EINTR);
   }
   workers.clear();
+  if (flag_verbose & FLAG_TIMES)
+  {
+    cerr << "All systems done at " << seconds(current_time() - run_started) << " s." << endl;
+  }
   return EXIT_SUCCESS;
 }
 
@@ -630,6 +693,10 @@ void redirect_worker_output(fstream &, fstream &)
 }
 
 void send_system()
+{
+}
+
+void finish_worker()
 {
 }
 
