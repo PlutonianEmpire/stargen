@@ -2002,11 +2002,17 @@ void celestia_describe_system(planet* innermost_planet, string designation, stri
       break;
     }
   }
+  if (is_in_star_file(the_sun))
+  {
+    cout << "# Copy stargen-stars.stc from StarGen's celestia/extras folder to Celestia's extras folder. Celestia doesn't have this star without it." << endl;
+  }
   if (innermost_planet == NULL)
   {
     cout << "# " << why_no_planets(the_sun) << endl;
   }
   cout << endl;
+  
+  designation = celestia_star_name(the_sun, designation);
   for (the_planet = innermost_planet; the_planet != NULL; the_planet = the_planet->next_planet)
   {
     celestia_describe_world(the_planet, designation, system_name, seed, inc, an, the_sun, NULL);
