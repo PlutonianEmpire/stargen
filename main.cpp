@@ -4,6 +4,7 @@
 #include <iostream>
 #include <string>
 #include "andromeda.h"
+#include "belts.h"
 #include "cham.h"
 #include "const.h"
 #include "dole.h"
@@ -111,6 +112,17 @@ int main(int argc, char **argv)
 	  return EXIT_FAILURE;
 	}
 	cores_arg = atoi(number.c_str());
+      }
+      else if (compare_string_char(temp_string, 1, "belts", 5))
+      {
+	string number = temp_string.substr(6);
+	if (number.length() > 5 || number.find_first_not_of("0123456789") != string::npos || atoi(number.c_str()) > MOST_BELT_BODIES)
+	{
+	  cerr << "Number of bodies -belts (" << number << ") must be a whole number from 0 to " << MOST_BELT_BODIES << ", or left out for " << DEFAULT_BELT_BODIES << endl;
+	  return EXIT_FAILURE;
+	}
+	do_belts = true;
+	belt_bodies_arg = number.empty() ? DEFAULT_BELT_BODIES : atoi(number.c_str());
       }
       else if (temp_string == "-norings")
       {
@@ -741,6 +753,8 @@ void usage(string program)
   cout << "    -cores# Use # processor cores [default: 1]. The systems are the same for any number" << endl;
   cout << "    -M   Generate moons (highly experimental and incomplete)" << endl;
   cout << "    -r   Allow planet migration after forming. (highly experimental)" << endl;
+  cout << "    -belts  Add asteroid and Kuiper belts. The planets and moons are the same with and without them" << endl;
+  cout << "    -belts# The same, with the # largest bodies of each belt in the Celestia file [default: " << DEFAULT_BELT_BODIES << "]" << endl;
   cout << "    -norings  Leave out planetary rings. The planets and moons are the same with and without them" << endl;
   cout << endl;
   cout << "Examples:" << endl;

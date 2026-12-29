@@ -5,6 +5,7 @@
 #include <sstream>
 #include <boost/iterator/iterator_concepts.hpp>
 #include "accrete.h"
+#include "belts.h"
 #include "celestia_atmosphere.h"
 #include "const.h"
 #include "elements.h"
@@ -106,6 +107,7 @@ void text_describe_system(planet* innermost_planet, bool do_gases, long int seed
     }
     cout << endl << endl;
   }
+  text_describe_belts(innermost_planet);
 }
 
 void csv_describe_system(fstream& the_file, planet* innermost_planet, bool do_gases, long int seed, bool do_moons)
@@ -147,6 +149,7 @@ void csv_describe_system(fstream& the_file, planet* innermost_planet, bool do_ga
       }
     }
   }
+  csv_describe_belts(the_file, innermost_planet);
 }
 
 void csv_row(fstream& the_file, planet* the_planet, bool do_gases, bool is_moon, string id, stringstream &ss)
@@ -977,6 +980,9 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   int object_count = 0;
   stringstream ss;
   string planet_id;
+  const vector<belt> &belts = get_belts(innermost_planet);
+  size_t next_belt = 0;
+  const string belt_page = int_link ? "" : system_url;
   
   if (!the_file)
   {
@@ -1034,8 +1040,26 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   
   the_file << "<table border=0 cellspacing=0 cellpadding=3 bgcolor='" << BGSPACE << "' width='100%'>\n";
   
-  the_file << "<tr><td colspan=" << (object_count + 2) << " bgcolor='" << BGHEADER << "' align=center>\n";
-  the_file << "\t<font size='+1'  color='" << TXHEADER << "'><b>" << planet_count << " Planets,</b> <b>" << dwarf_planet_count << " Dwarf Planets,</b> <b>" << asteroid_belt_count << " Asteroid Belts</b>, <b>" << moon_count << " Moons</b></font>\n";
+  stringstream belt_counts;
+  if (do_belts)
+  {
+    int kuiper_belt_count = 0;
+    for (size_t i = 0; i < belts.size(); i++)
+    {
+      if (belts[i].kind == beltKuiper)
+      {
+	kuiper_belt_count++;
+      }
+    }
+    // Small worlds of the asteroid type aren't belts
+    belt_counts << asteroid_belt_count << " Asteroids,</b> <b>" << (belts.size() - kuiper_belt_count) << " Asteroid Belts,</b> <b>" << kuiper_belt_count << " Kuiper Belts";
+  }
+  else
+  {
+    belt_counts << asteroid_belt_count << " Asteroid Belts";
+  }
+  the_file << "<tr><td colspan=" << (object_count + belts.size() + 2) << " bgcolor='" << BGHEADER << "' align=center>\n";
+  the_file << "\t<font size='+1'  color='" << TXHEADER << "'><b>" << planet_count << " Planets,</b> <b>" << dwarf_planet_count << " Dwarf Planets,</b> <b>" << belt_counts.str() << "</b>, <b>" << moon_count << " Moons</b></font>\n";
   the_file << "\t(<font size='-1' color='" << TXHEADER << "'>size proportional to Sqrt(Radius)</font>)\n";
   the_file << "</td></tr>\n";
   the_file << "<tr valign=middle bgcolor='" << BGSPACE << "'>\n";
@@ -1044,6 +1068,10 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
   {
+    for (; next_belt < belts.size() && belt_middle(belts[next_belt]) < the_planet->getA(); next_belt++)
+    {
+      html_belt_thumbnail(belts[next_belt], next_belt + 1, url_path, belt_page, the_file);
+    }
     ss.str("");
     int ppixels = ((int)(sqrt(convert_km_to_eu(the_planet->getRadius())) * 30.0)) + 1;
     string ptype = type_string(the_planet);
@@ -1161,6 +1189,10 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
       }
     }
     the_file << "</td>\n";
+  }
+  for (; next_belt < belts.size(); next_belt++)
+  {
+    html_belt_thumbnail(belts[next_belt], next_belt + 1, url_path, belt_page, the_file);
   }
   the_file << "<td bgcolor='" << BGSPACE << "' align=right valign=bottom>";
   the_file << "<a href='" << url_path << "ref/Key.html'><font size='-3' color='" << TXSPACE << "'>See<br>Key</font></a></td>\n";
@@ -1682,6 +1714,8 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
   planet *moon;
   int moons;
   string typeString;
+  const vector<belt> &belts = get_belts(innermost_planet);
+  size_t next_belt = 0;
   
   // Planets and moons each have a column for their icons, as narrow as the icons.
   const string icon_cell = "<td width=1 style='padding:0'>";
@@ -1694,6 +1728,10 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
   
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
   {
+    for (; next_belt < belts.size() && belt_middle(belts[next_belt]) < the_planet->getA(); next_belt++)
+    {
+      html_belt_overview(belts[next_belt], next_belt + 1, url_path, the_file);
+    }
     typeString = type_string(the_planet);
     
     the_file << "<tr align=right>\n\t<td><a href='#" << counter << "'>" << counter << "</a></td>\n\t" << icon_cell << "<img alt='" << typeString << "' src='" << url_path << "ref/" << image_type_string(the_planet) << ".gif' width=20 height=20 style='display:block'></td>\n\t<td colspan=3>" << typeString << "</td>\n\t<td>" << toString(the_planet->getA(), 4) << "  AU</td>\n\t<td>" << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES, 4) << " EM</td>\n\t<td>" << toString(convert_km_to_eu(the_planet->getRadius()), 4) << " ER";
@@ -1726,6 +1764,10 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
       }
     }
   }
+  for (; next_belt < belts.size(); next_belt++)
+  {
+    html_belt_overview(belts[next_belt], next_belt + 1, url_path, the_file);
+  }
   the_file << "</table>\n<br clear=all>\n";
   
   // Tables for individual planets
@@ -1739,6 +1781,10 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
 	html_decribe_planet(moon, counter, moons, do_gases, url_path, the_file);
       }
     }
+  }
+  for (size_t i = 0; i < belts.size(); i++)
+  {
+    html_describe_belt(belts[i], i + 1, innermost_planet->getTheSun(), url_path, the_file);
   }
 }
 
@@ -1783,6 +1829,7 @@ void celestia_describe_system(planet* innermost_planet, string designation, stri
       }
     }
   }
+  celestia_describe_belts(innermost_planet, designation);
 }
 
 /*------------------------------------------------------------------------*/

@@ -11,5 +11,6 @@ add_executable(stargen accrete.cpp andromeda.cpp andromeda2.c celestia_atmospher
 
 install(TARGETS stargen RUNTIME DESTINATION bin)
 target_sources(stargen PRIVATE rings.cpp star_metallicities.cpp)
+target_sources(stargen PRIVATE belts.cpp)
 install(DIRECTORY celestia DESTINATION bin)	# textures to copy into Celestia
 install(DIRECTORY html ref DESTINATION bin)

@@ -55,6 +55,8 @@ Output formats: (only one is generated)
 Other:
     -cores  Use as many processor cores as suit your computer, for many systems at once
     -cores# Use # processor cores [default: 1]. The systems are the same for any number
+    -belts  Add asteroid and Kuiper belts. The planets and moons are the same with and without them
+    -belts# The same, with the # largest bodies of each belt in the Celestia file [default: 200]
     -M   Generate moons (highly experimental and incomplete)
 
         Web systems (-W) taken from
