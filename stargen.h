@@ -35,6 +35,7 @@ using namespace std;
 #define fOnlyThreeHabitable		0x1000
 #define fOnlySuperTerans		0x2000
 #define fOnlyPotentialHabitable		0x4000
+#define fOnlyAny	(fOnlyHabitable | fOnlyMultiHabitable | fOnlyThreeHabitable | fOnlyJovianHabitable | fOnlyEarthlike | fOnlySuperTerans | fOnlyPotentialHabitable)
 
 #define fIsCircubinaryStar 0x8000
 #define fAllowCloseRocky 0x10000
@@ -62,6 +63,8 @@ typedef	enum actions {						// Callable StarGen can:
 } actions;
 
 extern int flags_arg_clone;
+extern int planet_filters;	/* fOnly flags from -Ep, -Hp and so on: count planets only */
+extern int moon_filters;	/* the same from -Em, -Hm and so on: count moons only */
 extern sun the_sun_clone;
 
 extern int flag_verbose;

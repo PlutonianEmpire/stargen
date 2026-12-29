@@ -19,6 +19,8 @@
 using namespace std;
 
 int flags_arg_clone = 0;
+int planet_filters = 0;
+int moon_filters = 0;
 
 sun the_sun_clone;
 
@@ -59,6 +61,11 @@ int habitable_jovians = 0;
 int habitable_superterrans =0;
 int total_habitable = 0;
 int potential_habitable = 0;
+// How many of the worlds counted above are moons
+int earthlike_moons = 0;
+int habitable_moons = 0;
+int habitable_superterran_moons = 0;
+int potential_habitable_moons = 0;
 int total_worlds = 0;
 int total_habitable_earthlike = 0;
 int total_habitable_conservative = 0;
@@ -110,6 +117,8 @@ long system_seed = 0;
 string stargen_revision = "$Revision: 2.0 $";
 
 static void complete_star(sun &);
+static bool has_enough(int, int, int, int);
+static bool passes_world_filters(int);
 
 // Why the systems can't be shared between cores, or empty if they can. A system
 // must not depend on the ones before it.
@@ -181,7 +190,6 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
   bool only_three_habitable= (flags_arg & fOnlyThreeHabitable) != 0;
   bool only_jovian_habitable=(flags_arg & fOnlyJovianHabitable) != 0;
   bool only_earthlike = (flags_arg & fOnlyEarthlike) != 0;
-  bool only_superterrans = (flags_arg & fOnlySuperTerans) != 0;
   bool only_potential_habitable = (flags_arg & fOnlyPotentialHabitable) != 0;
   allow_planet_migration = (flags_arg & fDoMigration) != 0;
   is_circumbinary = (flags_arg & fIsCircubinaryStar) != 0;
@@ -208,14 +216,6 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     only_habitable = false;
     only_earthlike = false;
     only_multi_habitable = false;
-  }
-  
-  if (only_superterrans)
-  {
-    only_habitable = false;
-    only_earthlike = false;
-    only_multi_habitable = false;
-    only_three_habitable = false;
   }
   
   if (prognam.empty())
@@ -709,6 +709,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     file_name = replaceStrChar(file_name, '\'', '-');
 
     earthlike = habitable = habitable_jovians = habitable_superterrans = potential_habitable = 0;
+    earthlike_moons = habitable_moons = habitable_superterran_moons = potential_habitable_moons = 0;
     
     if (reuse_solar_system)
     {
@@ -830,7 +831,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     total_habitable += habitable;
     total_potentially_habitable += potential_habitable;
     total_earthlike += earthlike;
-    if ((!(only_habitable || only_multi_habitable || only_jovian_habitable || only_earthlike || only_three_habitable || only_superterrans || only_potential_habitable)) || (only_habitable && (habitable > 0) && !only_jovian_habitable) || (only_habitable && only_jovian_habitable && habitable > 0 && habitable_jovians > 0) || (only_multi_habitable && (habitable > 1) && !only_jovian_habitable) || (only_multi_habitable && only_jovian_habitable && habitable > 1 && habitable_jovians > 0) || (only_earthlike && (earthlike > 0) && !only_jovian_habitable) || (only_earthlike && only_jovian_habitable && earthlike > 0 && habitable_jovians > 0) || (only_jovian_habitable && (habitable_jovians > 0) && !(only_earthlike || only_multi_habitable || only_habitable || only_three_habitable)) || (only_three_habitable && only_jovian_habitable && habitable > 2 && habitable_jovians > 0) || (only_three_habitable && (habitable > 2)) || (only_superterrans && habitable_superterrans > 0) || (only_potential_habitable && potential_habitable > 0))
+    if (passes_world_filters(flags_arg) && ((!(only_habitable || only_multi_habitable || only_jovian_habitable || only_earthlike || only_three_habitable || only_potential_habitable)) || (only_habitable && (habitable > 0) && !only_jovian_habitable) || (only_habitable && only_jovian_habitable && habitable > 0 && habitable_jovians > 0) || (only_multi_habitable && (habitable > 1) && !only_jovian_habitable) || (only_multi_habitable && only_jovian_habitable && habitable > 1 && habitable_jovians > 0) || (only_earthlike && (earthlike > 0) && !only_jovian_habitable) || (only_earthlike && only_jovian_habitable && earthlike > 0 && habitable_jovians > 0) || (only_jovian_habitable && (habitable_jovians > 0) && !(only_earthlike || only_multi_habitable || only_habitable || only_three_habitable)) || (only_three_habitable && only_jovian_habitable && habitable > 2 && habitable_jovians > 0) || (only_three_habitable && (habitable > 2)) || (only_potential_habitable && potential_habitable > 0)))
     {
       string system_url, svg_url;
       
@@ -1053,6 +1054,28 @@ void generate_stellar_system(sun &the_sun, bool use_seed_system, planet *seed_sy
   }
   //cout << "test" << system_counter << endl;
   generate_planets(the_sun, !use_seed_system, star_arg, system_name, do_gases, do_moons);
+}
+
+// Checks one filter in the versions that count only planets (-Ep) or only moons (-Em)
+static bool has_enough(int filter, int worlds, int moons, int needed)
+{
+  return (!(planet_filters & filter) || worlds - moons >= needed) && (!(moon_filters & filter) || moons >= needed);
+}
+
+// Checks -T, and all the filters that count only planets or only moons. A system
+// has to pass every one of them.
+static bool passes_world_filters(int flags_arg)
+{
+  if ((flags_arg & fOnlySuperTerans) && habitable_superterrans == 0)
+  {
+    return false;
+  }
+  return has_enough(fOnlyEarthlike, earthlike, earthlike_moons, 1)
+    && has_enough(fOnlyHabitable, habitable, habitable_moons, 1)
+    && has_enough(fOnlyMultiHabitable, habitable, habitable_moons, 2)
+    && has_enough(fOnlyThreeHabitable, habitable, habitable_moons, 3)
+    && has_enough(fOnlySuperTerans, habitable_superterrans, habitable_superterran_moons, 1)
+    && has_enough(fOnlyPotentialHabitable, potential_habitable, potential_habitable_moons, 1);
 }
 
 void generate_planets(sun &the_sun, bool random_tilt, string star_arg, string system_name, bool do_gases, bool do_moons)
@@ -1906,6 +1929,10 @@ void check_planet(planet* the_planet, string planet_id, bool is_moon)
     long double illumination = calcLuminosity(the_planet);
     
     habitable++;
+    if (is_moon)
+    {
+      habitable_moons++;
+    }
     
     if (is_habitable_earth_like(the_planet))
     {
@@ -1926,6 +1953,10 @@ void check_planet(planet* the_planet, string planet_id, bool is_moon)
     if (((the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) >= 5.0 && (the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) < 10.0) || (convert_km_to_eu(the_planet->getRadius()) >= 1.5 && convert_km_to_eu(the_planet->getRadius()) <= 2.5))
     {
       habitable_superterrans++;
+      if (is_moon)
+      {
+	habitable_superterran_moons++;
+      }
     }
     
     if (min_breathable_temp > the_planet->getSurfTemp() || min_breathable_temp == 0.0)
@@ -2085,6 +2116,10 @@ void check_planet(planet* the_planet, string planet_id, bool is_moon)
   else if (is_potentialy_habitable(the_planet))
   {
     potential_habitable++;
+    if (is_moon)
+    {
+      potential_habitable_moons++;
+    }
     bool list_it = false;
     long double illumination = calcLuminosity(the_planet);
     
@@ -2290,6 +2325,10 @@ void check_planet(planet* the_planet, string planet_id, bool is_moon)
   if (is_earth_like(the_planet))
   {
     earthlike++;
+    if (is_moon)
+    {
+      earthlike_moons++;
+    }
     
     if (flag_verbose & 0x0008)
     {
