@@ -1370,11 +1370,6 @@ void generate_planet(planet* the_planet, int planet_no, sun& the_sun, bool rando
   long double lambda;
   long double the_fudged_radius = 0.0;
   
-  if (do_moons && !is_moon)
-  {
-    srandf(system_seed + (1000 * planet_no));
-  }
-  
   the_planet->setTheSun(the_sun);
   
   the_planet->setOrbitZone(orb_zone(the_sun.getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES), the_planet->getA()));

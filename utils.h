@@ -22,9 +22,6 @@ const int MEANINGFUL_DIGITS = numeric_limits<double>::digits10;
 const int ROUNDER_DIGITS = 10;
 
 extern long seed;
-extern long jseed;
-extern long ifrst;
-extern long nextn;
 
 bool compare_string_char(string& a_string, int place, const char *a_character, int length = 1);
 //string replaceStrChar(string, const char *, const char *);
@@ -44,8 +41,6 @@ bool polynomialfit(int, int, const double *, const double *, double *);
 long double soft(long double, long double, long double);
 long double lim(long double);
 string remove_spaces(string);
-double randf();
-void srandf(long);
 long double fix_inclination(long double);
 long double linear_trend(long double, long double, long double);
 string my_strtoupper(string);
