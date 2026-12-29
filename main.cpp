@@ -156,6 +156,10 @@ int main(int argc, char **argv)
       else if (compare_string_char(temp_string, 1, "CB", 2))
       {
 	flags_arg |= fIsCircubinaryStar;
+	if (temp_string == "-CBrocky")
+	{
+	  flags_arg |= fAllowCloseRocky;
+	}
       }
       else if (compare_string_char(temp_string, 1, "MY", 2))
       {
@@ -648,6 +652,8 @@ void usage(string program)
   cout << "    -f#  The eccentricity of the orbit of the companion star (optional and required if the -CB option is used)" << endl;
   cout << "         With -CB, planets only form beyond 9 times the distance in -d, as they do around one star. Nearer" << endl;
   cout << "         than that, there can only be a planet with gas that formed farther out and moved in" << endl;
+  cout << "    -CBrocky  The same as -CB, but rocky worlds can form anywhere that is stable, for science fiction. It also" << endl;
+  cout << "         works with predefined stars that have planets around two stars, such as Delta Trianguli" << endl;
   cout << "  For a predefined star:" << endl;
   cout << "    -D   Use all of Dole's " << dole.count() << " nearby stars" << endl;
   cout << "    -D#  Use Dole's system #" << endl;

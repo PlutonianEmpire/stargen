@@ -35,6 +35,7 @@ long double max_age_backup = DEFAULT_MAX_AGE;
 long double age_limit = DEFAULT_MAX_AGE;	// no star is older, whatever its lifetime; -MY raises this
 
 bool is_circumbinary = false;
+bool allow_close_rocky = false;	/* rocky worlds can form anywhere that is stable around two stars */
 long double compainion_mass_arg = 0;
 long double compainion_eccentricity_arg = 0;
 long double compainion_distant_arg = 0;
@@ -184,6 +185,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
   bool only_potential_habitable = (flags_arg & fOnlyPotentialHabitable) != 0;
   allow_planet_migration = (flags_arg & fDoMigration) != 0;
   is_circumbinary = (flags_arg & fIsCircubinaryStar) != 0;
+  allow_close_rocky = (flags_arg & fAllowCloseRocky) != 0;
   stringstream ss;
   
   if (do_catalog)
