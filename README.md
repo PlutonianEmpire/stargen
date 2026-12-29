@@ -148,6 +148,8 @@ Other:
     -r   Allow planet migration after forming. (highly experimental)
     -belts  Add asteroid and Kuiper belts. The planets and moons are the same with and without them
     -belts# The same, with the # largest bodies of each belt in the Celestia file [default: 200]
+    -comets  Add comets, with the most likely colors of their tails. The planets and moons are the same with and without them
+    -comets# The same, with up to # comets for each star [default: 10], plus an interstellar one now and then
     -norings  Leave out the rings of planets
     -ak  Acknowledgement
     -ex  Examples
@@ -173,6 +175,23 @@ between a gas planet and a smaller planet farther out, and a Kuiper belt outside
 The web pages show each belt with its edges, mass and ten largest bodies. Celestia has no belts of its
 own, so the .ssc files have the 200 largest bodies of each belt, or as many as you ask for: `-belts1000`
 makes them denser, and `-belts0` leaves the bodies out.
+
+## Comets
+
+`-comets` adds up to 10 comets to each star, or as many as you ask for: `-comets25`. Which kinds a star has
+depends on its planets:
+
+- Short-period comets need a Kuiper belt and a planet inside it that is heavy enough to steer them.
+- Halley-type and long-period comets need planets that filled an Oort cloud long ago, and no companion star nearby.
+- An interstellar comet passes by one in four stars.
+
+The web pages have the size and orbit of each comet, and the most likely color of its tail. Dust tails have
+the color of the star's light, or yellow-orange from sodium close to the star. Gas tails are blue. The head is often
+green, but the tail never is. Our own Solar System (-x) gets ten real comets, 2I/Borisov and 3I/ATLAS.
+
+Interstellar comets never return, because their orbits are hyperbolic. So are the orbits of some long-period
+comets, such as about a third of them in a system with a planet like Jupiter.
+Those work in Celestia 1.7. To see a comet's tail there, set the time close to the date in the .ssc file.
 
 ## HTML Output
 

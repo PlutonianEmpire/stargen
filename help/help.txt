@@ -57,6 +57,8 @@ Other:
     -cores# Use # processor cores [default: 1]. The systems are the same for any number
     -belts  Add asteroid and Kuiper belts. The planets and moons are the same with and without them
     -belts# The same, with the # largest bodies of each belt in the Celestia file [default: 200]
+    -comets  Add comets, with the most likely colors of their tails. The planets and moons are the same with and without them
+    -comets# The same, with up to # comets for each star [default: 10], plus an interstellar one now and then
     -M   Generate moons (highly experimental and incomplete)
 
         Web systems (-W) taken from

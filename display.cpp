@@ -7,6 +7,7 @@
 #include <boost/iterator/iterator_concepts.hpp>
 #include "accrete.h"
 #include "belts.h"
+#include "comets.h"
 #include "celestia_atmosphere.h"
 #include "const.h"
 #include "elements.h"
@@ -162,6 +163,7 @@ void text_describe_system(planet* innermost_planet, bool do_gases, long int seed
     cout << endl << endl;
   }
   text_describe_belts(innermost_planet);
+  text_describe_comets(innermost_planet);
 }
 
 void csv_describe_system(fstream& the_file, planet* innermost_planet, bool do_gases, long int seed, bool do_moons)
@@ -197,6 +199,7 @@ void csv_describe_system(fstream& the_file, planet* innermost_planet, bool do_ga
     }
   }
   csv_describe_belts(the_file, innermost_planet);
+  csv_describe_comets(the_file, innermost_planet);
 }
 
 void csv_row(fstream& the_file, planet* the_planet, bool do_gases, bool is_moon, string id, stringstream &ss)
@@ -1063,6 +1066,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   const vector<belt> &belts = get_belts(innermost_planet);
   size_t next_belt = 0;
   const string belt_page = int_link ? "" : system_url;
+  const comet_family &comets = get_comets(innermost_planet);
   
   if (!the_file)
   {
@@ -1147,16 +1151,21 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   {
     belt_counts << asteroid_belt_count << " Asteroid Belts";
   }
-  the_file << "<tr><td colspan=" << (innermost_planet != NULL ? object_count + belts.size() + 2 : 3) << " bgcolor='" << BGHEADER << "' align=center>\n";
+  the_file << "<tr><td colspan=" << (innermost_planet != NULL ? object_count + belts.size() + (comets.comets.empty() ? 2 : 3) : 3) << " bgcolor='" << BGHEADER << "' align=center>\n";
   the_file << "\t<font size='+1'  color='" << TXHEADER << "'><b>" << planet_count << " Planets,</b> <b>" << dwarf_planet_count << " Dwarf Planets,</b> <b>" << belt_counts.str() << "</b>, <b>" << moon_count << " Moons";
   if (dwarf_moon_count > 0)
   {
     the_file << " (" << dwarf_moon_count << " Dwarf)";
   }
+  if (do_comets)
+  {
+    the_file << ",</b> <b>" << comets.comets.size() << (comets.comets.size() == 1 ? " Comet" : " Comets");
+  }
   the_file << "</b></font>\n";
   if (innermost_planet != NULL)
   {
-    the_file << "\t(<font size='-1' color='" << TXHEADER << "'>size proportional to Sqrt(Radius)</font>)\n";
+    // The line gets too long with comets, so this moves to the next one as a whole
+    the_file << "\t" << (do_comets ? "<span style='white-space:nowrap'>" : "") << "(<font size='-1' color='" << TXHEADER << "'>size proportional to Sqrt(Radius)</font>)" << (do_comets ? "</span>" : "") << "\n";
   }
   the_file << "</td></tr>\n";
   the_file << "<tr valign=middle bgcolor='" << BGSPACE << "'>\n";
@@ -1304,6 +1313,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   {
     html_belt_thumbnail(belts[next_belt], url_path, belt_page, the_file);
   }
+  html_comet_thumbnail(comets, letter, url_path, belt_page, the_file);
   if (innermost_planet == NULL)
   {
     the_file << "\t<td bgcolor='" << BGSPACE << "' align=center width='100%'><font color='" << TXSPACE << "'>" << why_no_planets(the_sun) << "</font></td>\n";
@@ -1933,6 +1943,7 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
   {
     html_belt_overview(belts[next_belt], url_path, the_file);
   }
+  html_comet_overview(get_comets(innermost_planet), letter, url_path, the_file);
   the_file << "</table>\n<br clear=all>\n";
   
   // Tables for individual planets
@@ -1952,6 +1963,8 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
     sun the_sun = star_of(innermost_planet);
     html_describe_belt(belts[i], the_sun, url_path, the_file);
   }
+  sun the_sun = star_of(innermost_planet);
+  html_describe_comets(get_comets(innermost_planet), the_sun, url_path, the_file);
 }
 
 void celestia_describe_system(planet* innermost_planet, string designation, string system_name, long int seed, long double inc, long double an, bool do_moons)
@@ -2006,6 +2019,7 @@ void celestia_describe_system(planet* innermost_planet, string designation, stri
     }
   }
   celestia_describe_belts(innermost_planet, designation);
+  celestia_describe_comets(innermost_planet, designation);
 }
 
 /*------------------------------------------------------------------------*/

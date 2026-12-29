@@ -6,6 +6,7 @@
 #include <map>
 #include <sstream>
 #include "accrete.h"
+#include "comets.h"
 #include "const.h"
 #include "display.h"
 #include "enviro.h"
@@ -186,7 +187,7 @@ static long double temperature_at(sun &the_sun, long double a)
   return 278.5 * pow(luminosity, 0.25) / sqrt(a);	// of a black body
 }
 
-static long double star_mass(sun &the_sun)
+long double star_mass(sun &the_sun)
 {
   return the_sun.getIsCircumbinary() ? the_sun.getCombinedMass() : the_sun.getMass();
 }
@@ -633,7 +634,8 @@ void clear_belts()
 
 void generate_belts(planet *innermost_planet, sun &the_sun, bool made_disk, long double outer_planet_limit)
 {
-  if (!do_belts || innermost_planet == NULL)
+  // Comets come from the belts, also when those aren't shown
+  if ((!do_belts && !do_comets) || innermost_planet == NULL)
   {
     return;
   }
@@ -721,8 +723,27 @@ void generate_belts(planet *innermost_planet, sun &the_sun, bool made_disk, long
 const vector<belt> &get_belts(planet *innermost_planet)
 {
   static const vector<belt> none;
+  if (!do_belts)
+  {
+    return none;
+  }
   map<planet *, vector<belt> >::const_iterator found = belts_of_planets.find(innermost_planet);
   return found == belts_of_planets.end() ? none : found->second;
+}
+
+// The Kuiper belts outside this distance, in Earth masses. Also works without -belts.
+long double kuiper_belt_mass(planet *innermost_planet, long double outside)
+{
+  long double mass = 0;
+  map<planet *, vector<belt> >::const_iterator found = belts_of_planets.find(innermost_planet);
+  for (size_t i = 0; found != belts_of_planets.end() && i < found->second.size(); i++)
+  {
+    if (found->second[i].kind == beltKuiper && belt_middle(found->second[i]) > outside)
+    {
+      mass += found->second[i].mass;
+    }
+  }
+  return mass;
 }
 
 /*--------------------------------------------------------------------------*/
