@@ -2887,6 +2887,7 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
     bool bad_air = false;
     int counter = 0;
     
+    // Potentially habitable worlds get breathable air, unless they are too cold for anything to make oxygen.
     if (n > 0)
     {
       do
@@ -2896,7 +2897,7 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
 	for (int i = 0; i < gases.count(); i++)
 	{
 	  new_values[i] = 0;
-	  if (is_potentialy_habitable(the_planet))
+	  if (!cold && is_potentialy_habitable(the_planet))
 	  {
 	    if (planet_id == "")
 	    {
@@ -2960,7 +2961,7 @@ void calculate_gases(sun &the_sun, planet* the_planet, string planet_id)
 	long double old_amount = 0.0;
 	for (int i = 0, n = 0; i < gases.count(); i++)
 	{
-	  if (is_potentialy_habitable(the_planet))
+	  if (!cold && is_potentialy_habitable(the_planet))
 	  {
 	    if (the_planet->getSurfPressure() >= MIN_BREATHABLE_PRESSURE && the_planet->getSurfPressure() <= MAX_HABITABLE_PRESSURE)
 	    {
