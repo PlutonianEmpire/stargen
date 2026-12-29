@@ -844,11 +844,19 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
       }
     }
     
+    // Stars that are known to have planets kept their disk
+    if (pair.known && seed_planets == NULL && !has_known_planets && !keeps_disk(pair.distance, flag_seed))
+    {
+      pair.disk_lost = true;
+      the_sun.setWidePair(pair);
+    }
+    
     the_sun_clone = the_sun;
     generate_stellar_system(the_sun, use_seed_system, seed_planets, star_arg, system_name, inner_dust_limit, outer_limit, ecc_coef_arg, inner_planet_factor_arg, do_gases, do_moons);
     
     vector<star_with_planets> stars(1);
-    stars[0].the_sun = the_sun_clone;
+    // Planets know the rest about their star, but without any it has to come from here
+    stars[0].the_sun = innermost_planet != NULL ? the_sun_clone : the_sun;
     stars[0].planets = innermost_planet;
     stars[0].from_catalog = use_seed_system;
     stars[0].name = system_name;
@@ -899,14 +907,17 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
       second_pair.stable_limit = companion_limit;
       second_pair.companion_life = 0;
       second_pair.age = the_sun.getAge();
-      second.the_sun.setWidePair(second_pair);
-      
       // The first star's planets come out the same as without this
       system_seed = companion_seed(flag_seed);
+      second_pair.disk_lost = other.getKnownPlanets() == NULL && !keeps_disk(pair.distance, system_seed);
+      second.the_sun.setWidePair(second_pair);
       srand(system_seed);
       the_sun_clone = second.the_sun;
       generate_stellar_system(second.the_sun, second.from_catalog, known_planets, star_arg, companion_name, 0, companion_limit, ecc_coef_arg, inner_planet_factor_arg, do_gases, do_moons);
-      second.the_sun = the_sun_clone;
+      if (innermost_planet != NULL)
+      {
+	second.the_sun = the_sun_clone;
+      }
       second.planets = innermost_planet;
       stars.push_back(second);
     }
@@ -1012,6 +1023,10 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
 	switch (out_format)
 	{
 	  case ffSVG:
+	    if (innermost_planet == NULL)
+	    {
+	      cerr << a_star.name << " has no planets, so there is no picture of them." << endl;
+	    }
 	    create_svg_file(innermost_planet, path, a_star.svg_name, ".svg", prognam, do_moons);
 	    break;
 	  case ffHTML:

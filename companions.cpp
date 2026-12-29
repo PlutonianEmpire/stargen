@@ -1,4 +1,5 @@
 #include "companions.h"
+#include <cmath>
 #include <cstdint>
 #include "const.h"
 #include "enviro.h"
@@ -219,13 +220,48 @@ void pair_letters(const string &first_name, const string &second_name, string &f
   }
 }
 
-// Mixes the bits of the seed (SplitMix64). Adding a number wouldn't do: with some random number
+// Mixes the bits of a number (SplitMix64)
+static uint64_t mix_bits(uint64_t number)
+{
+  number += 0x9E3779B97F4A7C15ULL;
+  number = (number ^ (number >> 30)) * 0xBF58476D1CE4E5B9ULL;
+  number = (number ^ (number >> 27)) * 0x94D049BB133111EBULL;
+  return number ^ (number >> 31);
+}
+
+// Mixes the seed. Adding a number wouldn't do: with some random number
 // generators, such as Cygwin's, all of the second star's numbers would then follow from the first's.
 long companion_seed(long seed)
 {
-  uint64_t mixed = (uint64_t)seed + 0x9E3779B97F4A7C15ULL;
-  mixed = (mixed ^ (mixed >> 30)) * 0xBF58476D1CE4E5B9ULL;
-  mixed = (mixed ^ (mixed >> 27)) * 0x94D049BB133111EBULL;
-  mixed = mixed ^ (mixed >> 31);
-  return (long)(mixed % 1000000000) + 1;
+  return (long)(mix_bits((uint64_t)seed) % 1000000000) + 1;
+}
+
+// Moe and Kratter 2021 (arXiv 1912.01699) found that stars with a companion within 1 AU have no planets of their
+// own, that those with one at 10 AU have planets 15% as often as single stars, and that companions beyond 200 AU
+// make no difference. As in their figure 3, the share changes evenly with the logarithm of the distance in between.
+long double planet_chance(long double distance)
+{
+  if (distance <= NO_PLANETS_DISTANCE)
+  {
+    return 0.0;
+  }
+  if (distance >= ALL_PLANETS_DISTANCE)
+  {
+    return 1.0;
+  }
+  if (distance <= FEW_PLANETS_DISTANCE)
+  {
+    return FEW_PLANETS_CHANCE * log(distance / NO_PLANETS_DISTANCE) / log(FEW_PLANETS_DISTANCE / NO_PLANETS_DISTANCE);
+  }
+  return FEW_PLANETS_CHANCE + ((1.0 - FEW_PLANETS_CHANCE) * log(distance / FEW_PLANETS_DISTANCE) / log(ALL_PLANETS_DISTANCE / FEW_PLANETS_DISTANCE));
+}
+
+// A star has either its usual planets or none, because about two thirds of the stars with a companion within
+// 40 AU lose their disk in the first million years, and the others keep it longer (Kraus et al. 2012, arXiv
+// 1109.4141). Planets around stars that keep it only have to fit inside the farthest stable orbit.
+bool keeps_disk(long double distance, long seed)
+{
+  // Mixed twice, or it would follow from companion_seed()
+  long double random = (long double)(mix_bits(mix_bits((uint64_t)seed)) % 1000000000) / 1000000000.0;
+  return random < planet_chance(distance);
 }

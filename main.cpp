@@ -724,6 +724,8 @@ void usage(string program)
   cout << "         Without -CB, -w and -d make a wide pair, where each star has planets of its own. Only -w and -d are" << endl;
   cout << "         needed then, and what else you leave out is filled in from the main sequence table. -CB instead" << endl;
   cout << "         makes planets that go around both stars together" << endl;
+  cout << "         The nearer the stars of a wide pair are, the more often one of them has no planets. At 10 AU" << endl;
+  cout << "         only 15% of stars have some, at 50 AU 61%, and from 200 AU on the other star doesn't matter" << endl;
   cout << "         With -CB, planets only form beyond 9 times the distance in -d, as they do around one star. Nearer" << endl;
   cout << "         than that, there can only be a planet with gas that formed farther out and moved in" << endl;
   cout << "    -CBr The same as -CB, but rocky worlds can form anywhere that is stable, for science fiction. It also" << endl;

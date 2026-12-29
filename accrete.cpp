@@ -821,6 +821,12 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
   start_disk(the_sun, stell_mass_ratio);
   set_initial_conditions(inner_dust, outer_dust);
   
+  // The disk went away before planets could form. See keeps_disk() in companions.cpp.
+  if (the_sun.getWidePair().disk_lost)
+  {
+    dust_left = false;
+  }
+  
   if (the_sun.getIsCircumbinary())
   {
     planet_outer_bound = farthest_planet(stell_mass_ratio);

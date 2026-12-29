@@ -56,6 +56,7 @@ struct wide_pair
   string letter;		// goes before the numbers of the planets if both stars have some, otherwise empty
   string companion;		// name of the other star, if it has one
   string no_planets;		// why the other star has no planets, if it has none
+  bool disk_lost = false;	// this star formed no planets, because the other one is too close
   long double distance = 0;	// semi-major axis of the stars' orbit, in AU
   long double eccentricity = 0;
   long double stable_limit = 0;	// planets farther out than this would be lost, in AU
