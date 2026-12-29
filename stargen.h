@@ -37,6 +37,7 @@ using namespace std;
 #define fOnlyPotentialHabitable		0x4000
 
 #define fIsCircubinaryStar 0x8000
+#define fAllowCloseRocky 0x10000
 
 										// Values of out_format
 #define	ffHTML				'HTML'
@@ -66,6 +67,7 @@ extern sun the_sun_clone;
 extern int flag_verbose;
 extern bool allow_planet_migration;
 extern bool is_circumbinary;
+extern bool allow_close_rocky;
 extern long double compainion_mass_arg;
 extern long double compainion_eccentricity_arg;
 extern long double compainion_distant_arg;

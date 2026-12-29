@@ -63,6 +63,10 @@ Stars:
     -N   Spectral type of the companion star (optional and required if the -CB option is used)
     -d#  The distance to a companion star (optional and required if the -CB option is used)
     -f#  The eccentricity of the orbit of the companion star (optional and required if the -CB option is used)
+         With -CB, planets only form beyond 9 times the distance in -d, as they do around one star. Nearer
+         than that, there can only be a planet with gas that formed farther out and moved in
+    -CBr The same as -CB, but rocky worlds can form anywhere that is stable, for science fiction. It also
+         works with predefined stars that have planets around two stars, such as Delta Trianguli
   For a predefined star:
     -D   Use all of Dole's 16 nearby stars
     -D#  Use Dole's system #

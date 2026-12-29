@@ -1763,6 +1763,16 @@ long double planet::getE()
   return e;
 }
 
+void planet::setFormedA(long double f)
+{
+  formedA = f;
+}
+
+long double planet::getFormedA()
+{
+  return formedA;
+}
+
 long double planet::getEquatrorialRadius()
 {
   return radius * (1.0 + getOblateness());

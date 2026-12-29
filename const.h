@@ -143,6 +143,11 @@
 #define GAS_LIFETIME_BIG_STAR		1.2E6	/* The same for stars above BIG_STAR_MASS */
 #define BIG_STAR_MASS			1.3	/* Solar masses */
 #define CORE_MASS_BEFORE_GAS		10.0	/* Mass a core needs to pull in gas quickly, in gas limits; set to match surveys */
+/* Planets around two stars at once. See nearest_forming_planet() and migrate_to_binary() in accrete.cpp. */
+#define CB_FORMING_LIMIT		9.0	/* in separations of the two stars; Pierens et al. 2021 (arXiv 2109.14466) and Pierens and Nelson 2024 (arXiv 2403.04535) */
+#define CB_MIGRANT_MOST_MASS		120.0	/* Earth masses; the stars tend to throw heavier ones out, Pierens and Nelson 2008 (arXiv 0803.2000) */
+#define CB_MIGRANT_NEAREST		1.1	/* in smallest stable orbits, like most of the known planets */
+#define CB_MIGRANT_FARTHEST		1.8
 #define ALPHA					(5.0)			/* Used in density calcs	*/
 #define N						(3.0)			/* Used in density calcs	*/
 #define J						(1.46E-19)		/* Used in day-length calcs (cm2/sec2 g) */

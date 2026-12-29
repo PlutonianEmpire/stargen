@@ -35,6 +35,7 @@ long double max_age_backup = DEFAULT_MAX_AGE;
 long double age_limit = DEFAULT_MAX_AGE;	// no star is older, whatever its lifetime; -MY raises this
 
 bool is_circumbinary = false;
+bool allow_close_rocky = false;	/* rocky worlds can form anywhere that is stable around two stars */
 long double compainion_mass_arg = 0;
 long double compainion_eccentricity_arg = 0;
 long double compainion_distant_arg = 0;
@@ -184,6 +185,7 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
   bool only_potential_habitable = (flags_arg & fOnlyPotentialHabitable) != 0;
   allow_planet_migration = (flags_arg & fDoMigration) != 0;
   is_circumbinary = (flags_arg & fIsCircubinaryStar) != 0;
+  allow_close_rocky = (flags_arg & fAllowCloseRocky) != 0;
   stringstream ss;
   
   if (do_catalog)
@@ -401,6 +403,22 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
   {
     system_count = catalog_count + ((system_count - 1) * (catalog_count - 1));
     use_solar_system = true;
+  }
+  
+  if (is_circumbinary && !do_catalog && !sys_no_arg && compainion_mass_arg > .001)
+  {
+    sun two_stars = the_sun;
+    complete_star(two_stars);
+    two_stars.setIsCircumbinary(true);
+    two_stars.setSecondaryMass(compainion_mass_arg);
+    two_stars.setSeperation(compainion_distant_arg);
+    two_stars.setEccentricity(compainion_eccentricity_arg);
+    if (!has_room_for_planets(two_stars))
+    {
+      cerr << "No planets can form around both stars, because planets can only form beyond " << (double)nearest_forming_planet(two_stars) << " AU and that is too far out." << endl;
+      cerr << "Use a smaller -d, or leave out -CB for planets around the first star only." << endl;
+      return EXIT_FAILURE;
+    }
   }
   
   if (is_worker())

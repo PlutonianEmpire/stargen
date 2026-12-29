@@ -119,6 +119,26 @@ long double farthest_planet(long double stell_mass_ratio)
   return 50.0 * pow(stell_mass_ratio, 1.0 / 3.0);
 }
 
+// Two stars stir up the disk around them. Close to them pebbles hit each other too fast to stick,
+// and stay too high above the disk for a growing planet to collect them, so rocky worlds can't form
+// there (Pierens et al. 2021, arXiv 2109.14466; Pierens and Nelson 2024, arXiv 2403.04535). Farther out
+// planets form as they do around one star. For science fiction, -CBr ignores all this, and then
+// only the smallest stable orbit counts.
+long double nearest_forming_planet(sun &the_sun)
+{
+  if (allow_close_rocky)
+  {
+    return the_sun.getMinStableDistance();
+  }
+  return max(the_sun.getMinStableDistance(), CB_FORMING_LIMIT * the_sun.getSeperation());
+}
+
+// False if two stars are so far apart that no planet can form around both of them
+bool has_room_for_planets(sun &the_sun)
+{
+  return !the_sun.getIsCircumbinary() || nearest_forming_planet(the_sun) < farthest_planet(the_sun.getCombinedMass());
+}
+
 long double inner_effect_limit(long double a, long double e, long double mass)
 {
   return a * (1.0 - e) * (1.0 - mass) / (1.0 + cloud_eccentricity);
@@ -703,6 +723,56 @@ void coalesce_planetesimals(long double a, long double e, long double mass, long
   hist_head->planets = planet_head;
 }
 
+// The known planets around two stars are mostly larger than Neptune, and orbit just outside the
+// smallest stable orbit, where they can't have formed. They probably came from farther out, and
+// stopped at the edge of the gap that the stars keep clear (Coleman et al. 2023, arXiv 2303.09899).
+// Moving the innermost planet that has gas gives close pairs about as many planets of 4 to 10 Earth
+// radii as Armstrong et al. 2014 (arXiv 1404.5617) found.
+void migrate_to_binary(sun &the_sun, long double ecc_coef)
+{
+  long double nearest = the_sun.getMinStableDistance();
+  long double a = nearest * random_number(CB_MIGRANT_NEAREST, CB_MIGRANT_FARTHEST);
+  long double e = random_eccentricity(ecc_coef);
+  planet *the_planet = planet_head;
+  
+  while (the_planet != NULL)
+  {
+    // The disk's gas is what moves a planet, so it must have formed before the gas was gone
+    if (the_planet->getGasMass() > 0 && (the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) <= CB_MIGRANT_MOST_MASS)
+    {
+      break;
+    }
+    the_planet = the_planet->next_planet;
+  }
+  if (the_planet == NULL || the_planet->getA() <= a)
+  {
+    return;
+  }
+  if (calcPerihelion(a, e) < nearest)
+  {
+    e = 1.0 - (nearest / a);
+  }
+  
+  // It takes the place of the worlds that it would hit there
+  planet *node = planet_head;
+  while (node != NULL)
+  {
+    planet *next = node->next_planet;
+    if (node != the_planet && bodies_collide(a, e, the_planet->getMass(), node->getA(), node->getE(), node->getMass()))
+    {
+      remove_planet(node);
+      delete node;
+    }
+    node = next;
+  }
+  remove_planet(the_planet);
+  the_planet->setFormedA(the_planet->getA());
+  the_planet->setA(a);
+  the_planet->setE(e);
+  insert_planet(the_planet);
+  hist_head->planets = planet_head;
+}
+
 planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double outer_dust, long double outer_planet_limit, long double dust_density_coeff, long double ecc_coef, long double nearest_planet_factor, planet* seed_system, bool do_moons)
 {
   long double stell_mass_ratio = 0;
@@ -737,7 +807,9 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
   {
     stell_mass_ratio = the_sun.getCombinedMass();
     stell_luminosity_ratio = the_sun.getCombinedLuminosity();
-    planet_inner_bound = the_sun.getMinStableDistance();
+    planet_inner_bound = nearest_forming_planet(the_sun);
+    // The stars keep the middle of the disk clear
+    inner_dust = max(inner_dust, the_sun.getMinStableDistance());
   }
   
   start_disk(the_sun, stell_mass_ratio);
@@ -761,9 +833,14 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
     planet_outer_bound = max_distance_arg;
   }
   
-  while (planet_outer_bound <= planet_inner_bound)
+  if (planet_outer_bound <= planet_inner_bound)
   {
-      planet_outer_bound = farthest_planet(stell_mass_ratio);
+    planet_outer_bound = farthest_planet(stell_mass_ratio);
+    if (planet_outer_bound <= planet_inner_bound)
+    {
+      // Only for a star from a catalog with an impossible companion; stargen() refuses the others
+      planet_outer_bound = planet_inner_bound * 1.5;
+    }
   }
   
   //cout << planet_inner_bound << " " << planet_outer_bound << endl;
@@ -862,6 +939,10 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
 	  if (the_sun.getIsCircumbinary())
 	  {
 	    min_distance = planet_inner_bound;
+	    if (gas_mass > 0)
+	    {
+	      min_distance = the_sun.getMinStableDistance();
+	    }
 	  }
 	  else if (nearest_planet_factor != 0.3)
 	  {
@@ -977,6 +1058,10 @@ planet* dist_planetary_masses(sun &the_sun, long double inner_dust, long double 
       update_dust_lanes(r_inner, r_outer, total_mass, crit_mass, planet_inner_bound, planet_outer_bound);
     }
    // cout << "test 3" << endl;
+  }
+  if (the_sun.getIsCircumbinary() && !allow_planet_migration && seed_system == NULL)
+  {
+    migrate_to_binary(the_sun, ecc_coef);
   }
   return planet_head;
 }
