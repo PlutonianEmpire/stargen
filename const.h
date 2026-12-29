@@ -296,7 +296,7 @@
 
 // Atmospheric gas lists
 #define HTML_MIN_GASES_LISTED		6	/* always list this many of the most abundant gases */
-#define CELESTIA_MIN_GAS_FRACTION	0.0001	/* list gases above 0.01% of the atmosphere */
+#define CELESTIA_MIN_GAS_FRACTION	1e-10	/* list gases above 0.00000001% of the atmosphere */
 
 // Temperatures in Celestia
 #define SUN_EQUILIBRIUM_TEMP_AT_1_AU	278.33	/* Kelvin, for no albedo; from Celestia's 5772 K and 695700 km for the sun */

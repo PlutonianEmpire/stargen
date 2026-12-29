@@ -6,7 +6,6 @@ This is a fork of a version of stargen from https://github.com/omega13a/stargen
 - N/A
 
 ## TODO (Probably too optimistic given my limited abilities, but w/e.)
-- Preset Mie Atmospheres.
 - Fixed IC 3094 Spectral types.
 - Earthlike generation around B and A stars. (Unrealistic, I know.)
 - Port over whatever additional changes made by sirus20x6.
