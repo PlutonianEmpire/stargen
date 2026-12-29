@@ -28,6 +28,8 @@ using namespace std;
 void initData();
 void usage(string);
 static bool check_ages();
+static int world_filter(const string &);
+static bool read_world_filter(const string &, int &);
 static bool read_value(int argc, char **argv, int option, const char *needs, const char *example, string &value);
 
 int main(int argc, char **argv)
@@ -365,29 +367,16 @@ int main(int argc, char **argv)
       {
 	flags_arg |= fDoMigration;
       }
-      else if (compare_string_char(temp_string, 1, "H"))
+      else if (world_filter(temp_string) != 0)
       {
-	flags_arg |= fDoGases | fOnlyHabitable;
-      }
-      else if (compare_string_char(temp_string, 1, "2"))
-      {
-	flags_arg |= fDoGases | fOnlyMultiHabitable;
-      }
-      else if (compare_string_char(temp_string, 1, "3"))
-      {
-	flags_arg |= fDoGases | fOnlyThreeHabitable;
+	if (!read_world_filter(temp_string, flags_arg))
+	{
+	  return EXIT_FAILURE;
+	}
       }
       else if (compare_string_char(temp_string, 1, "J"))
       {
 	flags_arg |= fDoGases | fOnlyJovianHabitable;
-      }
-      else if (compare_string_char(temp_string, 1, "E"))
-      {
-	flags_arg |= fDoGases | fOnlyEarthlike;
-      }
-      else if (compare_string_char(temp_string, 1, "P"))
-      {
-	flags_arg |= fDoGases | fOnlyPotentialHabitable;
       }
       else if (compare_string_char(temp_string, 1, "A"))
       {
@@ -544,7 +533,7 @@ int main(int argc, char **argv)
   
   if (use_stdout)
   {
-    if (flags_arg & (fOnlyHabitable | fOnlyMultiHabitable | fOnlyJovianHabitable | fOnlyEarthlike))
+    if ((flags_arg | planet_filters | moon_filters) & fOnlyAny)
     {
       if (count_arg > 50000)
       {
@@ -569,6 +558,54 @@ int main(int argc, char **argv)
   
   flags_arg_clone = flags_arg;
   return stargen(action, flag_char, path, url_path_arg, filename_arg, arg_name, prognam, mass_arg, luminosity_arg, seed_arg, count_arg, increment_arg, star_catalog, sys_no_arg, ratio_arg, ecc_coef_arg, inner_planet_factor_arg, flags_arg, out_format, graphic_format);
+}
+
+// The flag of a filter that counts worlds, or 0 for any other option
+static int world_filter(const string &option)
+{
+  switch (option.length() > 1 ? option[1] : ' ')
+  {
+    case 'E':
+      return fOnlyEarthlike;
+    case 'H':
+      return fOnlyHabitable;
+    case '2':
+      return fOnlyMultiHabitable;
+    case '3':
+      return fOnlyThreeHabitable;
+    case 'T':
+      return fOnlySuperTerans;
+    case 'P':
+      return fOnlyPotentialHabitable;
+  }
+  return 0;
+}
+
+// Reads a filter such as -E, -Ep (count planets only) or -Em (count moons only)
+static bool read_world_filter(const string &option, int &flags_arg)
+{
+  string worlds = option.substr(2);
+  if (worlds.empty())
+  {
+    flags_arg |= world_filter(option);
+  }
+  else if (worlds == "p")
+  {
+    planet_filters |= world_filter(option);
+  }
+  else if (worlds == "m")
+  {
+    moon_filters |= world_filter(option);
+    flags_arg |= fDoMoons;	// there is nothing to find without moons
+  }
+  else
+  {
+    string name = option.substr(0, 2);
+    cerr << option << " is not an option. Use " << name << " for planets and moons, " << name << "p for planets only or " << name << "m for moons only. No systems were made." << endl;
+    return false;
+  }
+  flags_arg |= fDoGases;
+  return true;
 }
 
 // Reads the word after -o, -p or -u. Another option there means that the value was
@@ -714,9 +751,13 @@ void usage(string program)
   cout << "    -H   Only systems with habitable planets" << endl;
   cout << "    -2   Only systems with 2 or more habitable planets" << endl;
   cout << "    -3   Only systems with 3 or more habitable planets" << endl;
-  cout << "    -T   Only systems with habitable planets more than 2 Earth Masses in size" << endl;
+  cout << "    -T   Only systems with habitable superterrans (5 to 10 Earth masses, or 1.5 to 2.5 Earth radii)" << endl;
   cout << "    -P   Only systems with planets habitable by the Planetary Habitability Laboratory's criteria" << endl;
   cout << "    -J   Only systems with Jovian planets in habitable region" << endl;
+  cout << "    -Ep -Hp -2p -3p -Tp -Pp  The same filters, but only planets count, not moons" << endl;
+  cout << "    -Em -Hm -2m -3m -Tm -Pm  The same filters, but only moons count. These turn on -M" << endl;
+  cout << "         With several p and m filters, a system has to pass all of them. Without a p or m," << endl;
+  cout << "         both planets and moons count (moons are only made with -M)" << endl;
   cout << "    -g   Include atmospheric gases" << endl;
   cout << "    -v   List verbosities [hex values] and exit" << endl;
   cout << "    -v#  Set output verbosity [hex value]" << endl;

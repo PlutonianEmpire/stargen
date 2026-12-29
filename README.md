@@ -116,9 +116,13 @@ Filters:
     -H   Only systems with habitable planets
     -2   Only systems with 2 or more habitable planets
     -3   Only systems with 3 or more habitable planets
-    -T   Only systems with habitable planets more than 2 Earth Masses in size
+    -T   Only systems with habitable superterrans (5 to 10 Earth masses, or 1.5 to 2.5 Earth radii)
     -P   Only systems with planets habitable by the Planetary Habitability Laboratory's criteria
     -J   Only systems with Jovian planets in habitable region
+    -Ep -Hp -2p -3p -Tp -Pp  The same filters, but only planets count, not moons
+    -Em -Hm -2m -3m -Tm -Pm  The same filters, but only moons count. These turn on -M
+         With several p and m filters, a system has to pass all of them. Without a p or m,
+         both planets and moons count (moons are only made with -M)
     -g   Include atmospheric gases
     -v   List verbosities [hex values] and exit
     -v#  Set output verbosity [hex value]
