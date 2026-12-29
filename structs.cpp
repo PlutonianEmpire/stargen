@@ -218,7 +218,7 @@ star::star(const star &right)
   }
 }
 
-star star::operator=(star &right)
+star star::operator=(const star &right)
 {
   luminosity = right.luminosity;
   mass = right.mass;
@@ -1088,6 +1088,7 @@ sun::sun(long double l, long double m, long double t, string s, long double a, s
 
 sun::sun(sun& right)
 {
+  pair = right.pair;
   luminosity = right.luminosity;
   mass = right.mass;
   effTemp = right.effTemp;
@@ -1124,6 +1125,7 @@ sun::sun(sun& right)
 
 sun::sun(const sun& right)
 {
+  pair = right.pair;
   luminosity = right.luminosity;
   mass = right.mass;
   effTemp = right.effTemp;
@@ -1388,6 +1390,16 @@ void sun::setEccentricity(long double e)
 void sun::setSeperation(long double s)
 {
   seperation = s;
+}
+
+void sun::setWidePair(const wide_pair &p)
+{
+  pair = p;
+}
+
+const wide_pair &sun::getWidePair()
+{
+  return pair;
 }
 
 long double sun::getMinStableDistance()

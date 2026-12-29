@@ -49,9 +49,24 @@ public:
   friend ostream &operator<<(ostream &, gas &);
 };
 
+// What a star that orbits another star far away needs to know about the pair. See companions.cpp.
+struct wide_pair
+{
+  bool known = false;		// false for a single star, or for two stars with planets around both of them
+  string letter;		// goes before the numbers of the planets if both stars have some, otherwise empty
+  string companion;		// name of the other star, if it has one
+  string no_planets;		// why the other star has no planets, if it has none
+  long double distance = 0;	// semi-major axis of the stars' orbit, in AU
+  long double eccentricity = 0;
+  long double stable_limit = 0;	// planets farther out than this would be lost, in AU
+  long double companion_life = 0;	// years, or 0 if it doesn't matter
+  long double age = 0;		// years, if the other star came first, because they are equally old
+};
+
 class sun
 {
 private:
+  wide_pair pair;
   long double luminosity;
   long double mass;
   long double effTemp;
@@ -110,6 +125,8 @@ public:
   long double getSecondaryLife();
   long double getMinStableDistance();
   long double getCombinedEffTemp();
+  void setWidePair(const wide_pair &);
+  const wide_pair &getWidePair();
   //sun operator=(sun &);
 };
 
@@ -428,7 +445,7 @@ public:
   void setMetallicity(long double);
   bool hasMetallicity();
   long double getMetallicity();
-  star operator=(star &);
+  star operator=(const star &);
   //star operator=(const star);
   bool operator<(star &);
   bool operator==(star &);
