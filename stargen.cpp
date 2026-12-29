@@ -46,6 +46,9 @@ int decimals_arg = 0;
 long double temp_arg = 0;
 string type_arg = "";
 
+bool has_metallicity_arg = false;
+long double metallicity_arg = 0;	// [Fe/H], from -FeH
+
 long double max_distance_arg = 0;
 
 int earthlike = 0;
@@ -711,6 +714,20 @@ int stargen(actions action, string flag_char, string path, string url_path_arg, 
     }
     type_count = 0;
     //cout << index << endl;
+    // -FeH comes first, then the published metallicity of a real star. Without those, start_disk() makes one.
+    the_sun.forgetMetallicity();
+    if (seed_planets != mercury)
+    {
+      if (has_metallicity_arg)
+      {
+	the_sun.setMetallicity(metallicity_arg);
+      }
+      else if ((do_catalog || sys_no_arg) && cat_arg[sys_no].hasMetallicity())
+      {
+	the_sun.setMetallicity(cat_arg[sys_no].getMetallicity());
+      }
+    }
+    
     the_sun_clone = the_sun;
     generate_stellar_system(the_sun, use_seed_system, seed_planets, star_arg, system_name, inner_dust_limit, outer_limit, ecc_coef_arg, inner_planet_factor_arg, do_gases, do_moons);
     
@@ -988,8 +1005,7 @@ void generate_stellar_system(sun &the_sun, bool use_seed_system, planet *seed_sy
   }
   if (use_seed_system)
   {
-    // No planets are made here, so there is no disk to give the star a metallicity
-    the_sun.forgetMetallicity();
+    // No planets are made here, so there is no disk that needs a random metallicity
     innermost_planet = seed_system;
     the_sun.setAge(random_number(min_age, max_age));
   }

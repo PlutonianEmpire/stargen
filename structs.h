@@ -386,6 +386,8 @@ private:
   long double eff_temp2;
   string spec_type2;
   long double luminosity2;
+  bool metallicity_known = false;
+  long double metallicity = 0;
 public:
   star()
   {}
@@ -420,6 +422,9 @@ public:
   string getSpecType2();
   void setIsCircumbinary(bool);
   bool getIsCircumbinary();
+  void setMetallicity(long double);
+  bool hasMetallicity();
+  long double getMetallicity();
   star operator=(star &);
   //star operator=(const star);
   bool operator<(star &);

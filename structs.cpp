@@ -159,6 +159,8 @@ star::star(star &right)
   luminosity2 = right.luminosity2;
   eff_temp2 = right.eff_temp2;
   spec_type2 = right.spec_type2;
+  metallicity_known = right.metallicity_known;
+  metallicity = right.metallicity;
   if (luminosity == 0)
   {
     calcLuminosity();
@@ -196,6 +198,8 @@ star::star(const star &right)
   luminosity2 = right.luminosity2;
   eff_temp2 = right.eff_temp2;
   spec_type2 = right.spec_type2;
+  metallicity_known = right.metallicity_known;
+  metallicity = right.metallicity;
   if (luminosity == 0)
   {
     calcLuminosity();
@@ -233,6 +237,8 @@ star star::operator=(star &right)
   luminosity2 = right.luminosity2;
   eff_temp2 = right.eff_temp2;
   spec_type2 = right.spec_type2;
+  metallicity_known = right.metallicity_known;
+  metallicity = right.metallicity;
   if (luminosity == 0)
   {
     calcLuminosity();
@@ -263,6 +269,10 @@ ostream& operator<<(ostream &strm, star &obj)
   
   strm << setprecision(4);
   strm << left << setw(30 + obj.extra_spaces) << obj.name << fixed << right << setw(3) << is_in_celestia << setw(8) << obj.mass << setw(12) << obj.luminosity << setw(13) << obj.eff_temp << setw(11) << obj.spec_type;
+  if (obj.metallicity_known)
+  {
+    strm << setprecision(2) << showpos << setw(9) << obj.metallicity << noshowpos;
+  }
   return strm;
 }
 
@@ -359,6 +369,23 @@ long double star::getLuminosity2()
 string star::getSpecType2()
 {
   return spec_type2;
+}
+
+// [Fe/H], as published for a real star. See star_metallicities.cpp.
+void star::setMetallicity(long double m)
+{
+  metallicity = m;
+  metallicity_known = true;
+}
+
+bool star::hasMetallicity()
+{
+  return metallicity_known;
+}
+
+long double star::getMetallicity()
+{
+  return metallicity;
 }
 
 void star::setDistance(long double d)
@@ -502,7 +529,12 @@ catalog::~catalog()
 ostream& operator<<(ostream& strm, catalog& obj)
 {
   int total_stars = obj.count();
-  strm << setw(14) << "Name" << setw(37 + obj.extra_spaces) << "Mass" << setw(12) << "Luminosity" << setw(13) << "Temperature" << setw(11) << "Star Type" << endl;
+  bool any_metallicity = false;
+  for (int i = 0; i < total_stars; i++)
+  {
+    any_metallicity = any_metallicity || obj[i].hasMetallicity();
+  }
+  strm << setw(14) << "Name" << setw(37 + obj.extra_spaces) << "Mass" << setw(12) << "Luminosity" << setw(13) << "Temperature" << setw(11) << "Star Type" << (any_metallicity ? "   [Fe/H]" : "") << endl;
   strm << fixed;
   
   for (int i = 0; i < total_stars; i++)
