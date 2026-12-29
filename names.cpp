@@ -75,6 +75,17 @@ string planet_designation(sun &the_sun, string letters)
   return star + (ends_in_component(star) ? "" : " ") + letters;
 }
 
+// On a page with both stars of a wide pair, the short name has the star's letter too, such as "Bb"
+static string planet_label(sun &the_sun, const string &letters)
+{
+  string star = the_sun.getDesignation();
+  if (!the_sun.getWidePair().letter.empty() && ends_in_component(star))
+  {
+    return star.substr(star.length() - 1) + letters;
+  }
+  return letters;
+}
+
 // Planets must be in order of distance. Made-up planets of a star with known planets get the letters after theirs.
 void name_planets(planet *innermost_planet, sun &the_sun)
 {
@@ -100,7 +111,7 @@ void name_planets(planet *innermost_planet, sun &the_sun)
     {
       letters = planet_letters(number++);
     }
-    the_planet->setNames(letters, letters, planet_designation(the_sun, letters));
+    the_planet->setNames(letters, planet_label(the_sun, letters), planet_designation(the_sun, letters));
   }
 }
 

@@ -16,7 +16,26 @@
 
 using namespace std;
 
+static string pair_description(const wide_pair &pair);
+
 #define RING_PICTURE_HEIGHT 0.3	// of its width, in ref/Rings-*.png
+
+// Such as "Companion star: Foo B, 100 AU away, with an orbital eccentricity of 0.5"
+static string pair_description(const wide_pair &pair)
+{
+  stringstream ss;
+  ss << "Companion star: ";
+  if (!pair.companion.empty())
+  {
+    ss << pair.companion << ", ";
+  }
+  ss << toString(pair.distance) << " AU away, with an orbital eccentricity of " << toString(pair.eccentricity);
+  if (!pair.no_planets.empty())
+  {
+    ss << ". No planets are made for it here, because " << pair.no_planets;
+  }
+  return ss.str();
+}
 
 void text_describe_system(planet* innermost_planet, bool do_gases, long int seed, bool do_moons)
 {
@@ -27,6 +46,12 @@ void text_describe_system(planet* innermost_planet, bool do_gases, long int seed
   
   cout << "Stargen - V" << stargen_revision << "; seed=" << seed << endl;
   cout << "                          SYSTEM  CHARACTERISTICS" << endl;
+  if (the_sun.getWidePair().known)
+  {
+    cout << "Star: " << the_sun.getName() << endl;
+    cout << pair_description(the_sun.getWidePair()) << endl;
+    cout << "Farthest stable orbit: " << toString(the_sun.getWidePair().stable_limit) << " AU" << endl;
+  }
   if (!the_sun.getIsCircumbinary())
   {
     cout << "Stellar mass: " << toString(the_sun.getMass()) << " solar masses" << endl;
@@ -968,6 +993,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
 {
   planet *the_planet;
   sun the_sun = innermost_planet->getTheSun();
+  const string letter = the_sun.getWidePair().letter;	// tells the planets of two stars on one page apart
   int counter;
   int planet_count = 0;
   bool terrestrials_seen = false;
@@ -1015,6 +1041,10 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
   the_file << "<p>\n\n";
   the_file << "<table border=3 cellspacing=2 cellpadding=2 align=center ";
   the_file << "bgcolor='" << BGTABLE << "' width='90%'>\n";
+  if (details && !letter.empty())
+  {
+    the_file << "<colgroup><col width='33%'><col width='67%'></colgroup>\n";	// so that the tables of both stars line up
+  }
   the_file << "<tr><th colspan=2 bgcolor='" << BGTABLE << "' align=center>\n";
   the_file << "\t<font size='+2' color='" << TXTABLE << "'>";
   
@@ -1092,7 +1122,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
     }
     info = ss.str();
     
-    the_file << "\t<td bgcolor='" << BGSPACE << "' align=center><a href='" << (int_link ? "" : system_url) << "#" << counter << "' title='" << html_quote(world_title(the_planet)) << " - " << info << "'>";
+    the_file << "\t<td bgcolor='" << BGSPACE << "' align=center><a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "' title='" << html_quote(world_title(the_planet)) << " - " << info << "'>";
     html_planet_image(the_planet, ppixels, false, ptype, url_path, the_file);
     the_file << "</a>";
     
@@ -1144,7 +1174,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
 	ss << " Zone = " << moon->getOrbitZone();
 	info = ss.str();
 	
-	the_file << "\n\t\t<br><a href='" << (int_link ? "" : system_url) << "#" << counter << "." << moons << "' title='" << html_quote(world_title(moon)) << " - " << info << "'>";
+	the_file << "\n\t\t<br><a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "." << moons << "' title='" << html_quote(world_title(moon)) << " - " << info << "'>";
 	the_file << "<img alt='" << mtype << "' src='" << url_path << "ref/" << image_type_string(moon) << "Planet.gif' width=" << mpixels << " height=" << mpixels << " border=0>";
 	the_file << "</a>";
 	
@@ -1188,7 +1218,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
       if (is_habitable_jovian(the_planet) || is_terrestrial(the_planet) || is_potentialy_habitable(the_planet))
       {
 	the_file << "\n\t<tr><td align=right width='5%' nowrap>";
-	the_file << "<a href='" << (int_link ? "" : system_url) << "#" << counter << "'><small>" << the_planet->getLabel() << "</small></a>";
+	the_file << "<a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "'><small>" << the_planet->getLabel() << "</small></a>";
 	the_file << "</td>\n\t\t<td><small>" << type_string(the_planet) << ": </small>";
 	
 	print_description(the_file, "", the_planet, "");
@@ -1203,7 +1233,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
 	  if (is_habitable_jovian(moon) || is_terrestrial(moon) || is_potentialy_habitable(moon))
 	  {
 	    the_file << "\n\t<tr><td align=right width='5%' nowrap>";
-	    the_file << "<a href='" << (int_link ? "" : system_url) << "#" << counter << "." << moons << "'><small>" << moon->getLabel() << "</small></a>";
+	    the_file << "<a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "." << moons << "'><small>" << moon->getLabel() << "</small></a>";
 	    the_file << "</td>\n\t\t<td><small>" << type_string(moon) << ": </small>";
 	    
 	    print_description(the_file, "", moon, "");
@@ -1237,6 +1267,31 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
       the_file << "\t<td>" << toString(the_sun.getSeperation()) << " AU</td></tr>";
       the_file << "<tr><td>Eccentricity</td>\n";
       the_file << "\t<td>" << toString(the_sun.getEccentricity()) << " AU</td></tr>";
+    }
+    if (the_sun.getWidePair().known)
+    {
+      const wide_pair &pair = the_sun.getWidePair();
+      the_file << "<tr><td colspan=2 bgcolor='" << BGHEADER << "' align=center>";
+      the_file << "<font size='+1' color='" << TXHEADER << "'><b>Companion Star</b></font>";
+      the_file << "</td></tr>\n";
+      if (!pair.companion.empty())
+      {
+	the_file << "<tr><td>Name</td>\n";
+	the_file << "\t<td>" << pair.companion << "</td></tr>\n";
+      }
+      the_file << "<tr><td>Average Distance</td>\n";
+      the_file << "\t<td>" << toString(pair.distance) << " AU</td></tr>\n";
+      the_file << "<tr><td>Closest Distance</td>\n";
+      the_file << "\t<td>" << toString(pair.distance * (1.0 - pair.eccentricity)) << " AU</td></tr>\n";
+      the_file << "<tr><td>Eccentricity</td>\n";
+      the_file << "\t<td>" << toString(pair.eccentricity) << "</td></tr>\n";
+      the_file << "<tr><td>Farthest Stable Orbit for Planets</td>\n";
+      the_file << "\t<td>" << toString(pair.stable_limit) << " AU</td></tr>\n";
+      if (!pair.no_planets.empty())
+      {
+	the_file << "<tr><td>Planets of the Companion</td>\n";
+	the_file << "\t<td>None are made here, because " << pair.no_planets << "</td></tr>\n";
+      }
     }
     the_file << "<tr><td colspan=2 bgcolor='" << BGHEADER << "' align=center>";
     the_file << "<font size='+1' color='" << TXHEADER << "'><b>Habitable Zone Characteristics</b></font>";
@@ -1377,7 +1432,7 @@ void html_decribe_planet(planet* the_planet, int counter, int moons, bool do_gas
   
   do_gases = (flags_arg_clone & fDoGases) != 0;
   
-  ss << counter;
+  ss << the_planet->getTheSun().getWidePair().letter << counter;
   if (moons > 0)
   {
     ss << "." << moons;
@@ -1689,6 +1744,7 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
   do_gases = (flags_arg_clone & fDoGases) != 0;
   planet *the_planet;
   int counter;
+  const string letter = innermost_planet->getTheSun().getWidePair().letter;
   planet *moon;
   int moons;
   string typeString;
@@ -1697,7 +1753,7 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
   const string icon_cell = "<td width=1 style='padding:0'>";
   the_file << "\n<table border=3 cellspacing=2 cellpadding=2 align=center bgcolor='" << BGTABLE << "' width='90%'>\n";
   the_file << "<tr><th colspan=8 bgcolor='" << BGHEADER << "' align=center>\n";
-  the_file << "<font size='+2' color='" << TXHEADER << "'>Planetary Overview</font></th></tr>\n\n";
+  the_file << "<font size='+2' color='" << TXHEADER << "'>Planetary Overview" << (letter.empty() ? "" : " of " + innermost_planet->getTheSun().getName()) << "</font></th></tr>\n\n";
   the_file << "<tr align=center>\n";
   the_file << "\t<th>Name</th><th colspan=4>Type</th><th>Dist.</th><th>Mass</th><th>Radius</th>\n";
   the_file << "</tr>\n";
@@ -1706,7 +1762,7 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
   {
     typeString = type_string(the_planet);
     
-    the_file << "<tr align=right>\n\t<td nowrap><a href='#" << counter << "'>" << the_planet->getLabel() << "</a></td>\n\t" << icon_cell << "<img alt='" << typeString << "' src='" << url_path << "ref/" << image_type_string(the_planet) << ".gif' width=20 height=20 style='display:block'></td>\n\t<td colspan=3>" << typeString << "</td>\n\t<td>" << toString(the_planet->getA(), 4) << "  AU</td>\n\t<td>" << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES, 4) << " EM</td>\n\t<td>" << toString(convert_km_to_eu(the_planet->getRadius()), 4) << " ER";
+    the_file << "<tr align=right>\n\t<td nowrap><a href='#" << letter << counter << "'>" << the_planet->getLabel() << "</a></td>\n\t" << icon_cell << "<img alt='" << typeString << "' src='" << url_path << "ref/" << image_type_string(the_planet) << ".gif' width=20 height=20 style='display:block'></td>\n\t<td colspan=3>" << typeString << "</td>\n\t<td>" << toString(the_planet->getA(), 4) << "  AU</td>\n\t<td>" << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES, 4) << " EM</td>\n\t<td>" << toString(convert_km_to_eu(the_planet->getRadius()), 4) << " ER";
     if (is_gas_planet(the_planet))
     {
       the_file << " (" << toString(the_planet->getRadius() / KM_JUPITER_RADIUS, 4) << " JR)";
@@ -1721,7 +1777,7 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
 	
 	the_file << "<tr align=right>\n";
 	the_file << "\t<td colspan=2></td>\n";
-	the_file << "\t<td align=center width=1 nowrap><a href='#" << counter << "." << moons << "'>" << moon->getLabel() << "</a></td>\n";
+	the_file << "\t<td align=center width=1 nowrap><a href='#" << letter << counter << "." << moons << "'>" << moon->getLabel() << "</a></td>\n";
 	the_file << "\t" << icon_cell << "<img alt='" << typeString << "' src='" << url_path << "ref/" << image_type_string(moon) << ".gif' width=20 height=20 style='display:block'></td>\n";
 	the_file << "\t<td>" << typeString << "</td>\n";
 	the_file << "\t<td>" << toString(moon->getMoonA() * KM_PER_AU, 4) << " km</td>\n";
@@ -1771,6 +1827,11 @@ void celestia_describe_system(planet* innermost_planet, string designation, stri
     cout << "# Metallicity: " << metallicity_string(the_sun) << endl;
   }
   cout << "# Age: " << toString(the_sun.getAge() / 1.0E9) << "  billion years\t(" << toString((the_sun.getLife() - the_sun.getAge()) / 1.0E9) << " billion left on main sequence)" << endl;
+  if (the_sun.getWidePair().known)
+  {
+    cout << "# " << pair_description(the_sun.getWidePair()) << endl;
+    cout << "# Farthest stable orbit: " << toString(the_sun.getWidePair().stable_limit) << " AU" << endl;
+  }
   cout << "# Habitable ecosphere: " << toString(min_r_ecosphere) << " AU to " << toString(max_r_ecosphere) << " AU" << endl;
   for (the_planet = innermost_planet; the_planet != NULL; the_planet = the_planet->next_planet)
   {
