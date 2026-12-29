@@ -453,6 +453,48 @@ Asplund, M. et al. (2009). "The Chemical Composition of the Sun". Annual
   doi:10.1146/annurev.astro.46.060407.145222 arXiv:0909.0948
   Used for: the share of helium in the gas of giant planets.
 
+Poon, M. et al. (2026). "Stellar Separation Shapes Spin-Orbit Alignment in
+  Visual Binaries". The Astrophysical Journal Letters 1002, L36.
+  doi:10.3847/2041-8213/ae61af arXiv:2604.18921
+  Used for: how far the stars of a pair are tilted.
+
+Justesen, A. B. and Albrecht, S. (2020). "The spin-orbit alignment of
+  visual binaries". Astronomy & Astrophysics 642, A212.
+  doi:10.1051/0004-6361/202039138 arXiv:2008.12068
+  Used for: how certain those tilts are.
+
+Lee, K. I. et al. (2016). "Misalignment of Outflow Axes in the
+  Proto-Multiple Systems in Perseus". The Astrophysical Journal Letters
+  820, L2. doi:10.3847/2041-8205/820/1/L2 arXiv:1602.07397
+  Used for: the random tilts of stars in very wide pairs.
+
+Marcussen, M. L. et al. (2024). "The BANANA Project. VII. High
+  Eccentricity Predicts Spin-Orbit Misalignment in Binaries". The
+  Astrophysical Journal 975, 149. doi:10.3847/1538-4357/ad75fa
+  arXiv:2408.03072
+  Used for: the larger tilts of stars on eccentric orbits.
+
+Smith, C. L., Moe, M. and Kratter, K. M. (2024). "Spin-Orbit Alignment of
+  Early-type Astrometric Binaries and the Origin of Slow Rotators". The
+  Astrophysical Journal 975, 153. doi:10.3847/1538-4357/ad6dd2
+  arXiv:2408.05329
+  Used for: from which eccentricity on stars are tilted more.
+
+Lurie, J. C. et al. (2017). "Tidal Synchronization and Differential
+  Rotation of Kepler Eclipsing Binaries". The Astronomical Journal 154,
+  250. doi:10.3847/1538-3881/aa974d arXiv:1710.07339
+  Used for: which close stars always show each other the same side.
+
+Lennon, D. J. et al. (2024). "Rotational synchronisation of B-type
+  binaries in 30 Doradus". Astronomy & Astrophysics 688, A141.
+  doi:10.1051/0004-6361/202450583 arXiv:2405.17608
+  Used for: the same, for hot stars.
+
+International Astronomical Union (2015). "IAU 2015 Resolution B3 on
+  Recommended Nominal Conversion Constants for Selected Solar and
+  Planetary Properties". arXiv:1510.07674
+  Used for: the radius and temperature of the Sun.
+
 Brightness of worlds
 --------------------
 
@@ -615,10 +657,9 @@ Margot, J.-L., Gladman, B. and Yang, T. (2024). "Quantitative Criteria for
   doi:10.3847/PSJ/ad55f3 arXiv:2407.07590
   Used for: telling planets from dwarf planets.
 
-Grundy, W. M. et al. (2019). "The mutual orbit, mass, and density of
-  transneptunian binary G!kun||'homdima (229762 2007 UK126)". Icarus 334,
-  30-38. doi:10.1016/j.icarus.2018.12.037
-  Used for: how large a dwarf planet has to be.
+SpaceEngine. Catalogs that it exported, and its classes of planets.
+  https://spaceengine.org/
+  Used for: how large dwarf planets are.
 
 Asteroid and Kuiper belts
 -------------------------
@@ -682,6 +723,11 @@ DeMeo, F. E. and Carry, B. (2013). "The taxonomic distribution of
   asteroids from multi-filter all-sky photometric surveys". Icarus 226,
   723-741. doi:10.1016/j.icarus.2013.06.027 arXiv:1307.2424
   Used for: the types, densities and albedos of asteroids.
+
+Grundy, W. M. et al. (2019). "The mutual orbit, mass, and density of
+  transneptunian binary G!kun||'homdima (229762 2007 UK126)". Icarus 334,
+  30-38. doi:10.1016/j.icarus.2018.12.037
+  Used for: which bodies in belts have holes inside.
 
 Pitjeva, E. V. and Pitjev, N. P. (2018). "Masses of the Main Asteroid Belt
   and the Kuiper Belt from the Motions of Planets and Spacecraft".
