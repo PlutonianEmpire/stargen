@@ -12,9 +12,6 @@ using namespace boost;
 using namespace std;
 
 long seed = 0;
-long jseed = 0;
-long ifrst = 0;
-long nextn = 0;
 
 bool compare_string_char(string& a_string, int place, const char *a_character, int length)
 {
@@ -324,42 +321,6 @@ string remove_spaces(string str)
 {
   erase_all(str, " ");
   return str;
-}
-
-double randf()
-{
-  long mplier = 16807;
-  long modlus = 2147483647;
-  long mobymp = 127773;
-  long momdmp = 2836;
-  long hvlue, lvlue, testv;
-  
-  if (ifrst == 0)
-  {
-    nextn = jseed;
-    ifrst = 1;
-  }
-  
-  hvlue = nextn / mobymp;
-  lvlue = nextn % mobymp;
-  testv = (mplier * lvlue) - (momdmp * hvlue);
-  
-  if (testv > 0)
-  {
-    nextn = testv;
-  }
-  else
-  {
-    nextn = testv + modlus;
-  }
-  
-  return (double)nextn / (double)modlus;
-}
-
-void srandf(long a_seed)
-{
-  jseed = a_seed;
-  ifrst = 0;
 }
 
 long double fix_inclination(long double inclination)
