@@ -97,10 +97,15 @@ void text_describe_system(planet* innermost_planet, bool do_gases, long int seed
     cout << why_no_planets(the_sun) << endl << endl << endl << endl;
     return;
   }
+  int name_width = 0;	// so that the distances line up
+  for (the_planet = innermost_planet; the_planet != NULL; the_planet = the_planet->next_planet)
+  {
+    name_width = max(name_width, (int)the_planet->getDesignation().length() + 2);
+  }
   cout << "Planets present at:" << endl;
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
   {
-    cout << left << setw(12) << the_planet->getLabel() << right << toString(the_planet->getA()) << " AU\t" << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) << " EM\t" << (((the_planet->getGreenhouseEffect()) && (the_planet->getSurfPressure() > 0.0)) ? '+' : ((the_planet->getHydrosphere() > .05) && (the_planet->getHydrosphere() < 0.8)) ? '*' : ((the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) > .1) ? 'o' : '.') << endl;
+    cout << left << setw(name_width) << the_planet->getDesignation() << right << toString(the_planet->getA()) << " AU\t" << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) << " EM\t" << (((the_planet->getGreenhouseEffect()) && (the_planet->getSurfPressure() > 0.0)) ? '+' : ((the_planet->getHydrosphere() > .05) && (the_planet->getHydrosphere() < 0.8)) ? '*' : ((the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) > .1) ? 'o' : '.') << endl;
   }
   cout << endl << endl << endl;
   for (the_planet = innermost_planet, counter = 1; the_planet != NULL; the_planet = the_planet->next_planet, counter++)
@@ -1254,7 +1259,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
       if (is_habitable_jovian(the_planet) || is_terrestrial(the_planet) || is_potentialy_habitable(the_planet))
       {
 	the_file << "\n\t<tr><td align=right width='5%' nowrap>";
-	the_file << "<a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "'><small>" << the_planet->getLabel() << "</small></a>";
+	the_file << "<a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "'><small>" << the_planet->getDesignation() << "</small></a>";
 	the_file << "</td>\n\t\t<td><small>" << type_string(the_planet) << ": </small>";
 	
 	print_description(the_file, "", the_planet, "");
@@ -1269,7 +1274,7 @@ void html_thumbnails(planet* innermost_planet, fstream& the_file, string system_
 	  if (is_habitable_jovian(moon) || is_terrestrial(moon) || is_potentialy_habitable(moon))
 	  {
 	    the_file << "\n\t<tr><td align=right width='5%' nowrap>";
-	    the_file << "<a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "." << moons << "'><small>" << moon->getLabel() << "</small></a>";
+	    the_file << "<a href='" << (int_link ? "" : system_url) << "#" << letter << counter << "." << moons << "'><small>" << moon->getDesignation() << "</small></a>";
 	    the_file << "</td>\n\t\t<td><small>" << type_string(moon) << ": </small>";
 	    
 	    print_description(the_file, "", moon, "");
@@ -1803,7 +1808,7 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
   {
     typeString = type_string(the_planet);
     
-    the_file << "<tr align=right>\n\t<td nowrap><a href='#" << letter << counter << "'>" << the_planet->getLabel() << "</a></td>\n\t" << icon_cell << "<img alt='" << typeString << "' src='" << url_path << "ref/" << image_type_string(the_planet) << ".gif' width=20 height=20 style='display:block'></td>\n\t<td colspan=3>" << typeString << "</td>\n\t<td>" << toString(the_planet->getA(), 4) << "  AU</td>\n\t<td>" << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES, 4) << " EM</td>\n\t<td>" << toString(convert_km_to_eu(the_planet->getRadius()), 4) << " ER";
+    the_file << "<tr align=right>\n\t<td nowrap><a href='#" << letter << counter << "'>" << the_planet->getDesignation() << "</a></td>\n\t" << icon_cell << "<img alt='" << typeString << "' src='" << url_path << "ref/" << image_type_string(the_planet) << ".gif' width=20 height=20 style='display:block'></td>\n\t<td colspan=3>" << typeString << "</td>\n\t<td>" << toString(the_planet->getA(), 4) << "  AU</td>\n\t<td>" << toString(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES, 4) << " EM</td>\n\t<td>" << toString(convert_km_to_eu(the_planet->getRadius()), 4) << " ER";
     if (is_gas_planet(the_planet))
     {
       the_file << " (" << toString(the_planet->getRadius() / KM_JUPITER_RADIUS, 4) << " JR)";
@@ -1818,7 +1823,7 @@ void html_describe_system(planet* innermost_planet, bool do_gases, bool do_moons
 	
 	the_file << "<tr align=right>\n";
 	the_file << "\t<td colspan=2></td>\n";
-	the_file << "\t<td align=center width=1 nowrap><a href='#" << letter << counter << "." << moons << "'>" << moon->getLabel() << "</a></td>\n";
+	the_file << "\t<td align=center width=1 nowrap><a href='#" << letter << counter << "." << moons << "'>" << moon->getDesignation() << "</a></td>\n";
 	the_file << "\t" << icon_cell << "<img alt='" << typeString << "' src='" << url_path << "ref/" << image_type_string(moon) << ".gif' width=20 height=20 style='display:block'></td>\n";
 	the_file << "\t<td>" << typeString << "</td>\n";
 	the_file << "\t<td>" << toString(moon->getMoonA() * KM_PER_AU, 4) << " km</td>\n";
@@ -2034,10 +2039,10 @@ void celestia_describe_world(planet *the_planet, string designation, string syst
   parent = designation;
   if (is_moon)
   {
-    parent += "/" + host_planet->getName();
+    parent += "/" + celestia_name(host_planet, the_sun);
   }
   
-  cout << replace << "\"" << celestia_name(the_planet) << "\" \"" << parent << "\" {" << endl;
+  cout << replace << "\"" << celestia_name(the_planet, the_sun) << "\" \"" << parent << "\" {" << endl;
   cout << "    Class \"" << celestia_class(the_planet, is_moon) << "\"" << endl;
   cout << "    Radius<km> " << toString(the_planet->getEquatrorialRadius()) << endl;
   switch (the_planet->getType())

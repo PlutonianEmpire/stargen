@@ -75,17 +75,6 @@ string planet_designation(sun &the_sun, string letters)
   return star + (ends_in_component(star) ? "" : " ") + letters;
 }
 
-// On a page with both stars of a wide pair, the short name has the star's letter too, such as "Bb"
-static string planet_label(sun &the_sun, const string &letters)
-{
-  string star = the_sun.getDesignation();
-  if (!the_sun.getWidePair().letter.empty() && ends_in_component(star))
-  {
-    return star.substr(star.length() - 1) + letters;
-  }
-  return letters;
-}
-
 // Planets must be in order of distance. Made-up planets of a star with known planets get the letters after theirs.
 void name_planets(planet *innermost_planet, sun &the_sun)
 {
@@ -104,14 +93,14 @@ void name_planets(planet *innermost_planet, sun &the_sun)
     string letters = the_planet->getKnownLetter();
     if (letters.empty() && !the_planet->getProperName().empty())
     {
-      the_planet->setNames(the_planet->getProperName(), the_planet->getProperName(), the_planet->getProperName());
+      the_planet->setNames(the_planet->getProperName(), the_planet->getProperName());
       continue;
     }
     if (letters.empty())
     {
       letters = planet_letters(number++);
     }
-    the_planet->setNames(letters, planet_label(the_sun, letters), planet_designation(the_sun, letters));
+    the_planet->setNames(letters, planet_designation(the_sun, letters));
   }
 }
 
@@ -158,11 +147,11 @@ void name_moons(planet *the_planet)
   {
     if (!moon->getProperName().empty())
     {
-      moon->setNames(moon->getProperName(), moon->getProperName(), moon->getProperName());
+      moon->setNames(moon->getProperName(), moon->getProperName());
       continue;
     }
     string numeral = roman_numeral(number++);
-    moon->setNames(numeral, the_planet->getLabel() + " " + numeral, the_planet->getDesignation() + " " + numeral);
+    moon->setNames(numeral, the_planet->getDesignation() + " " + numeral);
   }
 }
 
@@ -176,12 +165,32 @@ string world_title(planet *the_planet)
   return the_planet->getDesignation();
 }
 
-// Celestia puts the star or planet in front by itself. A colon separates two names of the same world.
-string celestia_name(planet *the_planet)
+// Planets that Celestia 1.7 has under another name than StarGen, such as "Gliese 876 b" for "IL Aqr b".
+// All of its planets can also be found by just their letter.
+static const char *const other_names_in_celestia[][2] =
 {
-  if (!the_planet->getKnownLetter().empty() && !the_planet->getProperName().empty())
+  {"EPS Ind", "b"},
+  {"HD 10697", "b"},
+  {"HD 39091", "bcd"},
+  {"HD 196067", "b"},
+  {"HIP 108296", "b"},
+  {"HIP 109388", "bc"},
+  {"IL Aqr", "bcde"}
+};
+
+// What to call a world in an .ssc file, without its star or planet in front of the slash. Celestia 1.7 uses
+// whole names too ("109 Psc b"). "Replace" only finds Celestia's own planet if it has the same name.
+string celestia_name(planet *the_planet, sun &the_sun)
+{
+  if (the_sun.hasDesignation() && the_planet->getDesignation() != the_planet->getName())
   {
-    return the_planet->getName() + ":" + the_planet->getProperName();
+    for (const char *const (&entry)[2] : other_names_in_celestia)
+    {
+      if (the_sun.getDesignation() == entry[0] && the_planet->getName().length() == 1 && string(entry[1]).find(the_planet->getName()) != string::npos)
+      {
+	return the_planet->getName();
+      }
+    }
   }
-  return the_planet->getName();
+  return the_planet->getDesignation();
 }
