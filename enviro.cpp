@@ -14,6 +14,7 @@
 #include "solid_radius_helpers.h"
 #include "star_temps.h"
 #include "stargen.h"
+#include "tides.h"
 #include "utils.h"
 
 using namespace std;
@@ -949,23 +950,23 @@ long double period(long double separation, long double small_mass, long double l
 /* Can be zero or less for very eccentric planets, which can't keep moons.  */
 /*--------------------------------------------------------------------------*/
 
-long double max_moon_distance(planet *the_planet, sun &the_sun)
+long double max_stable_moon_distance(planet *the_planet, sun &the_sun)
 {
   long double hill_sphere = the_planet->getA() * KM_PER_AU * pow(the_planet->getMass() / (3.0 * the_sun.getMass()), 1.0 / 3.0);
-  long double stability_limit = hill_sphere * MAX_MOON_HILL_FRACTION * (1.0 - (MOON_STABILITY_ECC_COEFF * the_planet->getE()));
-  long double formation_limit = the_planet->getRadius() * MAX_MOON_DISTANCE_IN_RADII;
-  
-  return min(stability_limit, formation_limit);
+  return hill_sphere * MAX_MOON_HILL_FRACTION * (1.0 - (MOON_STABILITY_ECC_COEFF * the_planet->getE()));
 }
 
-/*--------------------------------------------------------------------------*/
-/* Picks a distance for a moon. It is uniform in the logarithm of the       */
-/* distance because the gaps between real moons grow with distance.         */
-/*--------------------------------------------------------------------------*/
-
-long double random_moon_distance(long double inner, long double outer)
+long double max_moon_distance(planet *the_planet, sun &the_sun)
 {
-  return inner * pow(outer / inner, random_number(0.0, 1.0));
+  long double formation_limit = the_planet->getRadius() * MAX_MOON_DISTANCE_IN_RADII;
+  
+  return min(max_stable_moon_distance(the_planet, the_sun), formation_limit);
+}
+
+// Where a planet pulls apart a moon of this density (in g/cc) that is held together by its own gravity, in km
+long double roche_limit(planet *the_planet, long double density)
+{
+  return 2.44 * the_planet->getRadius() * pow(the_planet->getDensity() / density, 1.0 / 3.0);
 }
 
 /*--------------------------------------------------------------------------*/
@@ -1404,6 +1405,12 @@ long double est_temp(long double ecosphere_radius, long double orb_radius, long 
 /* Neither zone, nor r_greenhouse are used in this version. JLB           */
 /*------------------------------------------------------------------------*/
 
+// The temperature of a world without air, from sunlight and tides
+static long double airless_temp(planet *the_planet)
+{
+  return warm_by_tides(the_planet, eff_temp(the_planet->getTheSun().getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES), the_planet->getA(), the_planet->getAlbedo()));
+}
+
 bool grnhouse(long double r_ecosphere, long double orb_radius)
 {
   long double temp = eff_temp(r_ecosphere, orb_radius, GREENHOUSE_TRIGGER_ALBEDO);
@@ -1692,7 +1699,7 @@ void calculate_surface_temp(planet *the_planet, bool first, long double last_wat
       the_planet->setAlbedo(EARTH_ALBEDO);
     }
     
-    effective_temp = eff_temp(the_planet->getTheSun().getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES), the_planet->getA(), the_planet->getAlbedo());
+    effective_temp = airless_temp(the_planet);
     greenhouse_temp = green_rise(opacity(the_planet), effective_temp, the_planet->getSurfPressure());
     the_planet->setSurfTemp(effective_temp + greenhouse_temp);
     set_temp_range(the_planet);
@@ -1723,11 +1730,11 @@ void calculate_surface_temp(planet *the_planet, bool first, long double last_wat
   clouds_raw = cloud_fraction(the_planet->getSurfTemp(), the_planet->getMolecWeight(), the_fudged_radius, the_planet->getHydrosphere());
   the_planet->setCloudCover(clouds_raw);
   the_planet->setIceCover(ice_fraction(the_planet->getHydrosphere(), the_planet->getSurfTemp()));
-  if (the_planet->getImf() > 0.1 && the_planet->getRadius() >= round_threshold(the_planet->getDensity()) && the_planet->getA() >= habitable_zone_distance(the_sun, MAXIMUM_GREENHOUSE, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES))
+  if (the_planet->getImf() > 0.1 && the_planet->getRadius() >= round_threshold(the_planet->getDensity()) && habitable_zone_position(the_planet) >= habitable_zone_distance(the_sun, MAXIMUM_GREENHOUSE, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES))
   {
     the_planet->setIceCover(1.0);
   }
-  else if (the_planet->getImf() && the_planet->getRadius() < round_threshold(the_planet->getDensity()) && the_planet->getA() >= habitable_zone_distance(the_sun, MAXIMUM_GREENHOUSE, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES))
+  else if (the_planet->getImf() && the_planet->getRadius() < round_threshold(the_planet->getDensity()) && habitable_zone_position(the_planet) >= habitable_zone_distance(the_sun, MAXIMUM_GREENHOUSE, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES))
   {
     the_planet->setIceCover(the_planet->getIceCover() + the_planet->getImf());
   }
@@ -1770,7 +1777,7 @@ void calculate_surface_temp(planet *the_planet, bool first, long double last_wat
     }
     the_planet->setAlbedo(planet_albedo(the_planet));
   }
-  effective_temp = eff_temp(the_planet->getTheSun().getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES), the_planet->getA(), the_planet->getAlbedo());
+  effective_temp = airless_temp(the_planet);
   greenhouse_temp = green_rise(opacity(the_planet), effective_temp, the_planet->getSurfPressure());
   the_planet->setSurfTemp(effective_temp + greenhouse_temp);
   
@@ -1821,27 +1828,39 @@ void iterate_surface_temp(planet* the_planet, bool do_gasses)
     cerr << endl << "Gas lifetimes: H2 - " << toString(h2_life) << ", H2O - " << toString(h2o_life) << ", N - " << toString(n_life) << ", N2 - " << toString(n2_life) << endl;
   }
   
+  // Tides warm the surface, but how much heat they make under ice also depends on how warm the surface is
+  set_tidal_heat(the_planet, eff_temp(the_planet->getTheSun().getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES), the_planet->getA(), EARTH_ALBEDO));
   calculate_surface_temp(the_planet, true, 0, 0, 0, 0, 0, do_gasses);
   
-  for (count = 0; count <= 25; count++)
+  for (int round = 0; round < 4; round++)
   {
-    long double last_water = the_planet->getHydrosphere();
-    long double last_clouds = the_planet->getCloudCover();
-    long double last_ice = the_planet->getIceCover();
-    long double last_temp = the_planet->getSurfTemp();
-    long double last_albedo = the_planet->getAlbedo();
+    for (count = 0; count <= 25; count++)
+    {
+      long double last_water = the_planet->getHydrosphere();
+      long double last_clouds = the_planet->getCloudCover();
+      long double last_ice = the_planet->getIceCover();
+      long double last_temp = the_planet->getSurfTemp();
+      long double last_albedo = the_planet->getAlbedo();
+      
+      calculate_surface_temp(the_planet, false, last_water, last_clouds, last_ice, last_temp, last_albedo, do_gasses);
+      
+      if (fabs(the_planet->getSurfTemp() - last_temp) < 0.25)
+      {
+	break;
+      }
+    }
     
-    calculate_surface_temp(the_planet, false, last_water, last_clouds, last_ice, last_temp, last_albedo, do_gasses);
-    
-    if (fabs(the_planet->getSurfTemp() - last_temp) < 0.25)
+    const long double last_warmed = airless_temp(the_planet);
+    set_tidal_heat(the_planet, the_planet->getSurfTemp());
+    if (fabs(airless_temp(the_planet) - last_warmed) < 0.25)
     {
       break;
     }
   }
   
   // The greenhouse effect is the warming above the temperature that the world would have without air.
-  long double airless_temp = eff_temp(the_planet->getTheSun().getREcosphere(the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES), the_planet->getA(), the_planet->getAlbedo());
-  the_planet->setGreenhsRise(the_planet->getSurfPressure() > 0.0 ? max(0.0L, the_planet->getSurfTemp() - airless_temp) : 0.0L);
+  long double temp_without_air = airless_temp(the_planet);
+  the_planet->setGreenhsRise(the_planet->getSurfPressure() > 0.0 ? max(0.0L, the_planet->getSurfTemp() - temp_without_air) : 0.0L);
   
   if (flag_verbose & 0x20000)
   {
@@ -2576,34 +2595,38 @@ bool clears_orbit(planet *the_planet)
   return the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES * 807.0 >= pow(star_mass, 5.0 / 8.0) * pow(the_planet->getA(), 9.0 / 8.0);
 }
 
-static bool is_too_small_for_planet(planet *the_planet)
+/*------------------------------------------------------------------------*/
+/* Whether belts and comets notice this planet. This is about its gravity */
+/* alone, whatever get_body_class() calls it. The 450 km are the radius   */
+/* of a body just below Ceres.                                            */
+/*------------------------------------------------------------------------*/
+bool shapes_belts(planet *the_planet)
 {
-  return the_planet->getType() == tAsteroids || the_planet->getRadius() < 450.0;
+  return the_planet->getType() != tAsteroids && the_planet->getRadius() >= 450.0 && clears_orbit(the_planet);
 }
 
 /*------------------------------------------------------------------------*/
-/* Only for bodies that orbit a star, not for moons. Planets and dwarf    */
-/* planets have to be round. Objects 400 to 1000 km wide are in between   */
-/* loose rubble and solid worlds (Grundy et al. 2019,                     */
-/* doi:10.1016/j.icarus.2018.12.037). The limit here is 900 km, just      */
-/* below Ceres, the smallest dwarf planet that the IAU recognizes.        */
+/* Only for bodies that orbit a star, not for moons. The sizes are those  */
+/* of SpaceEngine, as its users know them: a world that doesn't clear its */
+/* orbit is a dwarf planet up to a radius of 2000 km. The limit between   */
+/* dwarf planets and asteroids is an estimate from catalogs that          */
+/* SpaceEngine exported, where the largest asteroid has 291 km and the    */
+/* smallest dwarf planet 314 km (without the Solar System, which is made  */
+/* by hand). Ceres (470 km) is a dwarf planet and Vesta (262 km) isn't.   */
 /*------------------------------------------------------------------------*/
 body_class get_body_class(planet *the_planet)
 {
-  if (is_too_small_for_planet(the_planet))
+  if (the_planet->getType() == tAsteroids || the_planet->getRadius() < SMALLEST_DWARF_PLANET)
   {
     return bcAsteroid;
   }
-  return clears_orbit(the_planet) ? bcPlanet : bcDwarfPlanet;
+  return the_planet->getRadius() >= LARGEST_DWARF_PLANET || clears_orbit(the_planet) ? bcPlanet : bcDwarfPlanet;
 }
 
-/*------------------------------------------------------------------------*/
-/* Only for moons. There is no official size for dwarf moons, so this is  */
-/* the same limit as for dwarf planets.                                   */
-/*------------------------------------------------------------------------*/
+// Only for moons
 bool is_dwarf_moon(planet *the_moon)
 {
-  return is_too_small_for_planet(the_moon);
+  return the_moon->getRadius() < LARGEST_DWARF_MOON;
 }
 
 void gas_giant_temperature_albedo(planet* the_planet, long double parent_mass, bool is_moon)
@@ -3657,7 +3680,7 @@ long double calcPhlPressure(planet* the_planet)
 
 bool is_habitable_optimistic(planet* the_planet)
 {
-  if (!is_potentialy_habitable_optimistic(the_planet))
+  if (!is_potentialy_habitable_optimistic(the_planet) || is_too_volcanic(the_planet))
   {
     return false;
   }
@@ -3673,7 +3696,7 @@ long double calcHzd(planet* the_planet)
   sun the_sun = the_planet->getTheSun();
   long double inner_edge = habitable_zone_distance(the_sun, RECENT_VENUS, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES);
   long double outer_edge = habitable_zone_distance(the_sun, EARLY_MARS, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES);
-  return ((2.0 * the_planet->getA()) - outer_edge - inner_edge) / (outer_edge - inner_edge);
+  return ((2.0 * habitable_zone_position(the_planet)) - outer_edge - inner_edge) / (outer_edge - inner_edge);
 }
 
 long double calcHzcHelper(long double m1, long double r1, long double k1, long double k2, long double k3, long double m)
@@ -4094,7 +4117,11 @@ bool is_potentialy_habitable_conservative(planet *the_planet)
     //cout << flag_seed << "-" << the_planet->getPlanetNo() << ": not conservative size" << endl;
     return false;
   }
-  else if (the_planet->getA() < habitable_zone_distance(the_sun_clone, RUNAWAY_GREENHOUSE, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) || the_planet->getA() > habitable_zone_distance(the_sun_clone, MAXIMUM_GREENHOUSE, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES))
+  else if (is_too_volcanic(the_planet))
+  {
+    return false;
+  }
+  else if (habitable_zone_position(the_planet) < habitable_zone_distance(the_sun_clone, RUNAWAY_GREENHOUSE, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) || habitable_zone_position(the_planet) > habitable_zone_distance(the_sun_clone, MAXIMUM_GREENHOUSE, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES))
   {
     //cout << flag_seed << "-" << the_planet->getPlanetNo() << ": wrong distance for extended" << endl;
     return false;
@@ -4155,7 +4182,7 @@ bool is_potentialy_habitable_extended(planet *the_planet)
     //cout << flag_seed << "-" << the_planet->getPlanetNo() << ": potential for too thick or thin an atmosphere for extended" << endl;
     return false;
   }
-  else if (the_planet->getA() < habitable_zone_distance(the_sun_clone, RECENT_VENUS, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) || the_planet->getA() > habitable_zone_distance(the_sun_clone, TWO_AU_CLOUD_LIMIT, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES))
+  else if (habitable_zone_position(the_planet) < habitable_zone_distance(the_sun_clone, RECENT_VENUS, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES) || habitable_zone_position(the_planet) > habitable_zone_distance(the_sun_clone, TWO_AU_CLOUD_LIMIT, the_planet->getMass() * SUN_MASS_IN_EARTH_MASSES))
   {
     //cout << flag_seed << "-" << the_planet->getPlanetNo() << ": wrong distance for extended" << endl;
     return false;
@@ -4168,6 +4195,10 @@ bool is_habitable_extended(planet *the_planet)
   if (!is_potentialy_habitable_extended(the_planet))
   {
     //cout << flag_seed << "-" << the_planet->getPlanetNo() << ": not potentionally extended" << endl;
+    return false;
+  }
+  else if (is_too_volcanic(the_planet))
+  {
     return false;
   }
   else if (breathability(the_planet) != BREATHABLE)

@@ -7,6 +7,7 @@ std::string planet_letters(int);
 std::string roman_numeral(int);
 std::string planet_designation(sun &, std::string);
 void name_planets(planet *, sun &);
+void put_moons_in_order(planet *);
 void name_moons(planet *);
 std::string world_title(planet *);
 std::string celestia_name(planet *, sun &);

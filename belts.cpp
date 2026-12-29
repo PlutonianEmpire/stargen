@@ -11,6 +11,7 @@
 #include "display.h"
 #include "enviro.h"
 #include "own_random.h"
+#include "spaceengine.h"
 #include "planets.h"
 #include "stargen.h"
 #include "utils.h"
@@ -63,8 +64,8 @@ using namespace std;
 /* al. 2023, arXiv:2309.01530), with Ceres and Pluto as the largest. Stony  */
 /* bodies are inside the snow line and dark carbon-rich ones outside it     */
 /* (DeMeo & Carry 2013, arXiv:1307.2424, which also has their densities and */
-/* albedos). Bodies above 900 km are dwarf planets: those of 400 to 1000 km */
-/* are still between porous and solid (Grundy et al. 2019, Icarus 334, 30). */
+/* albedos). Bodies of 400 to 1000 km are between porous and solid (Grundy  */
+/* et al. 2019, Icarus 334, 30). For dwarf planets, see get_body_class().   */
 /*                                                                          */
 /* Our own belts have masses of 0.0004 and 0.0197 Earths (Pitjeva & Pitjev  */
 /* 2018, arXiv:1811.05191).                                                 */
@@ -103,7 +104,7 @@ using namespace std;
 #define BELT_LARGEST_BODY	2400.0	/* km; Pluto is 2377 */
 #define BELT_SMALLEST_BODY	1.0	/* km, for adding up the mass */
 #define BELT_BREAK		100.0	/* km; the number of larger bodies falls faster with size */
-#define DWARF_PLANET_DIAMETER	900.0	/* km; Grundy et al. 2019 */
+#define BELT_SOLID_DIAMETER	900.0	/* km; smaller bodies have holes inside, Grundy et al. 2019 */
 #define BELT_BODIES_ON_PAGE	10
 
 bool do_belts = false;
@@ -171,7 +172,7 @@ static long double body_density(belt_material material, long double diameter)
   }
   long double porous = material == beltCarbon ? 1.33 : 1.0;
   long double solid = material == beltCarbon ? 2.16 : 1.9;	// Ceres and Pluto
-  long double part = min(max((diameter - 400.0L) / (DWARF_PLANET_DIAMETER - 400.0L), 0.0L), 1.0L);
+  long double part = min(max((diameter - 400.0L) / (BELT_SOLID_DIAMETER - 400.0L), 0.0L), 1.0L);
   return porous + ((solid - porous) * part);
 }
 
@@ -651,7 +652,7 @@ void generate_belts(planet *innermost_planet, sun &the_sun, bool made_disk, long
     planet *inside = NULL;
     for (planet *the_planet = innermost_planet; the_planet != NULL; the_planet = the_planet->next_planet)
     {
-      if (get_body_class(the_planet) != bcPlanet)
+      if (!shapes_belts(the_planet))
       {
 	continue;
       }
@@ -679,7 +680,7 @@ void generate_belts(planet *innermost_planet, sun &the_sun, bool made_disk, long
     int number = 1;
     for (planet *the_planet = innermost_planet; the_planet != NULL; the_planet = the_planet->next_planet, number++)
     {
-      if (is_in_belt(belts[i], the_planet) && get_body_class(the_planet) != bcPlanet)
+      if (is_in_belt(belts[i], the_planet) && !shapes_belts(the_planet))
       {
 	stringstream ss;
 	ss << the_sun.getWidePair().letter << number;
@@ -799,7 +800,7 @@ string belt_body_name(const belt &a_belt, const belt_body &body, sun &the_sun)
 
 bool is_dwarf_planet(const belt_body &body)
 {
-  return body.diameter >= DWARF_PLANET_DIAMETER;
+  return body.diameter / 2.0 >= SMALLEST_DWARF_PLANET;
 }
 
 // A number with this many digits that matter
@@ -974,11 +975,11 @@ void csv_describe_belts(fstream &the_file, planet *innermost_planet)
 /* bodies. The texture and the shapes come with Celestia.                   */
 /*--------------------------------------------------------------------------*/
 
-static void celestia_describe_body(const belt &a_belt, const belt_body &body, sun &the_sun, string parent)
+static void body_color(const belt_body &body, long double &red, long double &green, long double &blue)
 {
-  long double red = 0.75;
-  long double green = 0.65;
-  long double blue = 0.55;
+  red = 0.75;
+  green = 0.65;
+  blue = 0.55;
   if (body.material == beltCarbon)
   {
     red = 0.47;
@@ -993,6 +994,12 @@ static void celestia_describe_body(const belt &a_belt, const belt_body &body, su
     green = 0.56 + (0.34 * frost);
     blue = 0.45 + (0.39 * frost);
   }
+}
+
+static void celestia_describe_body(const belt &a_belt, const belt_body &body, sun &the_sun, string parent)
+{
+  long double red, green, blue;
+  body_color(body, red, green, blue);
   stringstream ss;
   ss << setprecision(10);
   ss << "\"" << belt_body_name(a_belt, body, the_sun) << "\" \"" << parent << "\" {\n";
@@ -1045,6 +1052,29 @@ static void celestia_describe_body(const belt &a_belt, const belt_body &body, su
   cout << ss.str();
 }
 
+// The facts of a belt as comments, which start with this
+static void describe_belt_facts(const belt &a_belt, sun &the_sun, size_t count, string comment)
+{
+  cout << comment << " Belt " << a_belt.number << ": " << belt_name(a_belt) << endl;
+  cout << comment << "   Edges:                " << digits(a_belt.inner, 6) << " to " << digits(a_belt.outer, 6) << " AU" << endl;
+  cout << comment << "   Mass:                 " << digits(a_belt.mass, 6) << " Earth masses" << endl;
+  cout << comment << "   Composition:          " << belt_composition(a_belt, the_sun) << endl;
+  cout << comment << "   Bodies over 100 km:   " << round_number(a_belt.bodies_100km) << endl;
+  cout << comment << "   Typical inclination:  " << digits(a_belt.tilt, 3) << " degrees" << endl;
+  if (!gap_list(a_belt).empty())
+  {
+    cout << comment << "   Gaps:                 " << gap_list(a_belt) << endl;
+  }
+  for (size_t j = 0; j < a_belt.members.size(); j++)
+  {
+    cout << comment << "   Also in this belt:    " << a_belt.members[j].name << endl;
+  }
+  if (count > 0)
+  {
+    cout << comment << "   Its " << count << " largest bodies follow. Use -belts# for a different number." << endl;
+  }
+}
+
 void celestia_describe_belts(planet *innermost_planet, string designation)
 {
   const vector<belt> &belts = get_belts(innermost_planet);
@@ -1057,28 +1087,70 @@ void celestia_describe_belts(planet *innermost_planet, string designation)
   {
     const belt &a_belt = belts[i];
     size_t count = min(a_belt.bodies.size(), (size_t)belt_bodies_arg);
-    cout << "# Belt " << a_belt.number << ": " << belt_name(a_belt) << endl;
-    cout << "#   Edges:                " << digits(a_belt.inner, 6) << " to " << digits(a_belt.outer, 6) << " AU" << endl;
-    cout << "#   Mass:                 " << digits(a_belt.mass, 6) << " Earth masses" << endl;
-    cout << "#   Composition:          " << belt_composition(a_belt, the_sun) << endl;
-    cout << "#   Bodies over 100 km:   " << round_number(a_belt.bodies_100km) << endl;
-    cout << "#   Typical inclination:  " << digits(a_belt.tilt, 3) << " degrees" << endl;
-    if (!gap_list(a_belt).empty())
-    {
-      cout << "#   Gaps:                 " << gap_list(a_belt) << endl;
-    }
-    for (size_t j = 0; j < a_belt.members.size(); j++)
-    {
-      cout << "#   Also in this belt:    " << a_belt.members[j].name << endl;
-    }
-    if (count > 0)
-    {
-      cout << "#   Its " << count << " largest bodies follow. Use -belts# for a different number." << endl;
-    }
+    describe_belt_facts(a_belt, the_sun, count, "#");
     cout << endl;
     for (size_t j = 0; j < count; j++)
     {
       celestia_describe_body(a_belt, a_belt.bodies[j], the_sun, designation);
+    }
+  }
+}
+
+/*--------------------------------------------------------------------------*/
+/* SpaceEngine has no belts of its own either                               */
+/*--------------------------------------------------------------------------*/
+
+static void spaceengine_describe_body(const belt &a_belt, const belt_body &body, sun &the_sun, string star_name)
+{
+  long double red, green, blue;
+  body_color(body, red, green, blue);
+  const bool icy = body.material == beltIcy;
+  // SpaceEngine only makes round worlds out of the other classes
+  const string body_class = body.diameter < 400.0 ? "Asteroid" : (icy ? "Aquaria" : "Terra");
+  cout << (is_dwarf_planet(body) ? "DwarfPlanet" : "Asteroid") << " \"" << spaceengine_name(belt_body_name(a_belt, body, the_sun)) << "\" {" << endl;
+  spaceengine_setting("ParentBody", "\"" + spaceengine_name(star_name) + "\"");
+  spaceengine_setting("Class", "\"" + body_class + "\"");
+  spaceengine_mass(body.mass);
+  spaceengine_value("Radius", body.diameter / 2.0);
+  spaceengine_setting("AlbedoBond", digits(min(body.albedo * (0.359 + (0.47 * body.albedo)), 1.0L), 3));	// as in celestia_describe_body()
+  spaceengine_setting("AlbedoGeom", digits(body.albedo, 3));
+  spaceengine_setting("Color", spaceengine_color(red, green, blue));
+  spaceengine_bare_body();
+  spaceengine_setting("NoCometTail", "true");
+  cout << "    Orbit {" << endl;
+  spaceengine_setting("RefPlane", the_sun.getIsCircumbinary() ? "\"Extrasolar\"" : "\"Equator\"", 2);
+  spaceengine_period(body.period);
+  spaceengine_value("SemiMajorAxis", body.a, 2);
+  spaceengine_value("Eccentricity", body.e, 2);
+  spaceengine_value("Inclination", body.inclination, 2);
+  spaceengine_value("AscendingNode", body.ascending_node, 2);
+  spaceengine_value("LongOfPericenter", body.longitude_of_pericenter, 2);
+  spaceengine_value("MeanLongitude", body.mean_longitude, 2);
+  cout << "    }" << endl;
+  spaceengine_value("RotationPeriod", body.day);
+  spaceengine_value("Obliquity", body.axis_inclination);
+  spaceengine_value("EqAscendNode", body.axis_node);
+  spaceengine_value("RotationOffset", body.mean_longitude);
+  cout << "}" << endl << endl;
+}
+
+void spaceengine_describe_belts(planet *innermost_planet, string star_name)
+{
+  const vector<belt> &belts = get_belts(innermost_planet);
+  if (belts.empty())
+  {
+    return;
+  }
+  sun the_sun = innermost_planet->getTheSun();
+  for (size_t i = 0; i < belts.size(); i++)
+  {
+    const belt &a_belt = belts[i];
+    size_t count = min(a_belt.bodies.size(), (size_t)belt_bodies_arg);
+    describe_belt_facts(a_belt, the_sun, count, "//");
+    cout << endl;
+    for (size_t j = 0; j < count; j++)
+    {
+      spaceengine_describe_body(a_belt, a_belt.bodies[j], the_sun, star_name);
     }
   }
 }

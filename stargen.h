@@ -44,6 +44,7 @@ using namespace std;
 #define	ffHTML				'HTML'
 #define	ffTEXT				'TEXT'
 #define	ffCELESTIA			'.SSC'
+#define	ffSPACEENGINE			'.SC '
 #define	ffMOONGEN			'.BSH'
 #define ffCSV				'.CSV'
 #define ffCSVdl				'+CSV'

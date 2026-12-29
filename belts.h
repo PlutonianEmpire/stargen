@@ -82,4 +82,6 @@ void text_describe_belts(planet *innermost_planet);
 void csv_describe_belts(fstream &the_file, planet *innermost_planet);
 void celestia_describe_belts(planet *innermost_planet, string designation);
 
+void spaceengine_describe_belts(planet *innermost_planet, string star_name);
+
 #endif

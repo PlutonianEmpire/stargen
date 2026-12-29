@@ -67,4 +67,6 @@ void text_describe_comets(planet *innermost_planet);
 void csv_describe_comets(fstream &the_file, planet *innermost_planet);
 void celestia_describe_comets(planet *innermost_planet, string designation);
 
+void spaceengine_describe_comets(planet *innermost_planet, string star_name);
+
 #endif

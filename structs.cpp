@@ -2194,6 +2194,36 @@ void planet::setEscVelocity(long double es)
   escVelocity = es;
 }
 
+void planet::setTideMass(long double value)
+{
+  tideMass = value;
+}
+
+long double planet::getTideMass()
+{
+  return tideMass;
+}
+
+void planet::setTidalHeat(long double value)
+{
+  tidalHeat = value;
+}
+
+long double planet::getTidalHeat()
+{
+  return tidalHeat;
+}
+
+void planet::setIceShell(long double value)
+{
+  iceShell = value;
+}
+
+long double planet::getIceShell()
+{
+  return iceShell;
+}
+
 void planet::setEsi(long double es)
 {
   esi = es;
@@ -2528,75 +2558,6 @@ void planet::setType(planet_type t)
 void planet::setVolatileGasInventory(long double v)
 {
   volatileGasInventory = v;
-}
-
-void planet::sortMoons()
-{
-  planet *prev = NULL;
-  planet *next = NULL;
-  planet *node = NULL;
-  //planet *temp = NULL;
-  vector <planet *> temp_vector;
-  long double roche_limit = 0;
-  long double max_distance = max_moon_distance(this, theSun);
-  for (node = first_moon; node != NULL; node = next)
-  {
-    next = node->next_planet;
-    node->next_planet = NULL;
-    temp_vector.push_back(node);
-  }
-  first_moon = NULL;
-  for (int i = 0; i < temp_vector.size(); i++)
-  {
-    // we shouldn't have to do this here but some moons that shouldn't 
-    // be possible somehow slip throw the cracks...
-    bool known_orbit = temp_vector[i]->getKnownMoonA() > 0; // real moons always stay
-    roche_limit = 2.44 * radius * pow(density / temp_vector[i]->getDensity(), 1.0 / 3.0);
-    if (!known_orbit && (roche_limit * 1.5) >= max_distance)
-    {
-      delete temp_vector[i];
-    }
-    else if (!known_orbit && (temp_vector[i]->getMoonA() * KM_PER_AU) < (roche_limit * 1.5))
-    {
-      delete temp_vector[i];
-    }
-    else if (!known_orbit && (temp_vector[i]->getMoonA() * KM_PER_AU) > max_distance)
-    {
-      delete temp_vector[i];
-    }
-    // if it passed all those tests, we can place the moon.
-    else
-    {
-      if (first_moon == NULL)
-      {
-	first_moon = temp_vector[i];
-      }
-      else if (temp_vector[i]->getMoonA() < first_moon->getMoonA())
-      {
-	temp_vector[i]->next_planet = first_moon;
-	first_moon = temp_vector[i];
-      }
-      else if (first_moon->next_planet == NULL)
-      {
-	first_moon->next_planet = temp_vector[i];
-	temp_vector[i]->next_planet = NULL;
-      }
-      else
-      {
-	next = first_moon;
-	while (next != NULL && next->getMoonA() < temp_vector[i]->getMoonA())
-	{
-	  prev = next;
-	  next = next->next_planet;
-	}
-	temp_vector[i]->next_planet = next;
-	if (prev != NULL)
-	{
-	  prev->next_planet = temp_vector[i];
-	}
-      }
-    }
-  }
 }
 
 bool planet::operator<(planet& right)
