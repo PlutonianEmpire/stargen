@@ -56,8 +56,10 @@ Stars:
 	a luminosity.
     -m#  Specify stellar mass # [fraction of Sun's mass] (optional if -y is used)
     -y#  Specify stellar luminosity # [fraction of Sun's luminosity] (optional if -m is used)
-    -Y#  Specify minimum age for star (years) (optional)
-    -MY# Specify maximum age for star (years) (optional)
+    -Y#  Specify minimum age for star (years) (optional) [default: 0]
+    -MY# Specify maximum age for star (years) (optional) [default: 10 billion]. It can be up to
+         13.8 billion, the age of the universe, and must not be lower than -Y
+         A star is never older than its own lifetime, whatever -Y and -MY are
     -b#  The temperature of the star (optional if -B is used)
     -B   Spectral type of the star (optional if -b is used)
     -CB  Make this a circumbinary system like Tatoonine in Star Wars (optional)
@@ -135,9 +137,16 @@ Other:
     -cores# Use # processor cores [default: 1]. The systems are the same for any number
     -M   Generate moons (highly experimental and incomplete)
     -r   Allow planet migration after forming. (highly experimental)
+    -norings  Leave out the rings of planets
     -ak  Acknowledgement
     -ex  Examples
 ```
+
+## Rings in Celestia
+
+The .ssc files name ring textures that come with StarGen. Copy the files in celestia/textures/medres
+(in the source, or beside the installed program) into the textures/medres folder of Celestia once.
+Without them Celestia draws the rings as solid discs.
 
 ## HTML Output
 
