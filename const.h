@@ -351,7 +351,7 @@
 /* Radii in km, see get_body_class() */
 #define SMALLEST_DWARF_PLANET		300.0
 #define LARGEST_DWARF_PLANET		2000.0	/* if it doesn't clear its orbit */
-#define LARGEST_DWARF_MOON		300.0
+#define LARGEST_DWARF_MOON		200.0
 #define DAYS_IN_A_JULIAN_YEAR		365.25	/* what Celestia calls a year */
 
 // Temperatures in Celestia

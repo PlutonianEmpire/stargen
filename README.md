@@ -164,7 +164,7 @@ The .ssc files (-c) need Celestia 1.7, because they give units, such as `Radius<
 Each world has a BondAlbedo (sets its temperature), a GeomAlbedo (sets how bright it looks from far away)
 and a SphAlbedo. Celestia builds from before June 2026 call the last one Reflectivity, so both names are there.
 Dwarf planets have a radius from 300 to 2000 km and are too light to clear their orbits. Smaller worlds are
-asteroids, and larger ones are planets. Moons with a radius below 300 km are dwarf moons.
+asteroids, and larger ones are planets. Moons with a radius below 200 km are dwarf moons.
 
 ## SpaceEngine files
 
