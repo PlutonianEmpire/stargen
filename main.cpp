@@ -5,6 +5,7 @@
 #include <string>
 #include "andromeda.h"
 #include "belts.h"
+#include "comets.h"
 #include "cham.h"
 #include "const.h"
 #include "dole.h"
@@ -125,6 +126,17 @@ int main(int argc, char **argv)
 	}
 	do_belts = true;
 	belt_bodies_arg = number.empty() ? DEFAULT_BELT_BODIES : atoi(number.c_str());
+      }
+      else if (compare_string_char(temp_string, 1, "comets", 6))
+      {
+	string number = temp_string.substr(7);
+	if (number.length() > 4 || number.find_first_not_of("0123456789") != string::npos || (!number.empty() && (atoi(number.c_str()) < 1 || atoi(number.c_str()) > MOST_COMETS)))
+	{
+	  cerr << "Number of comets -comets (" << number << ") must be a whole number from 1 to " << MOST_COMETS << ", or left out for " << DEFAULT_COMETS << endl;
+	  return EXIT_FAILURE;
+	}
+	do_comets = true;
+	comets_arg = number.empty() ? DEFAULT_COMETS : atoi(number.c_str());
       }
       else if (temp_string == "-norings")
       {
@@ -803,6 +815,8 @@ void usage(string program)
   cout << "    -r   Allow planet migration after forming. (highly experimental)" << endl;
   cout << "    -belts  Add asteroid and Kuiper belts. The planets and moons are the same with and without them" << endl;
   cout << "    -belts# The same, with the # largest bodies of each belt in the Celestia file [default: " << DEFAULT_BELT_BODIES << "]" << endl;
+  cout << "    -comets  Add comets, with the most likely colors of their tails. The planets and moons are the same with and without them" << endl;
+  cout << "    -comets# The same, with up to # comets for each star [default: " << DEFAULT_COMETS << "], plus an interstellar one now and then" << endl;
   cout << "    -norings  Leave out planetary rings. The planets and moons are the same with and without them" << endl;
   cout << endl;
   cout << "Examples:" << endl;

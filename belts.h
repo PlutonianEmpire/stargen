@@ -66,6 +66,8 @@ struct belt
 void clear_belts();
 void generate_belts(planet *innermost_planet, sun &the_sun, bool made_disk, long double outer_planet_limit);
 const vector<belt> &get_belts(planet *innermost_planet);
+long double kuiper_belt_mass(planet *innermost_planet, long double outside);
+long double star_mass(sun &the_sun);	// both stars, if the planets go around both
 long double belt_middle(const belt &a_belt);
 string belt_name(const belt &a_belt);
 string belt_composition(const belt &a_belt, sun &the_sun);
